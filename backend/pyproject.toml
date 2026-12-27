@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skillforge-backend"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.118,<1",
+  "uvicorn[standard]>=0.34,<1",
+  "sqlalchemy[asyncio]>=2.0.36,<3",
+  "asyncpg>=0.30,<1",
+  "alembic>=1.14,<2",
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.7,<3",
+  "email-validator>=2.2,<3",
+  "pwdlib[argon2]>=0.2,<1",
+  "PyJWT>=2.10,<3",
+  "openai>=1.59,<2",
+  "httpx>=0.28,<1",
+  "edge-tts>=7.2,<8",
+  "minio>=7.2,<8",
+  "slowapi>=0.1.9,<1",
+  "pymilvus>=2.5,<3",
+  "milvus-lite>=3,<4",
+  "sentence-transformers>=3.0,<4",
+  "modelscope>=1.20,<2",
+  "pyyaml>=6.0,<7",
+  "openpyxl>=3.1,<4",
+  "langgraph>=0.2,<1",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.3,<9",
+  "pytest-asyncio>=0.25,<1",
+  "aiosqlite>=0.20,<1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+exclude = ["alembic*", "tests*"]
