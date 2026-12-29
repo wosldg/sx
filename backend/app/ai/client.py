@@ -345,14 +345,16 @@ class ProfileAIClient:
 
         yield "result", result
 
-    async def _complete(self, messages: list[dict[str, str]]) -> str:
+    async def _complete(
+        self, messages: list[dict[str, Any]], max_tokens: int = 1200
+    ) -> str:
         provider_kwargs = self._provider_extra_kwargs()
         try:
             response = await self._client.chat.completions.create(
                 model=self._model,
                 messages=messages,
                 temperature=0.2,
-                max_tokens=1200,
+                max_tokens=max_tokens,
                 stream=False,
                 timeout=60,
                 **provider_kwargs,
@@ -363,7 +365,7 @@ class ProfileAIClient:
                 try:
                     response = await self._fallback_client.chat.completions.create(
                         model=self._fallback_model, messages=messages,
-                        temperature=0.2, max_tokens=2000, stream=False, timeout=60,
+                        temperature=0.2, max_tokens=max(max_tokens, 2000), stream=False, timeout=60,
                         extra_body={"thinking": {"type": "disabled"}},
                     )
                 except Exception as fallback_exc:
@@ -393,7 +395,7 @@ class ProfileAIClient:
                     model=self._fallback_model,
                     messages=messages,
                     temperature=0.2,
-                    max_tokens=2000,
+                    max_tokens=max(max_tokens, 2000),
                     stream=False,
                     timeout=60,
                     extra_body={"thinking": {"type": "disabled"}},

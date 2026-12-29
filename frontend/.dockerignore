@@ -1,0 +1,10 @@
+node_modules
+.next
+.env
+*.log
+.git
+.venv
+storage
+*.db
+tests
+__pycache__

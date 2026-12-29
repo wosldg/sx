@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.database import get_db
-from app.core.errors import AuthenticationError, DatabaseError
+from app.core.errors import AuthenticationError, DatabaseError, ForbiddenError
 from app.core.security import TokenError, decode_token
 from app.models import User
 from app.repositories import UserRepository
@@ -59,6 +59,16 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[UserModel, Depends(get_current_user)]
+
+
+async def require_teacher(current_user: CurrentUser) -> UserModel:
+    """仅教师 / 管理员可访问（用于试卷管理等教师端接口）。"""
+    if current_user.role not in ("teacher", "admin"):
+        raise ForbiddenError("teacher_required", "仅教师可执行该操作")
+    return current_user
+
+
+TeacherUser = Annotated[UserModel, Depends(require_teacher)]
 
 
 async def get_optional_current_user(

@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class AnalyticsReportRequest(BaseModel):
     class_id: Optional[UUID] = None
+    paper_id: Optional[UUID] = None
     title: str = "班级学情分析报告"
 
 

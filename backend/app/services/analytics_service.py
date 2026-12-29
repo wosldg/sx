@@ -17,6 +17,47 @@ async def generate_report(
     session: AsyncSession, payload: dict[str, Any], user_id: UUID | None = None
 ) -> ClassAnalyticsReport:
     class_id = payload.get("class_id")
+    paper_id = payload.get("paper_id")
+    if class_id is not None:
+        class_id = UUID(str(class_id))
+        if user_id is not None:
+            from app.models import User
+            from app.services.classroom_service import ensure_class_access
+
+            actor = await session.get(User, UUID(str(user_id)))
+            if actor is not None:
+                await ensure_class_access(session, class_id, actor)
+
+    if class_id is not None and paper_id is not None:
+        # M4 升级：按作业维度聚合逐题批改数据（submission_question_grades）
+        from app.models import ExamPaper, PaperAssignment
+        from app.services import grading_service
+
+        paper = await session.get(ExamPaper, UUID(str(paper_id)))
+        if paper is None:
+            raise NotFoundError("paper_not_found", "试卷不存在")
+        assigned = await session.scalar(
+            select(PaperAssignment).where(
+                PaperAssignment.paper_id == paper.id,
+                PaperAssignment.class_id == class_id,
+            )
+        )
+        if assigned is None:
+            from app.core.errors import ConflictError
+
+            raise ConflictError("paper_not_assigned", "该试卷未发放到此班级")
+        payload_out = await grading_service.aggregate_paper(session, paper, [class_id])
+        payload_out["class_id"] = str(class_id)
+        report = ClassAnalyticsReport(
+            class_id=class_id,
+            title=payload.get("title", "作业学情分析报告"),
+            payload=payload_out,
+            created_by=user_id,
+        )
+        session.add(report)
+        await session.commit()
+        await session.refresh(report)
+        return report
 
     sub_stmt = select(HandwrittenSubmission)
     if class_id:

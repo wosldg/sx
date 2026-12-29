@@ -66,6 +66,18 @@ JD_SNIPPETS_FIELDS = [
     {"name": "embedding", "dtype": "FLOAT_VECTOR", "dim": EMBEDDING_DIM},
 ]
 
+# 数学切片向量索引（M5）：知识点 / 题库 / 解题方法 / 教案环节 统一入一个 collection，用 chunk_type 区分
+MATH_CHUNKS_FIELDS = [
+    {"name": "id", "dtype": "INT64", "is_primary": True, "auto_id": True},
+    {"name": "chunk_id", "dtype": "VARCHAR", "max_length": 80},
+    {"name": "chunk_type", "dtype": "VARCHAR", "max_length": 20},
+    {"name": "point_code", "dtype": "VARCHAR", "max_length": 40},
+    {"name": "title", "dtype": "VARCHAR", "max_length": 300},
+    {"name": "quality_flag", "dtype": "VARCHAR", "max_length": 20},
+    {"name": "text", "dtype": "VARCHAR", "max_length": 16384},
+    {"name": "embedding", "dtype": "FLOAT_VECTOR", "dim": EMBEDDING_DIM},
+]
+
 # HNSW 索引参数
 INDEX_PARAMS = {
     "index_type": "HNSW",
@@ -151,6 +163,12 @@ class MilvusService:
             name="jd_snippets",
             fields=JD_SNIPPETS_FIELDS,
             description="JD 解析中间产物",
+            index_field="embedding",
+        )
+        await self._ensure_collection(
+            name="math_chunks",
+            fields=MATH_CHUNKS_FIELDS,
+            description="数学切片向量索引（知识点/题库/方法/教案环节）",
             index_field="embedding",
         )
 
@@ -316,6 +334,64 @@ class MilvusService:
             output_fields=["evidence_id", "snippet_text", "snippet_type"],
         )
 
+        return self._flatten_results(results)
+
+    # ── 数学切片向量索引（M5） ────────────────────────────
+
+    async def ensure_math_chunks(self) -> None:
+        await self._ensure_collection(
+            name="math_chunks",
+            fields=MATH_CHUNKS_FIELDS,
+            description="数学切片向量索引（知识点/题库/方法/教案环节）",
+            index_field="embedding",
+        )
+
+    async def recreate_math_chunks(self) -> None:
+        if self.client.has_collection("math_chunks"):
+            self.client.drop_collection(collection_name="math_chunks")
+        await self.ensure_math_chunks()
+
+    async def upsert_math_chunks(self, data: list[dict[str, Any]], batch_size: int = 200) -> int:
+        """批量写入数学切片向量（按 chunk_id 先删后插，幂等）。"""
+        if not data:
+            return 0
+        chunk_ids = [d["chunk_id"] for d in data if d.get("chunk_id")]
+        for i in range(0, len(chunk_ids), batch_size):
+            part = chunk_ids[i : i + batch_size]
+            ids_str = ", ".join(f'"{cid}"' for cid in part)
+            self.client.delete(collection_name="math_chunks", filter=f"chunk_id in [{ids_str}]")
+        for i in range(0, len(data), batch_size):
+            self.client.insert(collection_name="math_chunks", data=data[i : i + batch_size])
+        return len(data)
+
+    async def search_math_chunks(
+        self,
+        query_vector: list[float],
+        *,
+        top_k: int = 10,
+        chunk_types: list[str] | None = None,
+        include_needs_review: bool = False,
+    ) -> list[dict[str, Any]]:
+        """数学切片语义检索。默认只返回 quality_flag=ok 的切片。"""
+        parts: list[str] = []
+        if not include_needs_review:
+            parts.append('quality_flag == "ok"')
+        if chunk_types:
+            types_str = ", ".join(f'"{t}"' for t in chunk_types)
+            parts.append(f"chunk_type in [{types_str}]")
+        filter_expr = " && ".join(parts) if parts else None
+
+        results = self.client.search(
+            collection_name="math_chunks",
+            data=[query_vector],
+            anns_field="embedding",
+            search_params=SEARCH_PARAMS,
+            limit=top_k,
+            filter=filter_expr,
+            output_fields=[
+                "chunk_id", "chunk_type", "point_code", "title", "quality_flag", "text",
+            ],
+        )
         return self._flatten_results(results)
 
     # ── 数据写入 ────────────────────────────────────────

@@ -5,8 +5,11 @@ import logging
 import sys
 from contextlib import asynccontextmanager
 
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
 
 from app.api.v1.admin_knowledge import router as admin_knowledge_router
@@ -14,11 +17,13 @@ from app.api.v1.analytics import router as analytics_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.classroom import router as classroom_router
 from app.api.v1.correction import notebook_router, router as correction_router
+from app.api.v1.grading import router as grading_router
 from app.api.v1.knowledge import router as knowledge_router
 from app.api.v1.lesson_plan import router as lesson_plan_router
 from app.api.v1.ocr import router as ocr_router
 from app.api.v1.question import papers_router, router as question_router
 from app.api.v1.rag import router as rag_router
+from app.api.v1.student import router as student_router
 from app.api.v1.tutor import router as tutor_router
 from app.core.config import get_settings
 from app.core.errors import (
@@ -111,6 +116,13 @@ app.include_router(lesson_plan_router, prefix="/api/v1")
 app.include_router(analytics_router, prefix="/api/v1")
 app.include_router(rag_router, prefix="/api/v1")
 app.include_router(classroom_router, prefix="/api/v1")
+app.include_router(student_router, prefix="/api/v1")
+app.include_router(grading_router, prefix="/api/v1")
+
+# 学生手写答案图片静态目录（/uploads/<rel_path>，与 student.py 上传目录一致：backend/storage/uploads）
+_UPLOAD_ROOT = Path(__file__).resolve().parent.parent / "storage" / "uploads"
+_UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(_UPLOAD_ROOT)), name="uploads")
 
 
 @app.get("/api/v1/health")

@@ -86,3 +86,9 @@ async def get_db() -> AsyncIterator[AsyncSession]:
     _init_once()
     async with _async_session() as session:
         yield session
+
+
+def get_session_factory():
+    """返回全局 async_sessionmaker，供后台异步任务自行创建会话。"""
+    _init_once()
+    return _async_session

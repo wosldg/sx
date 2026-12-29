@@ -16,12 +16,12 @@ export interface ModuleNavItem {
 
 export const moduleNavItems: ModuleNavItem[] = [
   // 教师端
-  { label: "出题组卷", path: "/teacher/questions", icon: "Target", roles: ["teacher"] },
-  { label: "试卷管理", path: "/teacher/papers", icon: "BookOpen", roles: ["teacher"] },
+  { label: "出题组卷", path: "/teacher/exam", icon: "Target", roles: ["teacher"] },
   { label: "批改诊断", path: "/teacher/correction", icon: "FolderCheck", roles: ["teacher"] },
   { label: "教案生成", path: "/teacher/lesson-plans", icon: "MessageSquareText", roles: ["teacher"] },
   { label: "学情分析", path: "/teacher/analytics", icon: "Award", roles: ["teacher"] },
   // 学生端
+  { label: "我的试卷", path: "/student/papers", icon: "FolderCheck", roles: ["student"] },
   { label: "错题辅导", path: "/student/tutoring", icon: "MessageSquareText", roles: ["student"] },
   { label: "错题本", path: "/student/notebook", icon: "Notebook", roles: ["student"] },
   // 共用
