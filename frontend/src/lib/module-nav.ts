@@ -25,7 +25,7 @@ export const moduleNavItems: ModuleNavItem[] = [
   { label: "错题辅导", path: "/student/tutoring", icon: "MessageSquareText", roles: ["student"] },
   { label: "错题本", path: "/student/notebook", icon: "Notebook", roles: ["student"] },
   // 共用
-  { label: "知识库检索", path: "/knowledge", icon: "BookOpen", roles: ["teacher", "student", "admin"] },
+  { label: "智能辅导", path: "/knowledge", icon: "MessageSquareText", roles: ["teacher", "student", "admin"] },
   // 管理端
   { label: "知识库管理", path: "/admin/knowledge", icon: "Settings", roles: ["admin"] },
 ];
