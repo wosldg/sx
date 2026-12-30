@@ -63,7 +63,7 @@ function buildInit(init: RequestInit, accessToken: string | null): RequestInit {
   if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  return { ...init, headers, credentials: 'include' };
+  return { ...init, headers, credentials: 'omit' };
 }
 
 async function errorMessage(response: Response): Promise<string> {

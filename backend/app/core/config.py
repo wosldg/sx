@@ -27,9 +27,19 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     deepseek_api_key: str = ""
     deepseek_base_url: str = "https://api.deepseek.com/v1"
+    deepseek_vision_model: str = "deepseek-flash"  # 支持图片输入的视觉模型
     llm_model: str = "deepseek-chat"
     llm_enable_thinking: bool = False
     llm_reasoning_effort: str = "high"
+
+    # 可灵 AI 视频生成（可灵开放平台，AK/SK 生成 JWT 鉴权）
+    kling_base_url: str = "https://api-beijing.klingai.com"
+    kling_access_key: str = ""
+    kling_secret_key: str = ""
+    kling_model: str = "kling-v2-master"
+    kling_mode: str = "std"
+    kling_duration: str = "5"
+    kling_aspect_ratio: str = "16:9"
 
     # OpenMAIC interactive classroom service
     # Local dev: http://localhost:3001

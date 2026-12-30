@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
 
 from app.api.v1.admin_knowledge import router as admin_knowledge_router
+from app.api.v1.agent_tutor import router as agent_tutor_router
 from app.api.v1.analytics import router as analytics_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.classroom import router as classroom_router
@@ -110,6 +111,7 @@ app.include_router(notebook_router, prefix="/api/v1")
 app.include_router(lesson_plan_router, prefix="/api/v1")
 app.include_router(analytics_router, prefix="/api/v1")
 app.include_router(rag_router, prefix="/api/v1")
+app.include_router(agent_tutor_router, prefix="/api/v1")
 app.include_router(classroom_router, prefix="/api/v1")
 
 
