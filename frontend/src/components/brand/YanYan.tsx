@@ -35,14 +35,14 @@ export default function YanYan({
         <ellipse cx="128" cy="188" fill="#e6d7c2" rx="58" ry="10" />
         <path d="M28 118c-18-28 6-68 38-58 8 28 8 48-6 64-10 10-24 8-32-6z" fill="#ff8a3d" />
         <path d="M18 62l12-32 14 26" fill="#ffe08a" />
-        <path d="M22 54l18-10 2 16" fill="#fff4c8" />
+        <path d="M22 54l18-10 2 16" fill="#FBF3DF" />
         <ellipse cx="142" cy="142" fill="#ff8a3d" rx="52" ry="40" />
-        <ellipse cx="148" cy="152" fill="#ffe8c8" rx="28" ry="22" />
+        <ellipse cx="148" cy="152" fill="#FBF3DF" rx="28" ry="22" />
         <circle cx="150" cy="86" fill="#ff8a3d" r="44" />
         <path d="M118 64L108 18l36 36" fill="#ff8a3d" />
-        <path d="M118 60L112 28l22 28" fill="#c24b27" />
+        <path d="M118 60L112 28l22 28" fill="#C4463E" />
         <path d="M176 62l22-42 8 48" fill="#ff8a3d" />
-        <path d="M180 60l16-28 2 30" fill="#c24b27" />
+        <path d="M180 60l16-28 2 30" fill="#C4463E" />
         <ellipse cx="138" cy="94" fill="#fff" rx="13" ry="14" />
         <ellipse cx="168" cy="94" fill="#fff" rx="13" ry="14" />
         <circle cx="141" cy="96" fill="#1a1410" r="6" />
@@ -57,14 +57,14 @@ export default function YanYan({
         <ellipse cx="154" cy="112" fill="#1a1410" rx="5" ry="3.2" />
         {pose === "wave" ? (
           <g>
-            <ellipse cx="196" cy="120" fill="#e07030" rx="10" ry="8" transform="rotate(-25 196 120)" />
+            <ellipse cx="196" cy="120" fill="#D97736" rx="10" ry="8" transform="rotate(-25 196 120)" />
             <path d="M154 108c6 2 12 2 18 0" stroke="#1a1410" strokeLinecap="round" strokeWidth="3" />
           </g>
         ) : (
           <path d="M154 108c6 2 12 2 18 0" stroke="#1a1410" strokeLinecap="round" strokeWidth="3" />
         )}
-        <ellipse cx="118" cy="176" fill="#e07030" rx="12" ry="9" />
-        <ellipse cx="172" cy="178" fill="#e07030" rx="12" ry="9" />
+        <ellipse cx="118" cy="176" fill="#D97736" rx="12" ry="9" />
+        <ellipse cx="172" cy="178" fill="#D97736" rx="12" ry="9" />
       </svg>
     </div>
   );

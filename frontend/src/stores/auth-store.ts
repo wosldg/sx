@@ -8,12 +8,12 @@ import type { AuthUser, TokenResponse } from "@/types/auth";
 
 const REFRESH_TOKEN_KEY = "starpath.refreshToken";
 
-export type HomeRoute = "/teacher/questions" | "/student/tutoring" | "/admin/knowledge";
+export type HomeRoute = "/teacher/questions" | "/knowledge" | "/admin/knowledge";
 
 export function homeRouteFor(user: Pick<AuthUser, "role">): HomeRoute {
   if (user.role === "admin") return "/admin/knowledge";
   if (user.role === "teacher") return "/teacher/questions";
-  return "/student/tutoring";
+  return "/knowledge";
 }
 
 interface AuthState {

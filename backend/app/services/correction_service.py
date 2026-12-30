@@ -12,6 +12,9 @@ import asyncio
 import difflib
 import json
 import logging
+import re
+import unicodedata
+from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID
 
@@ -25,9 +28,11 @@ from app.models import (
     HandwrittenSubmission,
     MathKnowledgePoint,
     MathMethod,
+    Question,
     TutoringMessage,
     TutoringSession,
 )
+from app.models.behavior import ErrorBook
 from app.services import grading_reference
 from app.services.rag_service import retrieve as rag_retrieve
 
@@ -210,6 +215,7 @@ async def diagnose(
     await session.commit()
     return {
         "submission_id": submission.id if submission is not None else None,
+        "diagnosed": bool((steps_text or "").strip()),
         "error_count": len(errors),
         "errors": errors,
         "weak_points": weak_points,
@@ -273,6 +279,47 @@ async def tutor_chat(
     return {"session_id": tutoring.id, "answer": answer.strip()}
 
 
+async def resolve_notebook_question_meta(
+    session: AsyncSession, rows: list[ErrorNotebook]
+) -> dict[UUID, tuple[str | None, list[str]]]:
+    """批量解析错题本条目对应题目的题型与选项，返回 {notebook_id: (question_type, options)}。
+
+    优先使用关联题库题目（question_id），其次使用诊断 JSON 中记录的信息。
+    """
+    result: dict[UUID, tuple[str | None, list[str]]] = {}
+    question_ids = {row.question_id for row in rows if row.question_id}
+    question_map: dict[UUID, Question] = {}
+    if question_ids:
+        questions = (
+            await session.scalars(select(Question).where(Question.id.in_(question_ids)))
+        ).all()
+        question_map = {q.id: q for q in questions}
+
+    for row in rows:
+        question_type: str | None = None
+        options: list[str] = []
+        question = question_map.get(row.question_id) if row.question_id else None
+        if question is not None:
+            question_type = question.question_type
+            raw_options = question.options or []
+            if isinstance(raw_options, list):
+                options = [str(opt) for opt in raw_options if str(opt).strip()]
+        diagnosis = dict(row.diagnosis or {})
+        if not question_type:
+            meta_type = diagnosis.get("question_type")
+            if isinstance(meta_type, str) and meta_type.strip():
+                question_type = meta_type.strip()
+        if not options:
+            meta_options = diagnosis.get("options")
+            if isinstance(meta_options, list):
+                options = [str(opt) for opt in meta_options if str(opt).strip()]
+        if not question_type and len(options) >= 2:
+            # 缺少题型元数据时，含选项的题目按选择题展示
+            question_type = "单选"
+        result[row.id] = (question_type, options)
+    return result
+
+
 async def list_notebook(
     session: AsyncSession,
     user_id: UUID,
@@ -293,3 +340,306 @@ async def list_notebook(
         stmt = stmt.where(ErrorNotebook.error_type == error_type)
     rows = list((await session.scalars(stmt)).all())
     return len(rows), rows
+
+
+async def collect_notebook_export_items(
+    session: AsyncSession,
+    user_id: UUID,
+    *,
+    point_code: str | None = None,
+    error_type: str | None = None,
+    status: str = "all",
+    limit: int = 500,
+) -> list[dict[str, Any]]:
+    """收集错题本导出数据（题型/选项/错因/答案解析/掌握状态），供 PDF / Word 导出。"""
+    _, rows = await list_notebook(
+        session,
+        user_id,
+        point_code=point_code,
+        error_type=error_type,
+        limit=limit,
+    )
+    if status == "mastered":
+        rows = [row for row in rows if row.mastered]
+    elif status == "pending":
+        rows = [row for row in rows if not row.mastered]
+
+    meta = await resolve_notebook_question_meta(session, rows)
+    question_ids = {row.question_id for row in rows if row.question_id}
+    question_map: dict[UUID, Question] = {}
+    if question_ids:
+        questions = (
+            await session.scalars(select(Question).where(Question.id.in_(question_ids)))
+        ).all()
+        question_map = {q.id: q for q in questions}
+
+    items: list[dict[str, Any]] = []
+    for row in rows:
+        question = question_map.get(row.question_id) if row.question_id else None
+        question_type, options = meta.get(row.id, (None, []))
+        diagnosis = dict(row.diagnosis or {})
+        raw_errors = diagnosis.get("errors")
+        errors = (
+            [e for e in raw_errors if isinstance(e, dict)]
+            if isinstance(raw_errors, list)
+            else []
+        )
+        source = diagnosis.get("source")
+        source_label = "作业批改收录" if source == "homework_grading" else "错题诊断收录"
+        summary = row.tutoring_summary or diagnosis.get("summary") or ""
+        question_text = row.question_text or (question.stem if question else "")
+        items.append(
+            {
+                "question": str(question_text or "").strip(),
+                "question_type": question_type or "",
+                "options": options,
+                "answer": str(question.answer or "").strip() if question else "",
+                "solution": str(question.solution or "").strip() if question else "",
+                "point_code": row.point_code or "",
+                "error_type": row.error_type or "",
+                "errors": errors,
+                "summary": str(summary).strip(),
+                "source_label": source_label,
+                "mastered": bool(row.mastered),
+                "mastered_at": row.mastered_at or "",
+                "created_at": row.created_at,
+            }
+        )
+    return items
+
+
+# ─────────────────────────── 错题本「去做错题」核对与掌握标记 ───────────────────────────
+
+
+def _normalize_answer(value: str) -> str:
+    text = unicodedata.normalize("NFKC", str(value or "")).strip()
+    text = text.replace("$", "").replace("\\", "")
+    text = re.sub(r"\s+", "", text)
+    return text.strip("。.；;，,")
+
+
+def _parse_reference_answer(raw: str | None) -> str:
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    if text.startswith("["):
+        try:
+            parsed = json.loads(text)
+            if isinstance(parsed, list):
+                return ",".join(str(x) for x in parsed if str(x).strip())
+        except Exception:
+            pass
+    return text.strip("[]'\" ")
+
+
+def _option_letters(value: str) -> list[str] | None:
+    """从选择题答案/作答中提取选项字母；非选择题返回 None。"""
+    text = _normalize_answer(value)
+    if not text:
+        return None
+    if re.fullmatch(r"[A-Da-d]+", text):
+        return sorted(set(text.lower()))
+    m = re.match(
+        r"^(?:选|选项|答案(?:是|为)?[:：]?)?[\(（]?([A-Da-d])[\)）]?[.。、]?$",
+        text,
+    )
+    if m:
+        return [m.group(1).lower()]
+    m = re.match(r"^([A-Da-d])(?:[.．、]|$)", text)
+    if m:
+        return [m.group(1).lower()]
+    m = re.search(
+        r"(?:故?选|答案(?:是|为)?[:：]?|选项)[:：]?[\(（]?([A-Da-d]+)[\)）]?",
+        text,
+    )
+    if m:
+        return sorted(set(m.group(1).lower()))
+    return None
+
+
+def _number_value(value: str) -> float | None:
+    text = _normalize_answer(value).replace("，", ",")
+    if re.fullmatch(r"[-+]?\d+(?:\.\d+)?", text):
+        try:
+            return float(text)
+        except ValueError:
+            return None
+    return None
+
+
+async def _judge_answer_with_llm(
+    question: str,
+    reference_answer: str,
+    solution: str,
+    student_answer: str,
+) -> tuple[bool | None, str]:
+    prompt = (
+        "你是严谨的高中数学老师，请判断学生作答是否与参考答案等价、数学上是否正确。\n"
+        "若参考答案为选择题选项字母，学生选出等价选项即算正确；若为填空题/解答题，"
+        "最终答案数值、表达式或结论等价也算正确（如 1/2 与 0.5、x=1 与 1）。\n"
+        f"题目：{question or '（未提供）'}\n"
+        f"参考答案：{reference_answer or '（未提供，请依据题目与解析判断）'}\n"
+        f"参考解析：{(solution or '（未提供）')[:1500]}\n"
+        f"学生作答：{student_answer}\n"
+        '仅输出 JSON：{"is_correct": true/false, "feedback": "简短中文反馈，不要直接泄题"}'
+    )
+    raw = await _call_llm(
+        [
+            {"role": "system", "content": "你只输出 JSON，不要输出额外解释。"},
+            {"role": "user", "content": prompt},
+        ],
+        timeout=15.0,
+    )
+    parsed = _extract_json(raw) if raw else None
+    if isinstance(parsed, dict) and "is_correct" in parsed:
+        return bool(parsed.get("is_correct")), str(parsed.get("feedback") or "").strip()
+    return None, ""
+
+
+def _reference_from_diagnosis(diagnosis: dict[str, Any]) -> str:
+    for key in ("correct_answer", "reference_answer", "standard_answer"):
+        val = diagnosis.get(key)
+        if val:
+            return str(val)
+    feedback = str(diagnosis.get("feedback") or "")
+    m = re.search(
+        r"正确答案\s*[:：]?\s*\[?\s*['\"]?([^'\"\]，,\s]+)",
+        feedback,
+    )
+    return m.group(1) if m else ""
+
+
+async def _resolve_reference(
+    session: AsyncSession, item: ErrorNotebook | ErrorBook, source: str
+) -> tuple[str, str, str]:
+    """返回 (question_text, correct_answer, solution)。"""
+    if source == "agent":
+        return (
+            item.question or "",
+            _parse_reference_answer(item.correct_answer),
+            "",
+        )
+
+    diagnosis = dict(item.diagnosis or {})
+    question_text = item.question_text or ""
+    correct_answer = _reference_from_diagnosis(diagnosis)
+    solution = str(diagnosis.get("solution") or "")
+
+    question_id = getattr(item, "question_id", None) or diagnosis.get("question_id")
+    if question_id:
+        try:
+            question = await session.get(Question, UUID(str(question_id)))
+        except (ValueError, TypeError):
+            question = None
+        if question is not None:
+            question_text = question_text or question.stem or ""
+            correct_answer = correct_answer or _parse_reference_answer(question.answer)
+            solution = solution or (question.solution or "")
+    return question_text, correct_answer, solution
+
+
+async def check_notebook_answer(
+    session: AsyncSession,
+    user_id: UUID,
+    *,
+    source: str,
+    item_id: str,
+    answer_text: str,
+) -> dict[str, Any]:
+    """核对「去做错题」作答；回答正确时把该错题标记为已掌握。"""
+    answer = (answer_text or "").strip()
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    if source == "agent":
+        item = (
+            await session.scalars(
+                select(ErrorBook).where(
+                    ErrorBook.id == item_id,
+                    ErrorBook.student_id == str(user_id),
+                )
+            )
+        ).first()
+        if item is None:
+            raise NotFoundError("notebook_item_not_found", "错题不存在")
+    else:
+        try:
+            item_uuid = UUID(item_id)
+        except ValueError as exc:
+            raise NotFoundError("notebook_item_not_found", "错题不存在") from exc
+        item = await session.get(ErrorNotebook, item_uuid)
+        if item is None or item.user_id != user_id:
+            raise NotFoundError("notebook_item_not_found", "错题不存在")
+
+    question_text, correct_answer, solution = await _resolve_reference(session, item, source)
+
+    correct = False
+    feedback = ""
+    reference_letters = _option_letters(correct_answer) if correct_answer else None
+
+    # 1) 确定性比较：完全一致 / 选择题选项一致 / 数值一致
+    if correct_answer:
+        ref_norm = _normalize_answer(correct_answer).lower()
+        ans_norm = _normalize_answer(answer).lower()
+        if ref_norm and ref_norm == ans_norm:
+            correct = True
+        elif reference_letters is not None:
+            ans_letters = _option_letters(answer)
+            if ans_letters is not None:
+                correct = ans_letters == reference_letters
+                if not correct:
+                    feedback = "所选选项与参考答案不一致，再检查一下题目条件和推导过程。"
+            else:
+                correct = False
+        else:
+            ref_num, ans_num = _number_value(correct_answer), _number_value(answer)
+            if ref_num is not None and ans_num is not None:
+                correct = abs(ref_num - ans_num) < 1e-6
+
+    # 2) 非选择题或确定性比较未能判定时，交给模型做语义等价判断
+    if not correct and feedback == "":
+        llm_correct, llm_feedback = await _judge_answer_with_llm(
+            question_text, correct_answer, solution, answer
+        )
+        if llm_correct is not None:
+            correct = llm_correct
+            feedback = llm_feedback
+        elif correct_answer:
+            feedback = "答案与参考答案不一致，请再检查一下解题过程。"
+        else:
+            feedback = "这道错题暂时缺少参考答案，无法自动核对，请补充答案后重试。"
+
+    if correct and not feedback:
+        feedback = "回答正确，已标记为已掌握。"
+
+    if source == "agent":
+        item.retry_count = (item.retry_count or 0) + 1
+        if correct:
+            item.last_retry_correct = 1
+        await session.commit()
+        mastered = bool(item.last_retry_correct)
+    else:
+        diagnosis = dict(item.diagnosis or {})
+        practice = dict(diagnosis.get("practice") or {})
+        practice.update(
+            {
+                "last_answer": answer[:1000],
+                "last_correct": correct,
+                "checked_at": now_iso,
+                "attempts": int(practice.get("attempts") or 0) + 1,
+            }
+        )
+        diagnosis["practice"] = practice
+        if correct:
+            diagnosis["mastered"] = True
+            diagnosis["mastered_at"] = diagnosis.get("mastered_at") or now_iso
+        item.diagnosis = diagnosis
+        await session.commit()
+        mastered = bool(diagnosis.get("mastered"))
+
+    return {
+        "correct": correct,
+        "mastered": mastered,
+        "feedback": feedback,
+        "correct_answer": correct_answer or None,
+        "solution": solution or None,
+    }

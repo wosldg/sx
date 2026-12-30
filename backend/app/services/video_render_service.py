@@ -4,6 +4,8 @@
 本地渲染（无头浏览器逐帧 + ffmpeg 编码），不依赖外部视频 API。
 """
 import asyncio
+import glob
+import importlib.util
 import json
 import os
 import shutil
@@ -14,11 +16,54 @@ from typing import Any, Dict, List, Optional
 from app.services.llm_service import llm_service
 from app.services.multimodal_agent import multimodal_agent
 
-# ffmpeg（winget 安装路径）
-FFMPEG_BIN = Path(
-    r"C:\Users\Lenovo\AppData\Local\Microsoft\WinGet\Packages"
-    r"\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build\bin"
-)
+def resolve_ffmpeg() -> tuple[Optional[Path], Optional[Path]]:
+    """定位 ffmpeg / ffprobe：环境变量 → PATH → static-ffmpeg 安装目录 → winget 等常见目录。
+
+    注意：只按文件路径探测，不调用 static_ffmpeg.add_paths()（它会在下载/解锁时写锁文件，
+    可能触发环境安全策略，导致后端进程被意外终止）。
+    """
+    env_ffmpeg = os.getenv("HYPERFRAMES_FFMPEG_PATH") or os.getenv("FFMPEG_PATH")
+    env_ffprobe = os.getenv("HYPERFRAMES_FFPROBE_PATH") or os.getenv("FFPROBE_PATH")
+    exe = ".exe" if os.name == "nt" else ""
+
+    def _candidates(primary: Optional[str], name: str):
+        if primary:
+            yield Path(primary)
+        found = shutil.which(name)
+        if found:
+            yield Path(found)
+        try:
+            spec = importlib.util.find_spec("static_ffmpeg")
+            if spec and spec.origin:
+                pkg = Path(spec.origin).resolve().parent
+                yield pkg / "bin" / "win32" / f"{name}{exe}"
+                yield pkg / "bin" / f"{name}{exe}"
+        except Exception:
+            pass
+        home = Path.home()
+        patterns = [
+            str(home / "AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg*/**/bin" / f"{name}{exe}"),
+            str(home / "scoop/apps/ffmpeg/current/bin" / f"{name}{exe}"),
+            f"C:/ffmpeg/bin/{name}{exe}",
+        ]
+        for pat in patterns:
+            for hit in glob.glob(pat, recursive=True):
+                yield Path(hit)
+
+    def _pick(primary: Optional[str], name: str) -> Optional[Path]:
+        for c in _candidates(primary, name):
+            try:
+                if c.exists():
+                    return c
+            except OSError:
+                continue
+        return None
+
+    return _pick(env_ffmpeg, "ffmpeg"), _pick(env_ffprobe, "ffprobe")
+
+
+# 兼容旧引用（启动时解析一次，渲染时会再次解析）
+FFMPEG_BIN = resolve_ffmpeg()[0] or Path("")
 
 STORAGE_DIR = Path(__file__).resolve().parent.parent.parent / "storage"
 PROJECT_DIR = STORAGE_DIR / "video-projects"
@@ -129,11 +174,12 @@ class VideoRenderService:
                     VIDEO_DIR.mkdir(parents=True, exist_ok=True)
                     shutil.move(str(mp4), str(VIDEO_DIR / f"{task_id}.mp4"))
             finally:
-                shutil.rmtree(str(proj), ignore_errors=True)
+                try:
+                    shutil.rmtree(str(proj), ignore_errors=True)
+                except BaseException:  # noqa: BLE001 清理失败不影响任务结果
+                    pass
             if not mp4:
                 raise RuntimeError("视频渲染失败，请稍后重试")
-
-            # 4. 完成
             t["status"] = "done"
             t["video_url"] = f"/api/v1/tutor/agent/video-file/{task_id}.mp4"
         except Exception as e:
@@ -225,12 +271,20 @@ class VideoRenderService:
 
     @staticmethod
     async def _render(proj: Path, task_id: str) -> Optional[Path]:
-        """调用 npx hyperframes render 渲染 MP4"""
-        npx = shutil.which("npx") or "npx"
+        """调用 npx hyperframes render 渲染 MP4；失败时抛出带原因的错误"""
+        npx = shutil.which("npx")
+        if os.name == "nt":
+            # Git Bash 下的 npx 是无扩展名 sh 脚本，直接 CreateProcess 会报 WinError 193，必须用 npx.cmd
+            npx = shutil.which("npx.cmd") or shutil.which("npx.exe") or (npx and shutil.which(npx + ".cmd")) or npx or "npx.cmd"
         env = os.environ.copy()
-        if FFMPEG_BIN.exists():
-            env["HYPERFRAMES_FFMPEG_PATH"] = str(FFMPEG_BIN / "ffmpeg.exe")
-            env["HYPERFRAMES_FFPROBE_PATH"] = str(FFMPEG_BIN / "ffprobe.exe")
+        ffmpeg, ffprobe = resolve_ffmpeg()
+        if ffmpeg:
+            env["HYPERFRAMES_FFMPEG_PATH"] = str(ffmpeg)
+            env["PATH"] = f"{ffmpeg.parent}{os.pathsep}{env.get('PATH', '')}"
+        if ffprobe:
+            env["HYPERFRAMES_FFPROBE_PATH"] = str(ffprobe)
+        if not ffmpeg:
+            raise RuntimeError("未找到 ffmpeg：请安装 ffmpeg 或执行 pip install static-ffmpeg 后重启后端")
         try:
             proc = await asyncio.create_subprocess_exec(
                 npx, "-y", "hyperframes", "render", "--output", f"{task_id}.mp4",
@@ -242,15 +296,18 @@ class VideoRenderService:
             mp4 = proj / f"{task_id}.mp4"
             if proc.returncode == 0 and mp4.exists():
                 return mp4
-            tail = out.decode("utf-8", errors="ignore")[-500:]
+            text = out.decode("utf-8", errors="ignore") if out else ""
+            tail = text.strip()[-300:]
             print(f"[video-render] render failed rc={proc.returncode}: {tail}")
-            return None
+            raise RuntimeError(f"视频渲染失败（rc={proc.returncode}）：{tail or '无输出'}")
         except asyncio.TimeoutError:
             print("[video-render] render timeout")
-            return None
+            raise RuntimeError("视频渲染超时（超过 15 分钟），请稍后重试")
+        except RuntimeError:
+            raise
         except Exception as e:
             print(f"[video-render] render error: {e}")
-            return None
+            raise RuntimeError(f"视频渲染失败：{e}")
 
 
 video_render_service = VideoRenderService()

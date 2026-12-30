@@ -3,6 +3,8 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import PageHeader from "@/components/common/PageHeader";
+import { SegmentedTabs } from "@/components/common/ui-kit";
 import PaperComposePanel from "@/components/teacher/PaperComposePanel";
 import PaperManagePanel from "@/components/teacher/PaperManagePanel";
 
@@ -26,29 +28,12 @@ function ExamPageInner() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#25584B]">出题组卷</h1>
-        <p className="mt-1 text-sm text-[#7A9A92]">
-          题库优先、AI 补缺口智能成卷；生成结果可在「试卷管理」中审核、发布到班级。
-        </p>
-      </div>
+      <PageHeader
+        title="出题组卷"
+        description="题库优先、AI 补缺口智能成卷；生成结果可在「试卷管理」中审核、发布到班级。"
+      />
 
-      <div className="flex flex-wrap gap-2 border-b border-[#e6ede8] pb-2">
-        {TABS.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => switchTab(item.key)}
-            className={`rounded-xl px-4 py-2 text-sm transition-colors ${
-              tab === item.key
-                ? "bg-[#5a9e8e] font-medium text-white"
-                : "text-[#3A6B5E] hover:bg-[#f0f4ef]"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs items={TABS} value={tab} onChange={switchTab} />
 
       {tab === "paper" && (
         <PaperComposePanel
@@ -65,7 +50,7 @@ function ExamPageInner() {
 
 export default function TeacherExamPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-[#7A9A92]">加载中…</p>}>
+    <Suspense fallback={<p role="status" className="text-sm text-[#5B7496]">正在加载组卷工作台…</p>}>
       <ExamPageInner />
     </Suspense>
   );

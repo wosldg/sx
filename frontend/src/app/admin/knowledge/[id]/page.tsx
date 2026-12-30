@@ -13,6 +13,7 @@ import {
   FileJson,
 } from 'lucide-react';
 import { adminApi } from '@/lib/api/admin';
+import { getErrorDetail } from '@/lib/error';
 
 interface Module {
   id: string;
@@ -25,7 +26,7 @@ interface Question {
   id: string;
   scene: string;
   difficulty: number;
-  options: any[];
+  options: string[];
 }
 
 interface Skill {
@@ -46,8 +47,8 @@ interface KnowledgeDetail {
   job_name: string;
   version: string;
   skills_data: Skill[];
-  levels_data: Record<string, any>;
-  meta_data: Record<string, any>;
+  levels_data: Record<string, unknown>;
+  meta_data: Record<string, unknown>;
   status: string;
   created_by: string | null;
   created_at: string;
@@ -268,8 +269,8 @@ export default function KnowledgeDetailPage() {
       await adminApi.delete(`/admin/knowledge/${knowledgeId}/skills/${skillId}`, { params: { cascade: 'true' } });
       setSelectedSkill(null);
       fetchDetail();
-    } catch (e: any) {
-      alert(e.response?.data?.detail || '删除失败');
+    } catch (e: unknown) {
+      alert(getErrorDetail(e, '删除失败'));
     }
   }
 
@@ -300,10 +301,10 @@ export default function KnowledgeDetailPage() {
       fd.append('file', importFile);
       const importRes = await adminApi.postForm<ImportResult>(`/admin/knowledge/${knowledgeId}/import`, fd);
       setImportResult(importRes);
-    } catch (e: any) {
+    } catch (e: unknown) {
       setImportResult({
         total_skills: 0, total_modules: 0, total_questions: 0,
-        warnings: [], errors: [e.response?.data?.detail || '导入失败'],
+        warnings: [], errors: [getErrorDetail(e, '导入失败')],
       });
     } finally {
       setImporting(false);
@@ -341,47 +342,47 @@ export default function KnowledgeDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[--color-bg] flex items-center justify-center">
-        <Loader2 size={32} className="animate-spin text-[--color-primary-dark]" />
+      <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center">
+        <Loader2 size={32} className="animate-spin text-[var(--color-primary-dark)]" />
       </div>
     );
   }
 
   if (!detail) {
     return (
-      <div className="min-h-screen bg-[--color-bg] flex items-center justify-center text-[--color-text-secondary]">
+      <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center text-[var(--color-text-secondary)]">
         知识库不存在
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[--color-bg] p-6">
+    <div className="min-h-screen bg-[var(--color-bg)] p-6">
       <div className="mx-auto max-w-7xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
-            <button onClick={() => router.push('/admin/knowledge')} className="flex items-center gap-1 text-[--color-text-secondary] hover:text-[--color-text]">
+            <button onClick={() => router.push('/admin/knowledge')} className="flex items-center gap-1 text-[var(--color-text-secondary)] hover:text-[var(--color-text)]">
               <ArrowLeft size={16} />
               返回
             </button>
             <div>
-              <h1 className="text-xl font-bold text-[--color-text]">{detail.name}</h1>
+              <h1 className="text-xl font-bold text-[var(--color-text)]">{detail.name}</h1>
               <div className="flex items-center gap-2 mt-1">
                 <StatusBadge status={detail.status} />
-                <span className="text-xs text-[--color-text-tertiary]">v{detail.version}</span>
+                <span className="text-xs text-[var(--color-text-tertiary)]">v{detail.version}</span>
               </div>
             </div>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => setImportOpen(true)} className="px-3 py-1.5 border border-[--color-border] rounded-lg text-sm hover:bg-gray-50 flex items-center gap-2">
+            <button onClick={() => setImportOpen(true)} className="px-3 py-1.5 border border-[var(--color-border)] rounded-lg text-sm hover:bg-gray-50 flex items-center gap-2">
               <Upload size={16} /> 导入
             </button>
-            <button onClick={() => handleExport('json')} className="px-3 py-1.5 border border-[--color-border] rounded-lg text-sm hover:bg-gray-50 flex items-center gap-2">
+            <button onClick={() => handleExport('json')} className="px-3 py-1.5 border border-[var(--color-border)] rounded-lg text-sm hover:bg-gray-50 flex items-center gap-2">
               <FileJson size={16} /> 导出 JSON
             </button>
             {detail.status === 'draft' ? (
-              <button onClick={handlePublish} className="px-3 py-1.5 bg-[--color-primary-dark] text-white rounded-lg text-sm hover:opacity-90 flex items-center gap-2" style={{ display: 'inline-flex' }}>
+              <button onClick={handlePublish} className="px-3 py-1.5 bg-[var(--color-primary-dark)] text-white rounded-lg text-sm hover:opacity-90 flex items-center gap-2" style={{ display: 'inline-flex' }}>
                 <Save size={16} /> 发布
               </button>
             ) : detail.status === 'published' ? (
@@ -397,7 +398,7 @@ export default function KnowledgeDetailPage() {
         {/* Main content: 2 columns */}
         <div className="grid grid-cols-4 gap-4">
           {/* Left: Skill list */}
-          <div className="col-span-1 bg-white rounded-lg border border-[--color-border] shadow-card p-4">
+          <div className="col-span-1 bg-white rounded-lg border border-[var(--color-border)] shadow-card p-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-semibold text-sm">技能列表</h2>
               <button onClick={openNewSkillForm} className="p-1 hover:bg-gray-100 rounded" title="添加技能">
@@ -408,22 +409,22 @@ export default function KnowledgeDetailPage() {
               {detail.skills_data?.map((skill) => (
                 <button
                   key={skill.id}
-                  className={`w-full text-left px-3 py-2 rounded text-sm transition-colors ${selectedSkill === skill.id ? 'bg-[--color-primary-light] text-[--color-primary-dark] font-medium' : 'hover:bg-gray-50'}`}
+                  className={`w-full text-left px-3 py-2 rounded text-sm transition-colors ${selectedSkill === skill.id ? 'bg-[var(--color-primary-light)] text-[var(--color-primary-dark)] font-medium' : 'hover:bg-gray-50'}`}
                   onClick={() => setSelectedSkill(skill.id)}
                 >
                   {skill.name}
                 </button>
               ))}
               {(!detail.skills_data || detail.skills_data.length === 0) && (
-                <p className="text-sm text-[--color-text-tertiary] text-center py-8">暂无技能</p>
+                <p className="text-sm text-[var(--color-text-tertiary)] text-center py-8">暂无技能</p>
               )}
             </div>
           </div>
 
           {/* Right: Skill editor */}
-          <div className="col-span-3 bg-white rounded-lg border border-[--color-border] shadow-card p-6">
+          <div className="col-span-3 bg-white rounded-lg border border-[var(--color-border)] shadow-card p-6">
             {!activeSkill ? (
-              <div className="flex flex-col items-center justify-center h-64 text-[--color-text-tertiary]">
+              <div className="flex flex-col items-center justify-center h-64 text-[var(--color-text-tertiary)]">
                 <p>选择左侧技能进行编辑</p>
               </div>
             ) : (
@@ -432,10 +433,10 @@ export default function KnowledgeDetailPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-lg font-semibold">{activeSkill.name}</h2>
-                    <p className="text-sm text-[--color-text-secondary]">目标等级 L{activeSkill.target_level} · 优先级 {activeSkill.priority}</p>
+                    <p className="text-sm text-[var(--color-text-secondary)]">目标等级 L{activeSkill.target_level} · 优先级 {activeSkill.priority}</p>
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={() => openEditSkillForm(activeSkill)} className="px-3 py-1.5 border border-[--color-border] rounded text-sm hover:bg-gray-50">编辑技能</button>
+                    <button onClick={() => openEditSkillForm(activeSkill)} className="px-3 py-1.5 border border-[var(--color-border)] rounded text-sm hover:bg-gray-50">编辑技能</button>
                     <button onClick={() => handleDeleteSkill(activeSkill.id)} className="px-3 py-1.5 border border-red-200 text-red-500 rounded text-sm hover:bg-red-50"><Trash2 size={14} /></button>
                   </div>
                 </div>
@@ -444,7 +445,7 @@ export default function KnowledgeDetailPage() {
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-medium text-sm">学习模块</h3>
-                    <button onClick={openNewModuleForm} className="flex items-center gap-1 px-3 py-1.5 border border-[--color-border] rounded text-sm hover:bg-gray-50">
+                    <button onClick={openNewModuleForm} className="flex items-center gap-1 px-3 py-1.5 border border-[var(--color-border)] rounded text-sm hover:bg-gray-50">
                       <Plus size={14} /> 添加模块
                     </button>
                   </div>
@@ -459,7 +460,7 @@ export default function KnowledgeDetailPage() {
                       </div>
                     ))}
                     {(!activeSkill.modules || activeSkill.modules.length === 0) && (
-                      <p className="text-sm text-[--color-text-tertiary] text-center py-4">暂无模块</p>
+                      <p className="text-sm text-[var(--color-text-tertiary)] text-center py-4">暂无模块</p>
                     )}
                   </div>
                 </div>
@@ -468,7 +469,7 @@ export default function KnowledgeDetailPage() {
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-medium text-sm">测评场景</h3>
-                    <button onClick={openNewQuestionForm} className="flex items-center gap-1 px-3 py-1.5 border border-[--color-border] rounded text-sm hover:bg-gray-50">
+                    <button onClick={openNewQuestionForm} className="flex items-center gap-1 px-3 py-1.5 border border-[var(--color-border)] rounded text-sm hover:bg-gray-50">
                       <Plus size={14} /> 添加场景
                     </button>
                   </div>
@@ -477,7 +478,7 @@ export default function KnowledgeDetailPage() {
                       <div key={q.id} className="flex items-start justify-between p-3 bg-gray-50 rounded">
                         <div>
                           <p className="text-sm">{q.scene}</p>
-                          <p className="text-xs text-[--color-text-tertiary] mt-1">难度 L{q.difficulty}</p>
+                          <p className="text-xs text-[var(--color-text-tertiary)] mt-1">难度 L{q.difficulty}</p>
                         </div>
                         <div className="flex gap-1 shrink-0 ml-2">
                           <button onClick={() => openEditQuestionForm(q)} className="px-2 py-1 text-sm hover:bg-gray-100 rounded">编辑</button>
@@ -486,7 +487,7 @@ export default function KnowledgeDetailPage() {
                       </div>
                     ))}
                     {(!activeSkill.bank || activeSkill.bank.length === 0) && (
-                      <p className="text-sm text-[--color-text-tertiary] text-center py-4">暂无测评场景</p>
+                      <p className="text-sm text-[var(--color-text-tertiary)] text-center py-4">暂无测评场景</p>
                     )}
                   </div>
                 </div>
@@ -504,20 +505,20 @@ export default function KnowledgeDetailPage() {
             <div className="space-y-3">
               <div>
                 <label className="text-sm font-medium block mb-1">技能名称</label>
-                <input value={skillName} onChange={(e) => setSkillName(e.target.value)} placeholder="例如：Python编程" className="w-full px-3 py-2 border border-[--color-border] rounded-lg focus:outline-none focus:ring-2 focus:ring-[--color-primary-light]" />
+                <input value={skillName} onChange={(e) => setSkillName(e.target.value)} placeholder="例如：Python编程" className="w-full px-3 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
               </div>
               <div>
                 <label className="text-sm font-medium block mb-1">目标等级</label>
-                <input type="number" min={1} max={5} value={skillLevel} onChange={(e) => setSkillLevel(Number(e.target.value))} className="w-full px-3 py-2 border border-[--color-border] rounded-lg focus:outline-none focus:ring-2 focus:ring-[--color-primary-light]" />
+                <input type="number" min={1} max={5} value={skillLevel} onChange={(e) => setSkillLevel(Number(e.target.value))} className="w-full px-3 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
               </div>
               <div>
                 <label className="text-sm font-medium block mb-1">优先级</label>
-                <input type="number" value={skillPriority} onChange={(e) => setSkillPriority(Number(e.target.value))} className="w-full px-3 py-2 border border-[--color-border] rounded-lg focus:outline-none focus:ring-2 focus:ring-[--color-primary-light]" />
+                <input type="number" value={skillPriority} onChange={(e) => setSkillPriority(Number(e.target.value))} className="w-full px-3 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-6">
-              <button onClick={() => { setSkillFormOpen(false); setEditingSkill(null); }} className="px-4 py-2 border border-[--color-border] rounded-lg hover:bg-gray-50 text-sm">取消</button>
-              <button onClick={handleSkillSave} disabled={saving} className="px-4 py-2 bg-[--color-primary-dark] text-white rounded-lg hover:opacity-90 text-sm disabled:opacity-50 flex items-center gap-2">
+              <button onClick={() => { setSkillFormOpen(false); setEditingSkill(null); }} className="px-4 py-2 border border-[var(--color-border)] rounded-lg hover:bg-gray-50 text-sm">取消</button>
+              <button onClick={handleSkillSave} disabled={saving} className="px-4 py-2 bg-[var(--color-primary-dark)] text-white rounded-lg hover:opacity-90 text-sm disabled:opacity-50 flex items-center gap-2">
                 {saving && <Loader2 size={16} className="animate-spin" />}
                 保存
               </button>
@@ -534,16 +535,16 @@ export default function KnowledgeDetailPage() {
             <div className="space-y-3">
               <div>
                 <label className="text-sm font-medium block mb-1">模块ID</label>
-                <input value={moduleId} onChange={(e) => setModuleId(e.target.value)} placeholder="例如：py_1" className="w-full px-3 py-2 border border-[--color-border] rounded-lg focus:outline-none focus:ring-2 focus:ring-[--color-primary-light]" />
+                <input value={moduleId} onChange={(e) => setModuleId(e.target.value)} placeholder="例如：py_1" className="w-full px-3 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
               </div>
               <div>
                 <label className="text-sm font-medium block mb-1">模块标题</label>
-                <input value={moduleTitle} onChange={(e) => setModuleTitle(e.target.value)} placeholder="例如：语法与数据类型" className="w-full px-3 py-2 border border-[--color-border] rounded-lg focus:outline-none focus:ring-2 focus:ring-[--color-primary-light]" />
+                <input value={moduleTitle} onChange={(e) => setModuleTitle(e.target.value)} placeholder="例如：语法与数据类型" className="w-full px-3 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-6">
-              <button onClick={() => { setModuleFormOpen(false); setEditingModule(null); }} className="px-4 py-2 border border-[--color-border] rounded-lg hover:bg-gray-50 text-sm">取消</button>
-              <button onClick={handleModuleSave} disabled={saving} className="px-4 py-2 bg-[--color-primary-dark] text-white rounded-lg hover:opacity-90 text-sm disabled:opacity-50 flex items-center gap-2">
+              <button onClick={() => { setModuleFormOpen(false); setEditingModule(null); }} className="px-4 py-2 border border-[var(--color-border)] rounded-lg hover:bg-gray-50 text-sm">取消</button>
+              <button onClick={handleModuleSave} disabled={saving} className="px-4 py-2 bg-[var(--color-primary-dark)] text-white rounded-lg hover:opacity-90 text-sm disabled:opacity-50 flex items-center gap-2">
                 {saving && <Loader2 size={16} className="animate-spin" />}
                 保存
               </button>
@@ -560,20 +561,20 @@ export default function KnowledgeDetailPage() {
             <div className="space-y-3">
               <div>
                 <label className="text-sm font-medium block mb-1">场景ID</label>
-                <input value={questionId} onChange={(e) => setQuestionId(e.target.value)} placeholder="例如：q_1" className="w-full px-3 py-2 border border-[--color-border] rounded-lg focus:outline-none focus:ring-2 focus:ring-[--color-primary-light]" />
+                <input value={questionId} onChange={(e) => setQuestionId(e.target.value)} placeholder="例如：q_1" className="w-full px-3 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
               </div>
               <div>
                 <label className="text-sm font-medium block mb-1">场景描述</label>
-                <input value={questionScene} onChange={(e) => setQuestionScene(e.target.value)} placeholder="描述测评场景" className="w-full px-3 py-2 border border-[--color-border] rounded-lg focus:outline-none focus:ring-2 focus:ring-[--color-primary-light]" />
+                <input value={questionScene} onChange={(e) => setQuestionScene(e.target.value)} placeholder="描述测评场景" className="w-full px-3 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
               </div>
               <div>
                 <label className="text-sm font-medium block mb-1">难度</label>
-                <input type="number" min={1} max={5} value={questionDifficulty} onChange={(e) => setQuestionDifficulty(Number(e.target.value))} className="w-full px-3 py-2 border border-[--color-border] rounded-lg focus:outline-none focus:ring-2 focus:ring-[--color-primary-light]" />
+                <input type="number" min={1} max={5} value={questionDifficulty} onChange={(e) => setQuestionDifficulty(Number(e.target.value))} className="w-full px-3 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-6">
-              <button onClick={() => { setQuestionFormOpen(false); setEditingQuestion(null); }} className="px-4 py-2 border border-[--color-border] rounded-lg hover:bg-gray-50 text-sm">取消</button>
-              <button onClick={handleQuestionSave} disabled={saving} className="px-4 py-2 bg-[--color-primary-dark] text-white rounded-lg hover:opacity-90 text-sm disabled:opacity-50 flex items-center gap-2">
+              <button onClick={() => { setQuestionFormOpen(false); setEditingQuestion(null); }} className="px-4 py-2 border border-[var(--color-border)] rounded-lg hover:bg-gray-50 text-sm">取消</button>
+              <button onClick={handleQuestionSave} disabled={saving} className="px-4 py-2 bg-[var(--color-primary-dark)] text-white rounded-lg hover:opacity-90 text-sm disabled:opacity-50 flex items-center gap-2">
                 {saving && <Loader2 size={16} className="animate-spin" />}
                 保存
               </button>
@@ -587,17 +588,17 @@ export default function KnowledgeDetailPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-white rounded-xl shadow-xl p-6 w-full max-w-md">
             <h2 className="text-lg font-semibold mb-2">导入知识数据</h2>
-            <p className="text-sm text-[--color-text-secondary] mb-4">支持 .json, .xlsx, .csv, .yaml 格式。导入后将覆盖现有数据。</p>
+            <p className="text-sm text-[var(--color-text-secondary)] mb-4">支持 .json, .xlsx, .csv, .yaml 格式。导入后将覆盖现有数据。</p>
 
-            <div className="border-2 border-dashed border-[--color-border] rounded-lg p-8 text-center">
+            <div className="border-2 border-dashed border-[var(--color-border)] rounded-lg p-8 text-center">
               {importFile ? (
                 <div className="space-y-2">
                   <p className="font-medium">{importFile.name}</p>
-                  <button onClick={() => setImportFile(null)} className="text-sm text-[--color-text-secondary] hover:text-[--color-text]">取消选择</button>
+                  <button onClick={() => setImportFile(null)} className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)]">取消选择</button>
                 </div>
               ) : (
                 <div>
-                  <p className="text-sm text-[--color-text-secondary] mb-2">拖拽文件到此处，或点击选择文件</p>
+                  <p className="text-sm text-[var(--color-text-secondary)] mb-2">拖拽文件到此处，或点击选择文件</p>
                   <input type="file" accept=".json,.xlsx,.xls,.csv,.yaml,.yml" onChange={(e) => { const f = e.target.files?.[0]; if (f) setImportFile(f); }} className="max-w-xs" />
                 </div>
               )}
@@ -621,8 +622,8 @@ export default function KnowledgeDetailPage() {
             )}
 
             <div className="flex justify-end gap-2 mt-6">
-              <button onClick={() => { setImportOpen(false); setImportFile(null); setImportResult(null); }} className="px-4 py-2 border border-[--color-border] rounded-lg hover:bg-gray-50 text-sm">取消</button>
-              <button onClick={handleImport} disabled={importing} className="px-4 py-2 bg-[--color-primary-dark] text-white rounded-lg hover:opacity-90 text-sm disabled:opacity-50 flex items-center gap-2">
+              <button onClick={() => { setImportOpen(false); setImportFile(null); setImportResult(null); }} className="px-4 py-2 border border-[var(--color-border)] rounded-lg hover:bg-gray-50 text-sm">取消</button>
+              <button onClick={handleImport} disabled={importing} className="px-4 py-2 bg-[var(--color-primary-dark)] text-white rounded-lg hover:opacity-90 text-sm disabled:opacity-50 flex items-center gap-2">
                 {importing && <Loader2 size={16} className="animate-spin" />}
                 {importResult ? '重新导入' : '开始导入'}
               </button>

@@ -1,9 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
 
 import * as lessonPlanApi from "@/lib/api/lessonPlan";
 import type { LessonPlan } from "@/lib/api/lessonPlan";
+import EmptyState from "@/components/common/EmptyState";
+import PageHeader from "@/components/common/PageHeader";
+import Skeleton from "@/components/common/Skeleton";
+import { AlertBar } from "@/components/common/ui-kit";
+import DerivationLoader from "@/components/motion/DerivationLoader";
 
 const LESSON_TYPES = ["新授课", "习题课", "试卷讲评课", "高三复习课"] as const;
 
@@ -54,34 +60,31 @@ export default function TeacherLessonPlansPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#25584B]">教案生成</h1>
-        <p className="mt-1 text-sm text-[#7A9A92]">
-          输入授课课题与课型，基于考点知识库自动生成结构化完整教案。
-        </p>
-      </div>
+      <PageHeader
+        title="教案生成"
+        description="输入授课课题与课型，基于考点知识库自动生成结构化完整教案。"
+      />
 
-      {error && (
-        <p role="alert" className="rounded-xl bg-[#FDE8E0] px-4 py-3 text-sm text-[#C0563E]">
-          {error}
-        </p>
-      )}
+      {error && <AlertBar tone="error">{error}</AlertBar>}
 
-      <form onSubmit={handleGenerate} className="rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-sm">
+      <form onSubmit={handleGenerate} className="panel p-6">
         <div className="grid gap-4 md:grid-cols-3">
           <label>
-            <span className="mb-1 block text-sm font-medium text-[#3A6B5E]">授课课题</span>
+            <span className="mb-1 block text-sm font-medium text-[#335FA3]">
+              授课课题 <span className="text-[#C4463E]" aria-hidden="true">*</span>
+            </span>
             <input
               required
-              className="w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm outline-none focus:border-[#5a9e8e]"
+              className="w-full field px-3 py-2 text-sm"
+              placeholder="例如：函数单调性"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
             />
           </label>
           <label>
-            <span className="mb-1 block text-sm font-medium text-[#3A6B5E]">课型</span>
+            <span className="mb-1 block text-xs font-medium text-[#335FA3] sm:text-sm">课型</span>
             <select
-              className="w-full rounded-xl border border-[#d9e5e0] bg-white px-3 py-2 text-sm outline-none focus:border-[#5a9e8e]"
+              className="w-full field bg-white px-3 py-2 text-sm"
               value={lessonType}
               onChange={(e) => setLessonType(e.target.value as (typeof LESSON_TYPES)[number])}
             >
@@ -93,31 +96,43 @@ export default function TeacherLessonPlansPage() {
             </select>
           </label>
           <label>
-            <span className="mb-1 block text-sm font-medium text-[#3A6B5E]">考点编码（可选）</span>
+            <span className="mb-1 block text-sm font-medium text-[#335FA3]">考点编码（可选）</span>
             <input
-              className="w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm outline-none focus:border-[#5a9e8e]"
-              placeholder="H-T0-001-00"
+              className="w-full field px-3 py-2 text-sm"
+              placeholder="如 H-T0-001-00（多个用逗号分隔）"
               value={pointCodes}
               onChange={(e) => setPointCodes(e.target.value)}
             />
           </label>
         </div>
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           <button
             type="submit"
-            disabled={loading}
-            className="rounded-xl bg-[#5a9e8e] px-5 py-2 text-sm font-medium text-white hover:bg-[#4a8e7e] disabled:opacity-60"
+            disabled={loading || !topic.trim()}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#3E72BE] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#335FA3] disabled:opacity-60"
           >
+            {loading && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
             {loading ? "生成中…" : "生成教案"}
           </button>
+          {loading ? (
+            <DerivationLoader compact stages={["正在梳理课标要求", "正在编排教学环节", "正在生成分层练习"]} />
+          ) : (
+            <span className="text-xs text-[#6B7E96]">生成后可在右侧预览，历史教案可随时回看</span>
+          )}
         </div>
       </form>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-base font-semibold text-[#25584B]">历史教案</h2>
-          {plans.length === 0 ? (
-            <p className="text-sm text-[#7A9A92]">暂无教案。</p>
+        <section className="panel p-6">
+          <h2 className="mb-4 text-base font-semibold text-[#2B527F]">历史教案</h2>
+          {loading && plans.length === 0 ? (
+            <div role="status" className="space-y-2">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <span className="sr-only">正在加载历史教案</span>
+            </div>
+          ) : plans.length === 0 ? (
+            <EmptyState title="暂无教案" description="在上方填写课题与课型，生成第一份教案。" className="py-8" />
           ) : (
             <ul className="space-y-2">
               {plans.map((plan) => (
@@ -125,14 +140,15 @@ export default function TeacherLessonPlansPage() {
                   <button
                     type="button"
                     onClick={() => setSelected(plan)}
-                    className={`w-full rounded-xl border px-3 py-2 text-left text-sm ${
+                    aria-pressed={selected?.id === plan.id}
+                    className={`w-full rounded-xl border px-3 py-2 text-left text-sm transition-colors ${
                       selected?.id === plan.id
-                        ? "border-[#5a9e8e] bg-[#e8f5f1]"
-                        : "border-[#eef4f1] hover:bg-[#f5f7f3]"
+                        ? "border-[#3E72BE] bg-[#EAF1FB]"
+                        : "border-[#EDF3FA] hover:bg-[#F7FAFE]"
                     }`}
                   >
-                    <span className="font-medium text-[#25584B]">{plan.topic}</span>
-                    <span className="ml-2 text-xs text-[#7A9A92]">{plan.lesson_type}</span>
+                    <span className="font-medium text-[#2B527F]">{plan.topic}</span>
+                    <span className="ml-2 text-xs text-[#5B7496]">{plan.lesson_type}</span>
                   </button>
                 </li>
               ))}
@@ -140,14 +156,26 @@ export default function TeacherLessonPlansPage() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-sm lg:col-span-2">
-          <h2 className="mb-4 text-base font-semibold text-[#25584B]">教案预览</h2>
+        <section className="panel p-6 lg:col-span-2">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-[#2B527F]">教案预览</h2>
+            {selected && (
+              <span className="rounded-full bg-[#F7FAFE] px-2.5 py-0.5 text-[11px] text-[#5B7496]">
+                只读预览 · {selected.topic} · {selected.lesson_type}
+              </span>
+            )}
+          </div>
           {selected ? (
-            <pre className="max-h-[600px] overflow-auto whitespace-pre-wrap rounded-xl bg-[#f8fbf9] p-4 text-sm leading-relaxed text-[#25584B]">
+            <pre
+              aria-label="教案预览内容"
+              className="max-h-[600px] overflow-auto whitespace-pre-wrap rounded-xl border border-[#EDF3FA] bg-[#F7FAFE] p-4 text-sm leading-relaxed text-[#2B527F]"
+            >
               {selected.full_text ?? JSON.stringify(selected.content, null, 2)}
             </pre>
           ) : (
-            <p className="text-sm text-[#7A9A92]">选择左侧教案或生成新教案后预览。</p>
+            <div className="rounded-xl border border-dashed border-[#D7E5F7] bg-[#F7FAFE] px-4 py-12 text-center text-sm text-[#5B7496]">
+              选择左侧历史教案，或在上方生成新教案后在此预览。
+            </div>
           )}
         </section>
       </div>

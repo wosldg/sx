@@ -1,9 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
 
 import * as questionApi from "@/lib/api/question";
 import MathText from "@/components/common/MathText";
+import { AlertBar, OptionCard, StepRail } from "@/components/common/ui-kit";
+import CountUp from "@/components/motion/CountUp";
+import DerivationLoader from "@/components/motion/DerivationLoader";
+import Reveal from "@/components/motion/Reveal";
 import StructureCheckCard from "@/components/teacher/StructureCheckCard";
 import type {
   KnowledgePointStockItem,
@@ -71,7 +76,7 @@ function isContestPoint(p: { theme?: string | null; point_code: string }): boole
 
 function StepBadge({ index }: { index: number }) {
   return (
-    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#5a9e8e] text-base font-bold text-white">
+    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3E72BE] text-base font-bold text-white">
       {index}
     </span>
   );
@@ -98,6 +103,7 @@ export default function PaperComposePanel({
   const [pointQuery, setPointQuery] = useState("");
   const [themeFilter, setThemeFilter] = useState("");
 
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3>(1);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [sourceMode, setSourceMode] = useState<"new" | "hybrid" | "fast">("hybrid");
   const [scores, setScores] = useState<Record<string, number>>({ ...DEFAULT_SCORES });
@@ -331,54 +337,51 @@ export default function PaperComposePanel({
   }
 
   const inputCls =
-    "w-full rounded-xl border border-[#d9e5e0] bg-white px-3 py-2.5 text-base outline-none focus:border-[#5a9e8e]";
+    "w-full field bg-white px-3 py-2.5 text-base outline-none focus:border-[#3E72BE]";
 
   return (
     <div className="space-y-6">
-      {error && (
-        <p role="alert" className="rounded-xl bg-[#FDE8E0] px-4 py-4 text-base text-[#C0563E]">
-          {error}
-        </p>
-      )}
-      {message && (
-        <p className="rounded-xl bg-[#e8f5f1] px-4 py-4 text-base text-[#25584B]">{message}</p>
-      )}
+      {error && <AlertBar tone="error">{error}</AlertBar>}
+      {message && <AlertBar tone="info">{message}</AlertBar>}
 
-      <form onSubmit={handleGenerate} className="space-y-6 rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-sm">
+      <form onSubmit={handleGenerate} aria-busy={generating} className="space-y-7 panel p-6 md:p-8">
+        {/* 3 步进度条：一次只聚焦一个决策 */}
+        <StepRail
+          steps={[
+            { step: 1, label: "选择场景" },
+            { step: 2, label: "知识范围" },
+            { step: 3, label: "确认生成" },
+          ] as const}
+          current={activeStep}
+          onSelect={setActiveStep}
+        />
+
         {/* 第一步：选场景 */}
-        <section className="space-y-3">
-          <div className="flex items-center gap-2">
+        {activeStep === 1 && <section className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
             <StepBadge index={1} />
-            <h2 className="text-lg font-semibold text-[#25584B]">选择使用场景</h2>
-            <span className="text-sm text-[#7A9A92]">点一下即可，系统自动配好题量和难度比例</span>
+            <h2 className="text-lg font-semibold text-[#2B527F]">选择使用场景</h2>
+            <span className="text-sm text-[#5B7496]">点一下即可，系统自动配好题量和难度比例</span>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             {SCENE_TEMPLATES.map((tpl) => (
-              <button
+              <OptionCard
                 key={tpl.value}
-                type="button"
+                selected={scene === tpl.value}
+                title={tpl.value}
+                description={`${tpl.count} 题 · ${tpl.ratioText}`}
                 onClick={() => applyTemplate(tpl.value)}
-                className={`rounded-xl border-2 px-4 py-3 text-left transition-colors ${
-                  scene === tpl.value
-                    ? "border-[#5a9e8e] bg-[#e8f5f1] text-[#25584B]"
-                    : "border-[#e6ede8] text-[#3A6B5E] hover:bg-[#f5f7f3]"
-                }`}
-              >
-                <div className="text-base font-semibold">{tpl.value}</div>
-                <div className="mt-1 text-sm text-[#7A9A92]">
-                  {tpl.count} 题 · {tpl.ratioText}
-                </div>
-              </button>
+              />
             ))}
           </div>
-        </section>
+        </section>}
 
         {/* 第二步：选知识范围 */}
-        <section className="space-y-3 border-t border-[#eef4f1] pt-5">
+        {activeStep === 2 && <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <StepBadge index={2} />
-              <h2 className="text-lg font-semibold text-[#25584B]">选择知识范围</h2>
+              <h2 className="text-lg font-semibold text-[#2B527F]">选择知识范围</h2>
             </div>
             <div className="flex gap-2">
               {(
@@ -391,11 +394,12 @@ export default function PaperComposePanel({
                 <button
                   key={opt.value}
                   type="button"
+                  aria-pressed={composeMode === opt.value}
                   onClick={() => handleComposeMode(opt.value)}
                   className={`rounded-lg px-4 py-2 text-sm transition-colors ${
                     composeMode === opt.value
-                      ? "bg-[#5a9e8e] text-white"
-                      : "border border-[#d9e5e0] text-[#3A6B5E] hover:bg-[#f5f7f3]"
+                      ? "bg-[#3E72BE] text-white"
+                      : "border border-[#D7E5F7] text-[#335FA3] hover:bg-[#F7FAFE]"
                   }`}
                 >
                   {opt.label}
@@ -405,10 +409,10 @@ export default function PaperComposePanel({
           </div>
 
           {composeMode === "unit" && (
-            <div className="space-y-3 rounded-xl border border-[#eef4f1] bg-[#fbfdfc] p-4">
+            <div className="space-y-3 rounded-xl border border-[#EDF3FA] bg-[#F7FAFE] p-4">
               <div className="grid gap-3 md:grid-cols-3">
                 <label>
-                  <span className="mb-1 block text-sm font-medium text-[#3A6B5E]">① 教材版本</span>
+                  <span className="mb-1 block text-sm font-medium text-[#335FA3]">① 教材版本</span>
                   <select
                     className={inputCls}
                     value={edition}
@@ -422,7 +426,7 @@ export default function PaperComposePanel({
                   </select>
                 </label>
                 <label>
-                  <span className="mb-1 block text-sm font-medium text-[#3A6B5E]">② 册</span>
+                  <span className="mb-1 block text-sm font-medium text-[#335FA3]">② 册</span>
                   <select
                     className={inputCls}
                     value={book}
@@ -437,7 +441,7 @@ export default function PaperComposePanel({
                   </select>
                 </label>
                 <label>
-                  <span className="mb-1 block text-sm font-medium text-[#3A6B5E]">③ 章（单元）</span>
+                  <span className="mb-1 block text-sm font-medium text-[#335FA3]">③ 章（单元）</span>
                   <select
                     className={inputCls}
                     value={chapter}
@@ -454,12 +458,12 @@ export default function PaperComposePanel({
                 </label>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm text-[#7A9A92]">快捷选择：</span>
+                <span className="text-sm text-[#5B7496]">快捷选择：</span>
                 <button
                   type="button"
                   disabled={!currentBook}
                   onClick={() => currentBook && addCodes(bookPointCodes(currentBook))}
-                  className="rounded-lg border border-[#d9e5e0] bg-white px-3 py-1.5 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3] disabled:opacity-50"
+                  className="field bg-white px-3 py-1.5 text-xs text-[#335FA3] hover:bg-[#F7FAFE] disabled:opacity-50"
                 >
                   全选本册（{currentBook?.point_count ?? 0}）
                 </button>
@@ -467,32 +471,32 @@ export default function PaperComposePanel({
                   type="button"
                   disabled={!currentBook}
                   onClick={() => currentBook && removeCodes(bookPointCodes(currentBook))}
-                  className="rounded-lg border border-[#d9e5e0] bg-white px-3 py-1.5 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3] disabled:opacity-50"
+                  className="field bg-white px-3 py-1.5 text-xs text-[#335FA3] hover:bg-[#F7FAFE] disabled:opacity-50"
                 >
                   取消本册
                 </button>
                 <button
                   type="button"
                   onClick={() => addCodes(editionPointCodes())}
-                  className="rounded-lg border border-[#5a9e8e] bg-white px-3 py-1.5 text-xs text-[#25584B] hover:bg-[#e8f5f1]"
+                  className="rounded-lg border border-[#3E72BE] bg-white px-3 py-1.5 text-xs text-[#2B527F] hover:bg-[#EAF1FB]"
                 >
                   全选本版本（{editionPointCodes().length}）
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedCodes([])}
-                  className="rounded-lg border border-[#d9e5e0] bg-white px-3 py-1.5 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3]"
+                  className="field bg-white px-3 py-1.5 text-xs text-[#335FA3] hover:bg-[#F7FAFE]"
                 >
                   清空已选
                 </button>
               </div>
-              <p className="text-xs text-[#7A9A92]">
+              <p className="text-xs text-[#5B7496]">
                 可切换不同「册」分别勾选，已选考点会保留，支持跨册组合；高考模拟建议跨册选择知识点，或直接点「全选本版本」。
               </p>
               {currentChapter && (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm text-[#7A9A92]">节（点击整节选中/取消）：</span>
+                    <span className="text-sm text-[#5B7496]">节（点击整节选中/取消）：</span>
                     {currentChapter.sections.map((sec) => {
                       const codes = sec.points.map((p) => p.point_code);
                       const allSelected = codes.every((c) => selectedCodes.includes(c));
@@ -503,8 +507,8 @@ export default function PaperComposePanel({
                           onClick={() => toggleSection(codes)}
                           className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
                             allSelected
-                              ? "bg-[#e8f5f1] text-[#4a8e7e]"
-                              : "border border-[#d9e5e0] text-[#7A9A92]"
+                              ? "bg-[#EAF1FB] text-[#335FA3]"
+                              : "border border-[#D7E5F7] text-[#5B7496]"
                           }`}
                         >
                           {sec.section}（{sec.points.length}）
@@ -523,8 +527,8 @@ export default function PaperComposePanel({
                             onClick={() => toggleCode(p.point_code)}
                             className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
                               active
-                                ? "bg-[#5a9e8e] text-white"
-                                : "border border-[#d9e5e0] text-[#3A6B5E] hover:bg-[#f5f7f3]"
+                                ? "bg-[#3E72BE] text-white"
+                                : "border border-[#D7E5F7] text-[#335FA3] hover:bg-[#F7FAFE]"
                             }`}
                             title={p.point_code}
                           >
@@ -537,15 +541,16 @@ export default function PaperComposePanel({
                 </>
               )}
               {!tree?.books?.length && (
-                <p className="text-base text-[#7A9A92]">暂无教材映射数据，请先执行教材映射导入脚本。</p>
+                <p className="text-base text-[#5B7496]">暂无教材映射数据，请先执行教材映射导入脚本。</p>
               )}
             </div>
           )}
 
           {composeMode === "points" && (
-            <div className="space-y-3 rounded-xl border border-[#eef4f1] bg-[#fbfdfc] p-4">
+            <div className="space-y-3 rounded-xl border border-[#EDF3FA] bg-[#F7FAFE] p-4">
               <div className="grid gap-3 md:grid-cols-2">
                 <input
+                  aria-label="搜索知识点"
                   className={inputCls}
                   placeholder="输入知识点名称搜索，如：集合、函数单调性"
                   value={pointQuery}
@@ -565,7 +570,7 @@ export default function PaperComposePanel({
                   type="button"
                   disabled={filteredCatalog.length === 0}
                   onClick={() => addCodes(filteredCatalog.map((p) => p.point_code))}
-                  className="rounded-lg border border-[#5a9e8e] bg-white px-3 py-1.5 text-xs text-[#25584B] hover:bg-[#e8f5f1] disabled:opacity-50"
+                  className="rounded-lg border border-[#3E72BE] bg-white px-3 py-1.5 text-xs text-[#2B527F] hover:bg-[#EAF1FB] disabled:opacity-50"
                 >
                   全选当前结果（{filteredCatalog.length}）
                 </button>
@@ -573,17 +578,17 @@ export default function PaperComposePanel({
                   type="button"
                   disabled={filteredCatalog.length === 0}
                   onClick={() => removeCodes(filteredCatalog.map((p) => p.point_code))}
-                  className="rounded-lg border border-[#d9e5e0] bg-white px-3 py-1.5 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3] disabled:opacity-50"
+                  className="field bg-white px-3 py-1.5 text-xs text-[#335FA3] hover:bg-[#F7FAFE] disabled:opacity-50"
                 >
                   取消当前结果
                 </button>
-                <span className="text-xs text-[#7A9A92]">
+                <span className="text-xs text-[#5B7496]">
                   可跨知识模块/跨册勾选，高考模拟可直接选多个模块组合。
                 </span>
               </div>
-              <div className="max-h-64 overflow-y-auto rounded-xl border border-[#eef4f1] bg-white p-2">
+              <div className="max-h-64 overflow-y-auto rounded-xl border border-[#EDF3FA] bg-white p-2">
                 {filteredCatalog.length === 0 ? (
-                  <p className="p-3 text-base text-[#7A9A92]">没有找到匹配的知识点。</p>
+                  <p className="p-3 text-base text-[#5B7496]">没有找到匹配的知识点。</p>
                 ) : (
                   <ul className="grid gap-1 md:grid-cols-2">
                     {filteredCatalog.map((p) => {
@@ -594,11 +599,11 @@ export default function PaperComposePanel({
                             type="button"
                             onClick={() => toggleCode(p.point_code)}
                             className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-base transition-colors ${
-                              active ? "bg-[#e8f5f1] text-[#25584B]" : "hover:bg-[#f5f7f3] text-[#3A6B5E]"
+                              active ? "bg-[#EAF1FB] text-[#2B527F]" : "hover:bg-[#F7FAFE] text-[#335FA3]"
                             }`}
                           >
                             <span className="font-medium">{p.name}</span>
-                            {active && <span className="text-sm text-[#4a8e7e]">已选</span>}
+                            {active && <span className="text-sm text-[#335FA3]">已选</span>}
                           </button>
                         </li>
                       );
@@ -610,11 +615,12 @@ export default function PaperComposePanel({
           )}
 
           {composeMode === "contest" && (
-            <div className="space-y-3 rounded-xl border border-[#eef4f1] bg-[#fbfdfc] p-4">
-              <p className="text-sm text-[#7A9A92]">
+            <div className="space-y-3 rounded-xl border border-[#EDF3FA] bg-[#F7FAFE] p-4">
+              <p className="text-sm text-[#5B7496]">
                 竞赛拓展考点（T9 竞赛拓展，共 {catalog.filter(isContestPoint).length} 个），独立于教材章节；选择后将按「竞赛训练」场景组卷。
               </p>
               <input
+                aria-label="搜索竞赛考点"
                 className={inputCls}
                 placeholder="输入竞赛考点名称搜索，如：柯西不等式、函数方程、圆幂定理"
                 value={pointQuery}
@@ -625,21 +631,21 @@ export default function PaperComposePanel({
                   type="button"
                   disabled={filteredCatalog.length === 0}
                   onClick={() => addCodes(filteredCatalog.map((p) => p.point_code))}
-                  className="rounded-lg border border-[#5a9e8e] bg-white px-3 py-1.5 text-xs text-[#25584B] hover:bg-[#e8f5f1] disabled:opacity-50"
+                  className="rounded-lg border border-[#3E72BE] bg-white px-3 py-1.5 text-xs text-[#2B527F] hover:bg-[#EAF1FB] disabled:opacity-50"
                 >
                   全选当前结果（{filteredCatalog.length}）
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedCodes([])}
-                  className="rounded-lg border border-[#d9e5e0] bg-white px-3 py-1.5 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3]"
+                  className="field bg-white px-3 py-1.5 text-xs text-[#335FA3] hover:bg-[#F7FAFE]"
                 >
                   清空已选
                 </button>
               </div>
-              <div className="max-h-72 overflow-y-auto rounded-xl border border-[#eef4f1] bg-white p-2">
+              <div className="max-h-72 overflow-y-auto rounded-xl border border-[#EDF3FA] bg-white p-2">
                 {filteredCatalog.length === 0 ? (
-                  <p className="p-3 text-base text-[#7A9A92]">没有找到匹配的竞赛考点。</p>
+                  <p className="p-3 text-base text-[#5B7496]">没有找到匹配的竞赛考点。</p>
                 ) : (
                   <ul className="grid gap-1 md:grid-cols-2">
                     {filteredCatalog.map((p) => {
@@ -651,12 +657,12 @@ export default function PaperComposePanel({
                             onClick={() => toggleCode(p.point_code)}
                             className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-base transition-colors ${
                               active
-                                ? "bg-[#e8f5f1] text-[#25584B]"
-                                : "text-[#3A6B5E] hover:bg-[#f5f7f3]"
+                                ? "bg-[#EAF1FB] text-[#2B527F]"
+                                : "text-[#335FA3] hover:bg-[#F7FAFE]"
                             }`}
                           >
                             <span className="font-medium">{p.name}</span>
-                            {active && <span className="text-sm text-[#4a8e7e]">已选</span>}
+                            {active && <span className="text-sm text-[#335FA3]">已选</span>}
                           </button>
                         </li>
                       );
@@ -667,8 +673,8 @@ export default function PaperComposePanel({
             </div>
           )}
 
-          <p className="text-sm text-[#7A9A92]">
-            已选 <span className="font-semibold text-[#25584B]">{selectedCodes.length}</span> 个知识点
+          <p className="text-sm text-[#5B7496]">
+            已选 <span className="font-semibold text-[#2B527F]">{selectedCodes.length}</span> 个知识点
             {selectedCodes.length > 0 && (composeMode === "points" || composeMode === "contest")
               ? `：${selectedCodes
                   .slice(0, 6)
@@ -676,21 +682,21 @@ export default function PaperComposePanel({
                   .join("、")}${selectedCodes.length > 6 ? " 等" : ""}`
               : ""}
           </p>
-        </section>
+        </section>}
 
         {/* 第三步：确认标题和题量 */}
-        <section className="space-y-3 border-t border-[#eef4f1] pt-5">
+        {activeStep === 3 && <section className="space-y-4">
           <div className="flex items-center gap-2">
             <StepBadge index={3} />
-            <h2 className="text-lg font-semibold text-[#25584B]">填写试卷标题和题量</h2>
+            <h2 className="text-lg font-semibold text-[#2B527F]">填写试卷标题和题量</h2>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <label>
-              <span className="mb-1 block text-base font-medium text-[#3A6B5E]">试卷标题</span>
+              <span className="mb-1 block text-base font-medium text-[#335FA3]">试卷标题</span>
               <input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} />
             </label>
             <label>
-              <span className="mb-1 block text-base font-medium text-[#3A6B5E]">总题量</span>
+              <span className="mb-1 block text-base font-medium text-[#335FA3]">总题量</span>
               <input
                 type="number"
                 min={1}
@@ -701,29 +707,30 @@ export default function PaperComposePanel({
               />
             </label>
           </div>
-        </section>
+        </section>}
 
         {/* 高级设置（默认收起，功能完整保留） */}
-        <section className="rounded-xl border border-[#eef4f1] bg-[#fbfdfc] p-4">
+        {activeStep === 3 && (
+        <section className="rounded-xl border border-[#EDF3FA] bg-[#F7FAFE] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setAdvancedOpen((v) => !v)}
-              className="text-base font-medium text-[#3A6B5E] hover:text-[#25584B]"
+              className="text-base font-medium text-[#335FA3] hover:text-[#2B527F]"
             >
               {advancedOpen ? "收起高级设置 ▾" : "高级设置（难度比例 / 题型分布 / 题目来源）▸"}
             </button>
-            <span className="text-sm text-[#7A9A92]">不展开也能正常生成，使用场景默认配置</span>
+            <span className="text-sm text-[#5B7496]">不展开也能正常生成，使用场景默认配置</span>
           </div>
 
           {advancedOpen && (
-            <div className="mt-4 space-y-5 border-t border-[#eef4f1] pt-4">
+            <div className="mt-4 space-y-5 border-t border-[#EDF3FA] pt-4">
               <div className="space-y-2">
-                <h3 className="text-base font-medium text-[#3A6B5E]">难度比例</h3>
+                <h3 className="text-base font-medium text-[#335FA3]">难度比例</h3>
                 <div className="grid gap-3 sm:grid-cols-4">
                   {DIFFICULTY_META.map((d) => (
                     <label key={d.key}>
-                      <span className="mb-1 block text-sm text-[#7A9A92]">{d.label}</span>
+                      <span className="mb-1 block text-sm text-[#5B7496]">{d.label}</span>
                       <input
                         type="number"
                         min={0}
@@ -740,11 +747,11 @@ export default function PaperComposePanel({
                     </label>
                   ))}
                 </div>
-                <p className="text-xs text-[#7A9A92]">按权重比例分配总题量，填 0 表示不出该难度。</p>
+                <p className="text-xs text-[#5B7496]">按权重比例分配总题量，填 0 表示不出该难度。</p>
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-base font-medium text-[#3A6B5E]">题目来源</h3>
+                <h3 className="text-base font-medium text-[#335FA3]">题目来源</h3>
                 <div className="grid gap-2 md:grid-cols-3">
                   {SOURCE_MODES.map((opt) => (
                     <button
@@ -753,23 +760,23 @@ export default function PaperComposePanel({
                       onClick={() => setSourceMode(opt.value)}
                       className={`rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${
                         sourceMode === opt.value
-                          ? "border-[#5a9e8e] bg-[#e8f5f1] text-[#25584B]"
-                          : "border-[#e9efe9] bg-white text-[#3A6B5E] hover:bg-[#f5f7f3]"
+                          ? "border-[#3E72BE] bg-[#EAF1FB] text-[#2B527F]"
+                          : "border-[#EDF3FA] bg-white text-[#335FA3] hover:bg-[#F7FAFE]"
                       }`}
                     >
                       <div className="font-medium">{opt.label}</div>
-                      <div className="mt-0.5 text-xs text-[#7A9A92]">{opt.desc}</div>
+                      <div className="mt-0.5 text-xs text-[#5B7496]">{opt.desc}</div>
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-base font-medium text-[#3A6B5E]">题型 × 难度 分布</h3>
+                <h3 className="text-base font-medium text-[#335FA3]">题型 × 难度 分布</h3>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[460px] text-sm">
                     <thead>
-                      <tr className="text-left text-xs text-[#7A9A92]">
+                      <tr className="text-left text-xs text-[#5B7496]">
                         <th className="py-2 pr-3">题型</th>
                         {DIFFICULTY_META.map((d) => (
                           <th key={d.key} className="py-2 pr-3">
@@ -780,8 +787,8 @@ export default function PaperComposePanel({
                     </thead>
                     <tbody>
                       {GRID_TYPES.map((t) => (
-                        <tr key={t} className="border-t border-[#eef4f1]">
-                          <td className="py-2 pr-3 font-medium text-[#25584B]">{t}</td>
+                        <tr key={t} className="border-t border-[#EDF3FA]">
+                          <td className="py-2 pr-3 font-medium text-[#2B527F]">{t}</td>
                           {DIFFICULTY_META.map((d) => (
                             <td key={d.key} className="py-2 pr-3">
                               <input
@@ -789,7 +796,7 @@ export default function PaperComposePanel({
                                 min={0}
                                 max={50}
                                 placeholder="自动"
-                                className="w-20 rounded-lg border border-[#d9e5e0] bg-white px-2 py-1.5 text-sm outline-none placeholder:text-[#b7c9c2]"
+                                className="w-20 field bg-white px-2 py-1.5 text-sm outline-none placeholder:text-[#A9BCD4]"
                                 value={typeGrid[t]?.[d.key] ?? ""}
                                 onChange={(e) =>
                                   setTypeGrid((prev) => ({
@@ -808,17 +815,17 @@ export default function PaperComposePanel({
                     </tbody>
                   </table>
                 </div>
-                <p className="text-xs text-[#7A9A92]">
+                <p className="text-xs text-[#5B7496]">
                   留空的格子由系统按场景自动分配（难题会进单选末位、简单题会进解答）；填入数字的格子按你指定的题数出，其余题量自动补齐。
                 </p>
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-base font-medium text-[#3A6B5E]">各难度每题分值</h3>
+                <h3 className="text-base font-medium text-[#335FA3]">各难度每题分值</h3>
                 <div className="grid gap-3 sm:grid-cols-4">
                   {DIFFICULTY_META.map((d) => (
                     <label key={d.key}>
-                      <span className="mb-1 block text-sm text-[#7A9A92]">{d.label}</span>
+                      <span className="mb-1 block text-sm text-[#5B7496]">{d.label}</span>
                       <input
                         type="number"
                         min={1}
@@ -840,53 +847,96 @@ export default function PaperComposePanel({
               <button
                 type="button"
                 onClick={resetAdvanced}
-                className="rounded-lg border border-[#d9e5e0] bg-white px-3 py-1.5 text-sm text-[#3A6B5E] hover:bg-[#f5f7f3]"
+                className="field bg-white px-3 py-1.5 text-sm text-[#335FA3] hover:bg-[#F7FAFE]"
               >
                 恢复场景默认设置
               </button>
             </div>
           )}
         </section>
+        )}
 
-        {/* 第四步：生成 */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eef4f1] pt-5">
-          <span className="text-sm text-[#7A9A92]">
-            预计 {questionCount} 题。默认题库优先抽题、缺口由 AI 补充；AI 生成题默认待审核，未通过时自动降级题库补位。
+        {/* 步骤导航与生成 */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EDF3FA] pt-5">
+          <span className="text-sm text-[#5B7496]">
+            {activeStep === 3
+              ? `预计 ${questionCount} 题。默认题库优先抽题、缺口由 AI 补充；AI 生成题默认待审核，未通过时自动降级题库补位。`
+              : `第 ${activeStep} / 3 步 · 所选场景「${scene}」已自动配好题量与难度比例`}
           </span>
-          <button
-            type="submit"
-            disabled={generating}
-            className="rounded-xl bg-[#5a9e8e] px-8 py-3 text-base font-semibold text-white hover:bg-[#4a8e7e] disabled:opacity-60"
-          >
-            {generating
-              ? progress.total > 0
-                ? `生成中 ${progress.done}/${progress.total}…`
-                : "生成中…"
-              : "一键生成试卷"}
-          </button>
+          <div className="flex items-center gap-2">
+            {activeStep > 1 && (
+              <button
+                type="button"
+                onClick={() => setActiveStep((s) => (s - 1) as 1 | 2 | 3)}
+                className="rounded-xl border border-[#D7E5F7] bg-white px-5 py-2.5 text-sm font-medium text-[#335FA3] transition-colors hover:bg-[#F2F7FD]"
+              >
+                上一步
+              </button>
+            )}
+            {activeStep < 3 ? (
+              <button
+                type="button"
+                onClick={() => setActiveStep((s) => (s + 1) as 1 | 2 | 3)}
+                className="rounded-xl bg-[#3E72BE] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#335FA3]"
+              >
+                下一步
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={generating}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#3E72BE] px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-[#335FA3] disabled:opacity-60"
+              >
+                {generating && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                {generating
+                  ? progress.total > 0
+                    ? `生成中 ${progress.done}/${progress.total}…`
+                    : "生成中…"
+                  : "一键生成试卷"}
+              </button>
+            )}
+          </div>
         </div>
 
         {generating && progress.total > 0 && (
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#eef4f1]">
+          <div
+            role="progressbar"
+            aria-label="试卷生成进度"
+            aria-valuemin={0}
+            aria-valuemax={progress.total}
+            aria-valuenow={progress.done}
+            className="h-2.5 w-full overflow-hidden rounded-full bg-[#EDF3FA]"
+          >
             <div
-              className="h-full rounded-full bg-[#5a9e8e] transition-all"
+              className="h-full rounded-full bg-[#3E72BE] transition-all duration-200"
               style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }}
             />
+          </div>
+        )}
+        {generating && (
+          <div className="flex flex-wrap items-center gap-3">
+            <DerivationLoader compact stages={["正在匹配考点", "正在校验难度", "正在排版试卷"]} />
+            {progress.total > 0 && (
+              <span className="text-xs tabular-nums text-[#5B7496]">
+                已完成 {progress.done} / {progress.total} 题
+              </span>
+            )}
           </div>
         )}
       </form>
 
       {result && (
-        <section className="space-y-4 rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-sm">
+        <section className="space-y-4 panel p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-[#25584B]">
-              生成结果：{result.title}（{result.items.length} 题 · {result.total_score} 分）
+            <h2 className="text-lg font-semibold text-[#2B527F]">
+              生成结果：{result.title}（<CountUp value={result.items.length} /> 题 ·{" "}
+              <CountUp value={Number(result.total_score)} /> 分）
             </h2>
             {onViewPaper && (
               <button
                 type="button"
                 onClick={() => onViewPaper(result.id)}
-                className="rounded-lg bg-[#5a9e8e] px-4 py-2 text-sm font-medium text-white hover:bg-[#4a8e7e]"
+                className="rounded-lg bg-[#3E72BE] px-4 py-2 text-sm font-medium text-white hover:bg-[#335FA3]"
               >
                 到「试卷管理」审核 / 发布
               </button>
@@ -897,47 +947,48 @@ export default function PaperComposePanel({
             <StructureCheckCard check={result.structure.structure_check} />
           )}
 
+          <Reveal key={result.id} selector=":scope > ol > li" stagger={0.025}>
           <ol className="space-y-3">
             {result.items.map((item) => (
-              <li key={`${item.question_id}-${item.order_index}`} className="rounded-xl border border-[#eef4f1] p-4">
-                <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-[#7A9A92]">
-                  <span className="font-medium text-[#25584B]">第 {item.order_index} 题</span>
-                  <span className="rounded-full bg-[#e8f5f1] px-2 py-0.5 text-[#4a8e7e]">
+              <li key={`${item.question_id}-${item.order_index}`} className="rounded-xl border border-[#EDF3FA] p-4">
+                <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-[#5B7496]">
+                  <span className="font-medium text-[#2B527F]">第 {item.order_index} 题</span>
+                  <span className="rounded-full bg-[#EAF1FB] px-2 py-0.5 text-[#335FA3]">
                     {item.question_type}
                   </span>
-                  <span className="rounded-full bg-[#f5f7f3] px-2 py-0.5">{item.difficulty}</span>
+                  <span className="rounded-full bg-[#F7FAFE] px-2 py-0.5">{item.difficulty}</span>
                   <span>{item.score} 分</span>
                   {item.point_code && <span>{item.point_code}</span>}
                   <span
                     className={`rounded-full px-2 py-0.5 ${
                       item.source === "ai_generated"
-                        ? "bg-[#FFF3E0] text-[#B26A00]"
-                        : "bg-[#f5f7f3] text-[#7A9A92]"
+                        ? "bg-[#FBF3DF] text-[#A66A12]"
+                        : "bg-[#F7FAFE] text-[#5B7496]"
                     }`}
                   >
                     {item.source === "ai_generated" ? "AI 生成" : "题库"}
                   </span>
                   {item.review_status !== "approved" && (
-                    <span className="rounded-full bg-[#FDE8E0] px-2 py-0.5 text-[#C0563E]">
+                    <span className="rounded-full bg-[#FBECEA] px-2 py-0.5 text-[#C4463E]">
                       待审核
                     </span>
                   )}
                 </div>
                 <MathText
-                  className="whitespace-pre-wrap text-base text-[#25584B]"
+                  className="whitespace-pre-wrap text-base text-[#2B527F]"
                   text={item.stem}
                 />
                 {(item.answer || item.solution) && (
-                  <details className="mt-2 text-sm text-[#7A9A92]">
+                  <details className="mt-2 text-sm text-[#5B7496]">
                     <summary className="cursor-pointer select-none">查看答案与解析</summary>
                     {item.answer && (
-                      <p className="mt-1 text-[#3A6B5E]">
+                      <p className="mt-1 text-[#335FA3]">
                         答案：<MathText text={item.answer} />
                       </p>
                     )}
                     {item.solution && (
                       <MathText
-                        className="mt-1 block whitespace-pre-wrap text-[#3A6B5E]"
+                        className="mt-1 block whitespace-pre-wrap text-[#335FA3]"
                         text={item.solution}
                       />
                     )}
@@ -946,6 +997,7 @@ export default function PaperComposePanel({
               </li>
             ))}
           </ol>
+          </Reveal>
         </section>
       )}
     </div>

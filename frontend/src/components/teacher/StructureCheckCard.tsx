@@ -31,8 +31,8 @@ function RatioRow({
   const warn = Math.abs(diff) > tolerance + 1e-9;
   return (
     <div className="flex items-center justify-between gap-2 text-xs">
-      <span className="text-[#3A6B5E]">{label}</span>
-      <span className={warn ? "font-medium text-[#B26A00]" : "text-[#7A9A92]"}>
+      <span className="text-[#335FA3]">{label}</span>
+      <span className={warn ? "font-medium text-[#A66A12]" : "text-[#5B7496]"}>
         {count} 题 · 实际 {pct(actual)} / 目标 {pct(target)}
       </span>
     </div>
@@ -70,22 +70,22 @@ export default function StructureCheckCard({
     <section
       className={`rounded-xl border p-4 ${
         check.passed
-          ? "border-[#cfe6dd] bg-[#f6fbf9]"
-          : "border-[#f0c4b8] bg-[#fffaf8]"
+          ? "border-[#D7E5F7] bg-[#F7FAFE]"
+          : "border-[#F3D0C8] bg-[#FBECEA]"
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-sm font-semibold text-[#25584B]">{title}</h3>
+          <h3 className="text-sm font-semibold text-[#2B527F]">{title}</h3>
           <span
             className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-              check.passed ? "bg-[#e8f5f1] text-[#4a8e7e]" : "bg-[#FFF3E0] text-[#B26A00]"
+              check.passed ? "bg-[#EAF1FB] text-[#335FA3]" : "bg-[#FBF3DF] text-[#A66A12]"
             }`}
           >
             {check.passed ? "结构达标" : `待优化（${check.issues.length} 项）`}
           </span>
           {(check.repaired ?? 0) > 0 && (
-            <span className="text-xs text-[#7A9A92]">
+            <span className="text-xs text-[#5B7496]">
               已自动调整 {check.repaired} 处
               {addCount > 0 ? `（补题 ${addCount}）` : ""}
               {replaceCount > 0 ? `（换题 ${replaceCount}）` : ""}
@@ -97,7 +97,7 @@ export default function StructureCheckCard({
             type="button"
             disabled={busy}
             onClick={onAction}
-            className="rounded-lg border border-[#5a9e8e] bg-white px-3 py-1 text-xs text-[#25584B] hover:bg-[#e8f5f1] disabled:opacity-60"
+            className="rounded-lg border border-[#3E72BE] bg-white px-3 py-1 text-xs text-[#2B527F] hover:bg-[#EAF1FB] disabled:opacity-60"
           >
             {actionLabel}
           </button>
@@ -105,8 +105,8 @@ export default function StructureCheckCard({
       </div>
 
       <div className="mt-3 grid gap-3 md:grid-cols-3">
-        <div className="rounded-lg border border-[#e6ede8] bg-white p-3">
-          <div className="text-xs font-medium text-[#3A6B5E]">知识点覆盖率</div>
+        <div className="rounded-lg border border-[#E1EAF6] bg-white p-3">
+          <div className="text-xs font-medium text-[#335FA3]">知识点覆盖率</div>
           {point && (point.target_count ?? 0) > 0 ? (
             <>
               {(() => {
@@ -116,14 +116,14 @@ export default function StructureCheckCard({
                 const missing = point.missing ?? [];
                 return (
                   <>
-                    <div className="mt-1 text-base font-semibold text-[#25584B]">
+                    <div className="mt-1 text-base font-semibold text-[#2B527F]">
                       {coveredCount} / {expected === targetCount ? targetCount : `至少 ${expected}`}
-                      <span className="ml-1 text-xs font-normal text-[#7A9A92]">
+                      <span className="ml-1 text-xs font-normal text-[#5B7496]">
                         （共 {targetCount} 个考点，覆盖 {pct(point.ratio)}）
                       </span>
                     </div>
                     {missing.length > 0 && (
-                      <div className="mt-1 text-xs text-[#C0563E]">
+                      <div className="mt-1 text-xs text-[#C4463E]">
                         未覆盖：{missing.slice(0, 8).join("、")}
                         {missing.length > 8 ? ` 等 ${missing.length} 个` : ""}
                       </div>
@@ -133,12 +133,12 @@ export default function StructureCheckCard({
               })()}
             </>
           ) : (
-            <div className="mt-1 text-xs text-[#7A9A92]">未设置知识点范围</div>
+            <div className="mt-1 text-xs text-[#5B7496]">未设置知识点范围</div>
           )}
         </div>
 
-        <div className="rounded-lg border border-[#e6ede8] bg-white p-3">
-          <div className="mb-1 text-xs font-medium text-[#3A6B5E]">难度分布</div>
+        <div className="rounded-lg border border-[#E1EAF6] bg-white p-3">
+          <div className="mb-1 text-xs font-medium text-[#335FA3]">难度分布</div>
           {diffKeys.length > 0 ? (
             <div className="space-y-1">
               {diffKeys.map((key) => (
@@ -153,12 +153,12 @@ export default function StructureCheckCard({
               ))}
             </div>
           ) : (
-            <div className="text-xs text-[#7A9A92]">未设置难度比例</div>
+            <div className="text-xs text-[#5B7496]">未设置难度比例</div>
           )}
         </div>
 
-        <div className="rounded-lg border border-[#e6ede8] bg-white p-3">
-          <div className="mb-1 text-xs font-medium text-[#3A6B5E]">题型分布</div>
+        <div className="rounded-lg border border-[#E1EAF6] bg-white p-3">
+          <div className="mb-1 text-xs font-medium text-[#335FA3]">题型分布</div>
           {typeKeys.length > 0 ? (
             <div className="space-y-1">
               {typeKeys.map((key) => (
@@ -173,10 +173,10 @@ export default function StructureCheckCard({
               ))}
             </div>
           ) : (
-            <div className="text-xs text-[#7A9A92]">未设置题型构成</div>
+            <div className="text-xs text-[#5B7496]">未设置题型构成</div>
           )}
           {count && (
-            <div className="mt-2 border-t border-[#eef4f1] pt-1 text-xs text-[#7A9A92]">
+            <div className="mt-2 border-t border-[#EDF3FA] pt-1 text-xs text-[#5B7496]">
               题量：{count.actual}
               {count.target ? ` / 目标 ${count.target}` : ""} 题
             </div>
@@ -185,7 +185,7 @@ export default function StructureCheckCard({
       </div>
 
       {check.issues.length > 0 && (
-        <ul className="mt-3 space-y-1 rounded-lg bg-[#FFF3E0] px-3 py-2 text-xs text-[#B26A00]">
+        <ul className="mt-3 space-y-1 rounded-lg bg-[#FBF3DF] px-3 py-2 text-xs text-[#A66A12]">
           {check.issues.map((issue, idx) => (
             <li key={`${issue.code}-${idx}`}>· {issue.message}</li>
           ))}

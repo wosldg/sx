@@ -15,21 +15,23 @@ export default function PageHeader({ title, description, showBack, backTo, right
   const router = useRouter();
 
   return (
-    <div className="mb-6 flex items-start justify-between">
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div>
-        <div className="flex items-center gap-3">
+        <div className="mb-2 flex items-center gap-3">
+          <span className="h-1.5 w-8 rounded-full bg-gradient-to-r from-[#3E72BE] to-[#86AEDB]" />
           {showBack && (
             <button
-              onClick={() => backTo ? router.push(backTo) : router.back()}
-              className="rounded-lg p-2 text-[--color-text-secondary] hover:bg-[--color-card-secondary] transition-colors"
+              aria-label="返回上一页"
+              onClick={() => (backTo ? router.push(backTo) : router.back())}
+              className="rounded-lg p-1.5 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-card-secondary)]"
             >
               <ArrowLeft size={20} />
             </button>
           )}
-          <h1 className="text-2xl font-bold text-[--color-text]">{title}</h1>
         </div>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-[#2B527F]">{title}</h1>
         {description && (
-          <p className="mt-1 text-[--color-text-secondary]">{description}</p>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#5B7496]">{description}</p>
         )}
       </div>
       {rightContent && (

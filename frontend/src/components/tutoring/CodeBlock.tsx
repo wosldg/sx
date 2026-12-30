@@ -51,12 +51,12 @@ function escapeHtml(text: string): string {
 
 // 代码区深色底上的 token 配色
 const TOKEN_COLORS: Record<TokenCls, string> = {
-  com: "#6b8580",
-  str: "#98c379",
-  kw: "#7ecfbf",
-  num: "#d4b483",
-  fn: "#e6d3a3",
-  plain: "#d8e5e0",
+  com: "#8EA2BD",
+  str: "#9AD18B",
+  kw: "#8FBEF5",
+  num: "#E0B784",
+  fn: "#F0D9A8",
+  plain: "#E2EAF5",
 };
 
 /** 高亮单行（行注释/字符串/关键字/数字/函数名），返回 HTML。 */
@@ -172,24 +172,24 @@ export default function CodeBlock({ code, lang = "", showRun = false }: CodeBloc
   };
 
   return (
-    <div className="my-2 overflow-hidden rounded-[10px] border border-[#2a3a36] bg-[#1e2a27]">
+    <div className="my-2 overflow-hidden rounded-[10px] border border-[#26324A] bg-[#172033]">
       {/* 头部：语言标签 + 复制/运行 */}
-      <div className="flex items-center justify-between border-b border-[#2a3a36] bg-[#17211f] px-2.5 py-1">
-        <span className="text-[10px] uppercase tracking-widest text-[#7A9A92]">{lang || "code"}</span>
+      <div className="flex items-center justify-between border-b border-[#26324A] bg-[#111A2B] px-2.5 py-1">
+        <span className="text-[10px] uppercase tracking-widest text-[#93A4BD]">{lang || "code"}</span>
         <div className="flex gap-1">
           {showRun && (
-            <button onClick={run} disabled={running} title="本地运行（JavaScript）" className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[#7ecfbf] disabled:opacity-50">
+            <button type="button" onClick={run} disabled={running} title="本地运行（JavaScript）" className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[#8FBEF5] transition-colors hover:bg-[#1E2B44] disabled:opacity-50">
               <Play size={11} /> {running ? "运行中…" : "运行"}
             </button>
           )}
-          <button onClick={copy} title="复制代码" className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[#7A9A92]">
+          <button type="button" onClick={copy} title="复制代码" className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[#93A4BD] transition-colors hover:bg-[#1E2B44] hover:text-[#E2EAF5]">
             {copied ? <Check size={11} /> : <Copy size={11} />} {copied ? "已复制" : "复制"}
           </button>
         </div>
       </div>
       {/* 代码区：行号 + 高亮 */}
       <div className="flex overflow-x-auto py-2">
-        <div className="shrink-0 select-none border-r border-[#2a3a36] pl-3 pr-2.5 text-right font-mono text-[11px] leading-[1.7] text-[#4a6a62]">
+        <div className="shrink-0 select-none border-r border-[#26324A] pl-3 pr-2.5 text-right font-mono text-[11px] leading-[1.7] text-[#7C8FA9]">
           {lines.map((_, i) => <div key={i}>{i + 1}</div>)}
         </div>
         <pre
@@ -200,9 +200,9 @@ export default function CodeBlock({ code, lang = "", showRun = false }: CodeBloc
       </div>
       {/* 运行输出 */}
       {runOutput !== null && (
-        <div className="border-t border-[#2a3a36] bg-[#141c1a] px-3 py-2">
-          <div className="mb-1 flex items-center gap-1 text-[10px] text-[#7A9A92]"><Terminal size={11} /> 运行输出</div>
-          <pre className="m-0 font-mono text-[11px] leading-[1.6] whitespace-pre-wrap text-[#d8e5e0]">{runOutput}</pre>
+        <div className="border-t border-[#26324A] bg-[#111A2B] px-3 py-2">
+          <div className="mb-1 flex items-center gap-1 text-[10px] text-[#93A4BD]"><Terminal size={11} /> 运行输出</div>
+          <pre className="m-0 font-mono text-[11px] leading-[1.6] whitespace-pre-wrap text-[#E2EAF5]">{runOutput}</pre>
         </div>
       )}
     </div>

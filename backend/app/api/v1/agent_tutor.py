@@ -18,7 +18,7 @@ from app.api.dependencies import get_current_user
 from app.core.database import get_db
 from app.models import User
 from app.models.behavior import ErrorBook
-from app.services.agent_router import agent_router
+from app.services.agent_router import agent_router, RouteDecision
 from app.services.knowledge_agent import knowledge_agent
 from app.services.code_agent import code_agent
 from app.services.multimodal_agent import multimodal_agent
@@ -40,6 +40,8 @@ class AgentQueryRequest(BaseModel):
     student_id: Optional[str] = Field(None, description="学生ID（用于学情分析）")
     conversation_context: Optional[str] = Field(None, description="对话上下文")
     skill_type: Optional[str] = Field(None, description="技能标签类型：image/diagram/mindmap/knowledge_graph/whiteboard，命中即强制走对应能力链路")
+    audience: Optional[str] = Field(None, description="使用角色：student/teacher（教师端按教研视角生成讲解与任务）")
+    teacher_task: Optional[str] = Field(None, description="教师端任务：variant（变式命题）")
 
 
 class CodeExerciseRequest(BaseModel):
@@ -146,14 +148,22 @@ def _detect_tutor_state(question: str) -> str:
 async def agent_stream(body: AgentQueryRequest, current_user: User = Depends(get_current_user)):
     """SSE 流式辅导 - 增量 token 输出（meta 元数据 + token 增量 + done 结束）"""
     async def event_generator():
-        decision = await agent_router.route(
-            question=body.question,
-            mode=body.mode,
-            has_image=body.has_image,
-            knowledge_point_id=body.knowledge_point_id,
-            answer_mode=body.answer_mode,
-            skill_type=body.skill_type,
-        )
+        is_teacher = body.audience == "teacher"
+        if is_teacher and body.teacher_task == "variant":
+            # 教师端「变式命题」：不经过意图路由，固定走知识点链路 + 变式题提示词
+            decision = RouteDecision(
+                agent="knowledge", intent="teacher_variant",
+                metadata={"teacher_task": "variant"}, confidence=1.0, from_keyword=True,
+            )
+        else:
+            decision = await agent_router.route(
+                question=body.question,
+                mode=body.mode,
+                has_image=body.has_image,
+                knowledge_point_id=body.knowledge_point_id,
+                answer_mode=body.answer_mode,
+                skill_type=body.skill_type,
+            )
 
         # 发送路由决策事件
         yield f"data: {json.dumps({'type': 'route', 'agent': decision.agent, 'intent': decision.intent})}\n\n"
@@ -177,14 +187,42 @@ async def agent_stream(body: AgentQueryRequest, current_user: User = Depends(get
                 kp = (analysis.get("knowledge_points") or [""])[0]
             except Exception:
                 kp = ""
-            state = _detect_tutor_state(body.question)
+            is_variant = is_teacher and body.teacher_task == "variant"
+            state = "explain" if is_teacher else _detect_tutor_state(body.question)
             # identify 是元状态（只输出 JSON 分析），流式讲解时映射为 explain，避免把分析 JSON 泄漏给用户
             if state == "identify":
                 state = "explain"
-            yield f"data: {json.dumps({'type': 'meta', 'knowledge_point': kp, 'state': state})}\n\n"
+            # 教师端不展示学生学习阶段（识别/讲解/举例/练习/总结），meta.state 置空
+            meta_state = "" if is_teacher else state
+            yield f"data: {json.dumps({'type': 'meta', 'knowledge_point': kp, 'state': meta_state})}\n\n"
             sp = STATE_PROMPTS.get(state, STATE_PROMPTS["explain"])
+            if is_teacher and is_variant:
+                prompt_text = (
+                    f"请围绕以下主题或原题设计一组分层变式题，用于课堂练习或作业分层。\n\n"
+                    f"主题/原题：{body.question}\n\n"
+                    f"相关知识点：{kp or '（未识别）'}\n\n"
+                    f"要求：\n"
+                    f"1. 共 3-4 道，由浅入深：基础巩固 → 方法迁移 → 综合拓展，并标注每道题的建议难度；\n"
+                    f"2. 若输入为具体题目，第 1 道保留原题作为母题，再逐步改变条件/设问/背景进行变式；\n"
+                    f"3. 每道题给出：题目、答案、详细解析、变式意图（改动点与考查目标）；\n"
+                    f"4. 题目表述规范、数学正确，可直接用于教案或试卷；\n"
+                    f"5. 用清晰的小标题与列表分点排版，不要输出与题目无关的寒暄。"
+                )
+            elif is_teacher:
+                prompt_text = (
+                    f"请以教师备课的视角，针对以下内容进行教学级讲解。\n\n"
+                    f"教师问题/主题：{body.question}\n\n"
+                    f"相关知识点：{kp or '（未识别）'}\n\n"
+                    f"要求：\n"
+                    f"1. 若教师提出具体题目，先给出完整解答步骤与最终答案，再作教学延伸；\n"
+                    f"2. 核心概念与知识结构（定义、定理/公式、关键结论及其联系）；\n"
+                    f"3. 教学重点与难点，以及突破策略；\n"
+                    f"4. 学生常见误区与易错点（说明原因与纠正方法）；\n"
+                    f"5. 课堂引入与生活实例建议（说明适用教学环节与设计意图）；\n"
+                    f"6. 教学建议（课时安排、活动设计、与课标/高考的衔接）。"
+                )
             # explain 以学生原始问题为主输入，确保针对性解答/讲解，而非仅解释概念
-            if state == "explain":
+            elif state == "explain":
                 prompt_text = (
                     f"请针对学生的问题进行详细讲解与解答。\n\n"
                     f"学生问题：{body.question}\n\n"
@@ -201,19 +239,31 @@ async def agent_stream(body: AgentQueryRequest, current_user: User = Depends(get
                 grounding_text = (grounding or {}).get("flat_knowledge_text", "")
             except Exception:
                 grounding_text = ""
-            system_content = (
-                "你是一个专业的高中数学辅导老师。请用清晰易懂的语言回答学生的问题，结合实例进行讲解。"
+            latex_rule = (
                 "所有数学公式必须使用 LaTeX 格式书写：行内公式用 $...$ 包裹，独立公式用 $$...$$ 包裹（每个公式保持在同一行）；"
                 "不要用 Unicode 特殊符号（如 ′ ² ³ √ ≤ ≥ ± → 等）代替公式，变量、函数与运算符号一律用标准 LaTeX 记法（如 $f'(x)$、$x^2$、$\\sqrt{2}$、$\\frac{1}{2}$）。"
             )
+            if is_teacher:
+                system_content = (
+                    "你是一位资深高中数学教研员，服务的对象是一线数学教师。回答要立足备课与教研：概念准确、结构清晰、结论可直接用于课堂；"
+                    "主动指出重点难点、学生易错点与教学处理建议，语言精炼专业。" + latex_rule
+                )
+            else:
+                system_content = "你是一个专业的高中数学辅导老师。请用清晰易懂的语言回答学生的问题，结合实例进行讲解。" + latex_rule
             if grounding_text:
-                system_content += f"\n\n以下是相关教材内容，请结合讲解：\n{grounding_text}"
+                label = "以下是相关教材内容，可作为备课参考：" if is_teacher else "以下是相关教材内容，请结合讲解："
+                system_content += f"\n\n{label}\n{grounding_text}"
             messages = [
                 {"role": "system", "content": system_content},
                 {"role": "user", "content": prompt_text},
             ]
-            stream_max_tokens = 3000 if state == "explain" else sp.get("max_tokens", 4096)
-            async for token in model_fallback.generate_stream(messages, temperature=sp.get("temperature", 0.5), max_tokens=stream_max_tokens):
+            if is_teacher:
+                stream_max_tokens = 4096 if is_variant else 3000
+                stream_temperature = 0.4
+            else:
+                stream_max_tokens = 3000 if state == "explain" else sp.get("max_tokens", 4096)
+                stream_temperature = sp.get("temperature", 0.5)
+            async for token in model_fallback.generate_stream(messages, temperature=stream_temperature, max_tokens=stream_max_tokens):
                 yield f"data: {json.dumps({'type': 'token', 'content': token})}\n\n"
         elif decision.agent == "knowledge" or decision.agent == "code":
             messages = _build_knowledge_messages(body) if decision.agent == "knowledge" else _build_code_messages(body)
@@ -819,6 +869,8 @@ async def get_error_book(
                     "error_type": e.error_type,
                     "source": e.source,
                     "retry_count": e.retry_count,
+                    # 已通过「去做错题」答对并标记掌握
+                    "mastered": bool(e.last_retry_correct),
                     "created_at": e.created_at.isoformat() if e.created_at else "",
                 }
                 for e in errors

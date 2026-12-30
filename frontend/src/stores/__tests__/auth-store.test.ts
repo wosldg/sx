@@ -61,7 +61,7 @@ beforeEach(() => {
 
 describe("homeRouteFor", () => {
   it("routes by role", () => {
-    expect(homeRouteFor(student)).toBe("/student/tutoring");
+    expect(homeRouteFor(student)).toBe("/knowledge");
     expect(homeRouteFor(teacher)).toBe("/teacher/questions");
     expect(homeRouteFor(admin)).toBe("/admin/knowledge");
   });

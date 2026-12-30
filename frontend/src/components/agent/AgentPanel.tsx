@@ -18,12 +18,14 @@ export default function AgentPanel() {
       {/* Floating button */}
       {!expanded && (
         <button
+          aria-label="展开 AI 任务面板"
           onClick={toggleExpanded}
-          className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-[--color-primary] text-white shadow-lg hover:bg-[--color-primary-dark] transition-all flex items-center justify-center"
+          aria-expanded={false}
+          className="fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-lg transition-colors hover:bg-[var(--color-primary-dark)]"
         >
           <Bot size={22} />
           {runningCount > 0 && (
-            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#F4D98B] text-[10px] font-bold text-[--color-text] flex items-center justify-center animate-pulse-glow">
+            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#EFCB78] text-[10px] font-bold text-[var(--color-text)] flex items-center justify-center animate-pulse-glow">
               {runningCount}
             </span>
           )}
@@ -32,31 +34,37 @@ export default function AgentPanel() {
 
       {/* Panel */}
       <div className={clsx(
-        'fixed bottom-0 right-0 z-40 w-96 bg-white shadow-drawer rounded-t-2xl border border-[--color-border] transition-transform duration-300',
+        'fixed bottom-0 right-0 z-40 w-96 max-w-[100vw] bg-white shadow-drawer rounded-t-2xl border border-[var(--color-border)] transition-transform duration-200',
         expanded ? 'translate-y-0' : 'translate-y-full',
       )}
         style={{ maxHeight: '60vh' }}
+        aria-hidden={!expanded}
+        inert={!expanded}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[--color-border]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)]">
           <div className="flex items-center gap-2">
-            <Bot size={18} className="text-[--color-primary]" />
-            <span className="font-medium text-[--color-text]">AI 协作中</span>
-            <span className="text-xs text-[--color-text-tertiary]">
+            <Bot size={18} className="text-[var(--color-primary)]" />
+            <span className="font-medium text-[var(--color-text)]">AI 协作中</span>
+            <span className="text-xs text-[var(--color-text-tertiary)]">
               {completedCount}/{tasks.length} 完成
             </span>
           </div>
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => setViewMode(viewMode === 'developer' ? 'simple' : 'developer')}
-              className="p-1.5 rounded-lg hover:bg-[--color-card-secondary] transition-colors text-[--color-text-secondary]"
+              aria-label={viewMode === 'developer' ? '切换到简洁视图' : '切换到开发者视图'}
+              className="p-1.5 rounded-lg hover:bg-[var(--color-card-secondary)] transition-colors text-[var(--color-text-secondary)]"
               title={viewMode === 'developer' ? '切换到简洁视图' : '切换到开发者视图'}
             >
               {viewMode === 'developer' ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
             <button
+              type="button"
               onClick={toggleExpanded}
-              className="p-1.5 rounded-lg hover:bg-[--color-card-secondary] transition-colors text-[--color-text-secondary]"
+              aria-label="收起 AI 任务面板"
+              className="p-1.5 rounded-lg hover:bg-[var(--color-card-secondary)] transition-colors text-[var(--color-text-secondary)]"
             >
               <ChevronUp size={18} />
             </button>
@@ -80,7 +88,7 @@ export default function AgentPanel() {
           )}
 
           {tasks.length === 0 && (
-            <div className="text-center py-8 text-sm text-[--color-text-tertiary]">
+            <div className="text-center py-8 text-sm text-[var(--color-text-tertiary)]">
               暂无 Agent 任务
             </div>
           )}

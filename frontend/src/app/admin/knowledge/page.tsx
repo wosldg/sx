@@ -11,6 +11,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { adminApi } from '@/lib/api/admin';
+import { getErrorDetail } from '@/lib/error';
 
 interface ApiResponse<T> {
   data: T;
@@ -40,9 +41,9 @@ interface KnowledgeBase {
 
 function StatusBadge({ status }: { status: string }) {
   const colorMap: Record<string, string> = {
-    draft: 'bg-[--color-card-secondary] text-[--color-text-secondary]',
-    published: 'bg-[#D1FAE5] text-[#065F46]',
-    archived: 'bg-[#FDE8E0] text-[#C0563E]',
+    draft: 'bg-[var(--color-card-secondary)] text-[var(--color-text-secondary)]',
+    published: 'bg-[#E4F5EC] text-[#2E7D5B]',
+    archived: 'bg-[#FBECEA] text-[#C4463E]',
   };
   const textMap: Record<string, string> = {
     draft: '草稿',
@@ -50,7 +51,7 @@ function StatusBadge({ status }: { status: string }) {
     archived: '已归档',
   };
   return (
-    <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${colorMap[status] || 'bg-[--color-card-secondary]'}`}>
+    <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${colorMap[status] || 'bg-[var(--color-card-secondary)]'}`}>
       {textMap[status] || status}
     </span>
   );
@@ -100,8 +101,8 @@ export default function KnowledgeListPage() {
       setImportResult(res);
       fetchList();
       setGlobalImportOpen(false);
-    } catch (e: any) {
-      const message = e instanceof Error ? e.message : '导入失败';
+    } catch (e: unknown) {
+      const message = getErrorDetail(e, '导入失败');
       setImportResult({
         total_skills: 0, total_modules: 0, total_questions: 0,
         warnings: [], errors: [message],
@@ -180,14 +181,14 @@ export default function KnowledgeListPage() {
         fd,
       );
       setImportResult(importRes);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('导入失败:', e);
       setImportResult({
         total_skills: 0,
         total_modules: 0,
         total_questions: 0,
         warnings: [],
-        errors: [e.response?.data?.detail || '导入失败'],
+        errors: [getErrorDetail(e, '导入失败')],
       });
     } finally {
       setImporting(false);
@@ -224,10 +225,10 @@ export default function KnowledgeListPage() {
       {/* Page header with gradient accent */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="h-7 w-1.5 rounded-full bg-gradient-to-b from-[#6FAF9A] to-[#5A9A85]" />
+          <div className="h-7 w-1.5 rounded-full bg-gradient-to-b from-[#3E72BE] to-[#335FA3]" />
           <div>
-            <h1 className="text-2xl font-bold text-[--color-text]">知识库管理</h1>
-            <p className="mt-0.5 text-sm text-[--color-text-secondary]">
+            <h1 className="text-2xl font-bold text-[var(--color-text)]">知识库管理</h1>
+            <p className="mt-0.5 text-sm text-[var(--color-text-secondary)]">
               管理岗位知识图谱数据，支持导入/导出和编辑
             </p>
           </div>
@@ -239,21 +240,21 @@ export default function KnowledgeListPage() {
               setImportFile(null);
               setImportResult(null);
             }}
-            className="flex items-center gap-2 rounded-lg border border-[--color-border] bg-white px-4 py-2 text-sm font-medium text-[--color-text-secondary] hover:bg-[--color-card-secondary] transition-colors"
+            className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-white px-4 py-2 text-sm font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-card-secondary)] transition-colors"
           >
             <Upload size={16} />
             导入数据
           </button>
           <button
             onClick={() => handleExport('json')}
-            className="flex items-center gap-2 rounded-lg border border-[--color-border] bg-white px-4 py-2 text-sm font-medium text-[--color-text-secondary] hover:bg-[--color-card-secondary] transition-colors"
+            className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-white px-4 py-2 text-sm font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-card-secondary)] transition-colors"
           >
             <Download size={16} />
             导出数据
           </button>
           <button
             onClick={() => setCreateOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#6FAF9A] to-[#5A9A85] px-4 py-2 text-sm font-medium text-white shadow-[0_2px_8px_rgba(111,175,154,0.24)] transition-opacity hover:opacity-90"
+            className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#3E72BE] to-[#335FA3] px-4 py-2 text-sm font-medium text-white shadow-[0_2px_8px_rgba(62, 114, 190,0.24)] transition-opacity hover:opacity-90"
           >
             <Plus size={16} />
             新建知识库
@@ -292,14 +293,14 @@ export default function KnowledgeListPage() {
         <div className="relative flex-1">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[--color-text-tertiary]"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-tertiary)]"
           />
           <input
             type="text"
             placeholder="搜索名称或岗位..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-lg border border-[--color-border] bg-white focus:outline-none focus:border-[--color-primary] focus:ring-2 focus:ring-[--color-primary-light]"
+            className="w-full pl-9 pr-4 py-2 rounded-lg border border-[var(--color-border)] bg-white focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
           />
         </div>
         <select
@@ -307,7 +308,7 @@ export default function KnowledgeListPage() {
           onChange={(e) =>
             setStatusFilter(e.target.value || undefined)
           }
-          className="rounded-lg border border-[--color-border] bg-white px-3 py-2 text-sm focus:outline-none focus:border-[--color-primary] focus:ring-2 focus:ring-[--color-primary-light]"
+          className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
         >
           <option value="">全部状态</option>
           <option value="draft">草稿</option>
@@ -317,60 +318,60 @@ export default function KnowledgeListPage() {
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-[--color-border-light] bg-white shadow-card overflow-hidden">
+      <div className="rounded-2xl border border-[var(--color-border-light)] bg-white shadow-card overflow-hidden">
         <table className="w-full">
-          <thead className="border-b border-[--color-border-light] bg-[--color-card-accent]">
+          <thead className="border-b border-[var(--color-border-light)] bg-[var(--color-card-accent)]">
             <tr>
-              <th className="text-left px-4 py-3 text-sm font-medium text-[--color-text-secondary]">名称</th>
-              <th className="text-left px-4 py-3 text-sm font-medium text-[--color-text-secondary]">岗位</th>
-              <th className="text-left px-4 py-3 text-sm font-medium text-[--color-text-secondary]">状态</th>
-              <th className="text-left px-4 py-3 text-sm font-medium text-[--color-text-secondary]">版本</th>
-              <th className="text-left px-4 py-3 text-sm font-medium text-[--color-text-secondary]">技能数</th>
-              <th className="text-left px-4 py-3 text-sm font-medium text-[--color-text-secondary]">更新时间</th>
-              <th className="text-right px-4 py-3 text-sm font-medium text-[--color-text-secondary]">操作</th>
+              <th className="text-left px-4 py-3 text-sm font-medium text-[var(--color-text-secondary)]">名称</th>
+              <th className="text-left px-4 py-3 text-sm font-medium text-[var(--color-text-secondary)]">岗位</th>
+              <th className="text-left px-4 py-3 text-sm font-medium text-[var(--color-text-secondary)]">状态</th>
+              <th className="text-left px-4 py-3 text-sm font-medium text-[var(--color-text-secondary)]">版本</th>
+              <th className="text-left px-4 py-3 text-sm font-medium text-[var(--color-text-secondary)]">技能数</th>
+              <th className="text-left px-4 py-3 text-sm font-medium text-[var(--color-text-secondary)]">更新时间</th>
+              <th className="text-right px-4 py-3 text-sm font-medium text-[var(--color-text-secondary)]">操作</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
                 <td colSpan={7} className="text-center py-8">
-                  <Loader2 size={24} className="animate-spin mx-auto text-[--color-text-tertiary]" />
+                  <Loader2 size={24} className="animate-spin mx-auto text-[var(--color-text-tertiary)]" />
                 </td>
               </tr>
             ) : list.length === 0 ? (
               <tr>
-                <td colSpan={7} className="text-center py-8 text-[--color-text-tertiary]">
+                <td colSpan={7} className="text-center py-8 text-[var(--color-text-tertiary)]">
                   暂无数据
                 </td>
               </tr>
             ) : (
               list.map((item) => (
-                <tr key={item.id} className="border-b border-[--color-border-light] hover:bg-[--color-card-secondary]/30">
-                  <td className="px-4 py-3 font-medium text-[--color-text]">{item.name}</td>
-                  <td className="px-4 py-3 text-[--color-text-secondary]">{item.job_name}</td>
+                <tr key={item.id} className="border-b border-[var(--color-border-light)] hover:bg-[var(--color-card-secondary)]/30">
+                  <td className="px-4 py-3 font-medium text-[var(--color-text)]">{item.name}</td>
+                  <td className="px-4 py-3 text-[var(--color-text-secondary)]">{item.job_name}</td>
                   <td className="px-4 py-3"><StatusBadge status={item.status} /></td>
-                  <td className="px-4 py-3 text-[--color-text-secondary]">v{item.version}</td>
-                  <td className="px-4 py-3 font-medium text-[--color-text]">{item.skills_count}</td>
-                  <td className="px-4 py-3 text-sm text-[--color-text-tertiary]">
+                  <td className="px-4 py-3 text-[var(--color-text-secondary)]">v{item.version}</td>
+                  <td className="px-4 py-3 font-medium text-[var(--color-text)]">{item.skills_count}</td>
+                  <td className="px-4 py-3 text-sm text-[var(--color-text-tertiary)]">
                     {new Date(item.updated_at).toLocaleDateString('zh-CN')}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => handleEdit(item.id)}
-                        className="rounded-lg bg-[#DDEBF7] px-2.5 py-1 text-xs font-medium text-[#3A7BD5] transition-colors hover:bg-[#CCE0F5]"
+                        className="rounded-lg bg-[#EAF1FB] px-2.5 py-1 text-xs font-medium text-[#4E85B8] transition-colors hover:bg-[#CCE0F5]"
                       >
                         <Eye size={14} />
                       </button>
                       <button
                         onClick={() => handleImportOpen(item.id)}
-                        className="rounded-lg bg-[--color-primary-light] px-2.5 py-1 text-xs font-medium text-[--color-primary-dark] transition-colors hover:bg-[#D4EDE5]"
+                        className="rounded-lg bg-[var(--color-primary-light)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary-dark)] transition-colors hover:bg-[#D7E5F7]"
                       >
                         <Upload size={14} />
                       </button>
                       <button
                         onClick={() => handleDelete(item.id)}
-                        className="rounded-lg bg-[#FDE8E0] px-2.5 py-1 text-xs font-medium text-[#C0563E] transition-colors hover:bg-[#FBCACA]"
+                        className="rounded-lg bg-[#FBECEA] px-2.5 py-1 text-xs font-medium text-[#C4463E] transition-colors hover:bg-[#FBCACA]"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -389,17 +390,17 @@ export default function KnowledgeListPage() {
           <button
             disabled={page === 1}
             onClick={() => setPage((p) => p - 1)}
-            className="rounded-lg px-3 py-1.5 border border-[--color-border] bg-white text-sm font-medium disabled:opacity-40 hover:bg-[--color-card-secondary] transition-colors"
+            className="rounded-lg px-3 py-1.5 border border-[var(--color-border)] bg-white text-sm font-medium disabled:opacity-40 hover:bg-[var(--color-card-secondary)] transition-colors"
           >
             上一页
           </button>
-          <span className="py-1.5 px-4 text-sm text-[--color-text-secondary]">
+          <span className="py-1.5 px-4 text-sm text-[var(--color-text-secondary)]">
             第 {page} / {totalPages()} 页（共 {total} 条）
           </span>
           <button
             disabled={page >= totalPages()}
             onClick={() => setPage((p) => p + 1)}
-            className="rounded-lg px-3 py-1.5 border border-[--color-border] bg-white text-sm font-medium disabled:opacity-40 hover:bg-[--color-card-secondary] transition-colors"
+            className="rounded-lg px-3 py-1.5 border border-[var(--color-border)] bg-white text-sm font-medium disabled:opacity-40 hover:bg-[var(--color-card-secondary)] transition-colors"
           >
             下一页
           </button>
@@ -410,24 +411,24 @@ export default function KnowledgeListPage() {
       {createOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md">
-            <h2 className="text-lg font-bold mb-4 text-[--color-text]">新建知识库</h2>
+            <h2 className="text-lg font-bold mb-4 text-[var(--color-text)]">新建知识库</h2>
             <div className="space-y-3">
               <div>
-                <label className="text-sm font-medium block mb-1.5 text-[--color-text]">名称</label>
-                <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="例如：AI应用开发工程师" className="w-full px-3 py-2 border border-[--color-border] rounded-lg focus:outline-none focus:border-[--color-primary] focus:ring-2 focus:ring-[--color-primary-light]" />
+                <label className="text-sm font-medium block mb-1.5 text-[var(--color-text)]">名称</label>
+                <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="例如：AI应用开发工程师" className="w-full px-3 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]" />
               </div>
               <div>
-                <label className="text-sm font-medium block mb-1.5 text-[--color-text]">岗位ID</label>
-                <input value={newJobId} onChange={(e) => setNewJobId(e.target.value)} placeholder="例如：ai_engineer" className="w-full px-3 py-2 border border-[--color-border] rounded-lg focus:outline-none focus:border-[--color-primary] focus:ring-2 focus:ring-[--color-primary-light]" />
+                <label className="text-sm font-medium block mb-1.5 text-[var(--color-text)]">岗位ID</label>
+                <input value={newJobId} onChange={(e) => setNewJobId(e.target.value)} placeholder="例如：ai_engineer" className="w-full px-3 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]" />
               </div>
               <div>
-                <label className="text-sm font-medium block mb-1.5 text-[--color-text]">岗位名称</label>
-                <input value={newJobName} onChange={(e) => setNewJobName(e.target.value)} placeholder="例如：AI应用开发工程师" className="w-full px-3 py-2 border border-[--color-border] rounded-lg focus:outline-none focus:border-[--color-primary] focus:ring-2 focus:ring-[--color-primary-light]" />
+                <label className="text-sm font-medium block mb-1.5 text-[var(--color-text)]">岗位名称</label>
+                <input value={newJobName} onChange={(e) => setNewJobName(e.target.value)} placeholder="例如：AI应用开发工程师" className="w-full px-3 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]" />
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-6">
-              <button onClick={() => setCreateOpen(false)} className="px-4 py-2 border border-[--color-border] rounded-lg hover:bg-[--color-card-secondary] text-sm font-medium transition-colors">取消</button>
-              <button onClick={handleCreate} disabled={creating || !newName || !newJobId || !newJobName} className="px-4 py-2 bg-gradient-to-r from-[#6FAF9A] to-[#5A9A85] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(111,175,154,0.24)]">
+              <button onClick={() => setCreateOpen(false)} className="px-4 py-2 border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-card-secondary)] text-sm font-medium transition-colors">取消</button>
+              <button onClick={handleCreate} disabled={creating || !newName || !newJobId || !newJobName} className="px-4 py-2 bg-gradient-to-r from-[#3E72BE] to-[#335FA3] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(62, 114, 190,0.24)]">
                 {creating && <Loader2 size={16} className="animate-spin" />}
                 创建
               </button>
@@ -440,33 +441,33 @@ export default function KnowledgeListPage() {
       {globalImportOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md">
-            <h2 className="text-lg font-bold mb-2 text-[--color-text]">导入知识数据</h2>
-            <p className="text-sm text-[--color-text-secondary] mb-4">
+            <h2 className="text-lg font-bold mb-2 text-[var(--color-text)]">导入知识数据</h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mb-4">
               选择文件后，将自动创建知识库并导入数据。支持 .json, .xlsx, .csv, .yaml 格式。
             </p>
 
-            <div className="border-2 border-dashed border-[--color-border] rounded-xl p-8 text-center">
+            <div className="border-2 border-dashed border-[var(--color-border)] rounded-xl p-8 text-center">
               {importFile ? (
                 <div className="space-y-2">
-                  <p className="font-medium text-[--color-text]">{importFile.name}</p>
-                  <button onClick={() => setImportFile(null)} className="text-sm text-[--color-text-secondary] hover:text-[--color-text]">取消选择</button>
+                  <p className="font-medium text-[var(--color-text)]">{importFile.name}</p>
+                  <button onClick={() => setImportFile(null)} className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)]">取消选择</button>
                 </div>
               ) : (
                 <div>
-                  <p className="text-sm text-[--color-text-secondary] mb-2">拖拽文件到此处，或点击选择文件</p>
+                  <p className="text-sm text-[var(--color-text-secondary)] mb-2">拖拽文件到此处，或点击选择文件</p>
                   <input type="file" accept=".json,.xlsx,.xls,.csv,.yaml,.yml" onChange={(e) => { const f = e.target.files?.[0]; if (f) setImportFile(f); }} className="max-w-xs" />
                 </div>
               )}
             </div>
 
             {importResult && (
-              <div className="space-y-2 bg-[--color-card-accent] rounded-xl p-4 mt-4">
-                <p className="font-medium text-sm text-[--color-text]">导入结果</p>
-                <p className="text-sm text-[--color-text-secondary]">技能数：{importResult.total_skills}</p>
-                <p className="text-sm text-[--color-text-secondary]">模块数：{importResult.total_modules}</p>
-                <p className="text-sm text-[--color-text-secondary]">测评场景：{importResult.total_questions}</p>
+              <div className="space-y-2 bg-[var(--color-card-accent)] rounded-xl p-4 mt-4">
+                <p className="font-medium text-sm text-[var(--color-text)]">导入结果</p>
+                <p className="text-sm text-[var(--color-text-secondary)]">技能数：{importResult.total_skills}</p>
+                <p className="text-sm text-[var(--color-text-secondary)]">模块数：{importResult.total_modules}</p>
+                <p className="text-sm text-[var(--color-text-secondary)]">测评场景：{importResult.total_questions}</p>
                 {importResult.errors.length > 0 && (
-                  <div className="text-sm text-[#C0563E]">
+                  <div className="text-sm text-[#C4463E]">
                     <p>错误：</p>
                     <ul className="list-disc list-inside">
                       {importResult.errors.map((e, i) => <li key={i}>{e}</li>)}
@@ -477,8 +478,8 @@ export default function KnowledgeListPage() {
             )}
 
             <div className="flex justify-end gap-2 mt-6">
-              <button onClick={() => { setGlobalImportOpen(false); setImportFile(null); setImportResult(null); }} className="px-4 py-2 border border-[--color-border] rounded-lg hover:bg-[--color-card-secondary] text-sm font-medium transition-colors">取消</button>
-              <button onClick={handleGlobalImport} disabled={importing} className="px-4 py-2 bg-gradient-to-r from-[#6FAF9A] to-[#5A9A85] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(111,175,154,0.24)]">
+              <button onClick={() => { setGlobalImportOpen(false); setImportFile(null); setImportResult(null); }} className="px-4 py-2 border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-card-secondary)] text-sm font-medium transition-colors">取消</button>
+              <button onClick={handleGlobalImport} disabled={importing} className="px-4 py-2 bg-gradient-to-r from-[#3E72BE] to-[#335FA3] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(62, 114, 190,0.24)]">
                 {importing && <Loader2 size={16} className="animate-spin" />}
                 {importResult ? '重新导入' : '开始导入'}
               </button>
@@ -491,31 +492,31 @@ export default function KnowledgeListPage() {
       {importOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md">
-            <h2 className="text-lg font-bold mb-2 text-[--color-text]">导入知识数据</h2>
-            <p className="text-sm text-[--color-text-secondary] mb-4">支持 .json, .xlsx, .csv, .yaml 格式</p>
+            <h2 className="text-lg font-bold mb-2 text-[var(--color-text)]">导入知识数据</h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mb-4">支持 .json, .xlsx, .csv, .yaml 格式</p>
 
-            <div className="border-2 border-dashed border-[--color-border] rounded-xl p-8 text-center">
+            <div className="border-2 border-dashed border-[var(--color-border)] rounded-xl p-8 text-center">
               {importFile ? (
                 <div className="space-y-2">
-                  <p className="font-medium text-[--color-text]">{importFile.name}</p>
-                  <button onClick={() => setImportFile(null)} className="text-sm text-[--color-text-secondary] hover:text-[--color-text]">取消选择</button>
+                  <p className="font-medium text-[var(--color-text)]">{importFile.name}</p>
+                  <button onClick={() => setImportFile(null)} className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)]">取消选择</button>
                 </div>
               ) : (
                 <div>
-                  <p className="text-sm text-[--color-text-secondary] mb-2">拖拽文件到此处，或点击选择文件</p>
+                  <p className="text-sm text-[var(--color-text-secondary)] mb-2">拖拽文件到此处，或点击选择文件</p>
                   <input type="file" accept=".json,.xlsx,.xls,.csv,.yaml,.yml" onChange={(e) => { const f = e.target.files?.[0]; if (f) setImportFile(f); }} className="max-w-xs" />
                 </div>
               )}
             </div>
 
             {importResult && (
-              <div className="space-y-2 bg-[--color-card-accent] rounded-xl p-4 mt-4">
-                <p className="font-medium text-sm text-[--color-text]">导入结果</p>
-                <p className="text-sm text-[--color-text-secondary]">技能数：{importResult.total_skills}</p>
-                <p className="text-sm text-[--color-text-secondary]">模块数：{importResult.total_modules}</p>
-                <p className="text-sm text-[--color-text-secondary]">测评场景：{importResult.total_questions}</p>
+              <div className="space-y-2 bg-[var(--color-card-accent)] rounded-xl p-4 mt-4">
+                <p className="font-medium text-sm text-[var(--color-text)]">导入结果</p>
+                <p className="text-sm text-[var(--color-text-secondary)]">技能数：{importResult.total_skills}</p>
+                <p className="text-sm text-[var(--color-text-secondary)]">模块数：{importResult.total_modules}</p>
+                <p className="text-sm text-[var(--color-text-secondary)]">测评场景：{importResult.total_questions}</p>
                 {importResult.errors.length > 0 && (
-                  <div className="text-sm text-[#C0563E]">
+                  <div className="text-sm text-[#C4463E]">
                     <p>错误：</p>
                     <ul className="list-disc list-inside">
                       {importResult.errors.map((e, i) => <li key={i}>{e}</li>)}
@@ -526,8 +527,8 @@ export default function KnowledgeListPage() {
             )}
 
             <div className="flex justify-end gap-2 mt-6">
-              <button onClick={() => { setImportOpen(false); setImportFile(null); setImportResult(null); }} className="px-4 py-2 border border-[--color-border] rounded-lg hover:bg-[--color-card-secondary] text-sm font-medium transition-colors">取消</button>
-              <button onClick={handleImport} disabled={importing || !importFile || ((importResult?.errors?.length || 0) > 0)} className="px-4 py-2 bg-gradient-to-r from-[#6FAF9A] to-[#5A9A85] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(111,175,154,0.24)]">
+              <button onClick={() => { setImportOpen(false); setImportFile(null); setImportResult(null); }} className="px-4 py-2 border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-card-secondary)] text-sm font-medium transition-colors">取消</button>
+              <button onClick={handleImport} disabled={importing || !importFile || ((importResult?.errors?.length || 0) > 0)} className="px-4 py-2 bg-gradient-to-r from-[#3E72BE] to-[#335FA3] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(62, 114, 190,0.24)]">
                 {importing && <Loader2 size={16} className="animate-spin" />}
                 {importResult ? '重新导入' : '开始导入'}
               </button>

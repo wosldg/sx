@@ -22,6 +22,10 @@ export interface AgentQueryRequest {
   answer_mode?: string;
   skill_type?: string | null;
   student_id?: string;
+  /** 使用角色：student / teacher（教师端影响讲解视角与提示词） */
+  audience?: string;
+  /** 教师端任务：variant（变式命题） */
+  teacher_task?: string;
   conversation_context?: string;
 }
 
@@ -242,6 +246,8 @@ export interface ErrorBookItem {
   correct_answer?: string;
   error_type?: string;
   source?: string;
+  /** 是否已通过「去做错题」答对并标记为已掌握 */
+  mastered?: boolean;
   created_at?: string;
 }
 

@@ -22,10 +22,11 @@ export const moduleNavItems: ModuleNavItem[] = [
   { label: "学情分析", path: "/teacher/analytics", icon: "Award", roles: ["teacher"] },
   // 学生端
   { label: "我的试卷", path: "/student/papers", icon: "FolderCheck", roles: ["student"] },
-  { label: "错题辅导", path: "/student/tutoring", icon: "MessageSquareText", roles: ["student"] },
   { label: "错题本", path: "/student/notebook", icon: "Notebook", roles: ["student"] },
-  // 共用
-  { label: "智能辅导", path: "/knowledge", icon: "MessageSquareText", roles: ["teacher", "student", "admin"] },
+  // 教师端：智能辅导（教师视角为「AI 教研助手」，与学生端能力区分）
+  { label: "AI 教研助手", path: "/knowledge", icon: "MessageSquareText", roles: ["teacher"] },
+  // 学生端 / 管理端：智能辅导
+  { label: "智能辅导", path: "/knowledge", icon: "MessageSquareText", roles: ["student", "admin"] },
   // 管理端
   { label: "知识库管理", path: "/admin/knowledge", icon: "Settings", roles: ["admin"] },
 ];

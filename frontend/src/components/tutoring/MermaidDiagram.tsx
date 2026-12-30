@@ -174,10 +174,10 @@ export default function MermaidDiagram({ code, showRetry = true }: MermaidDiagra
           suppressErrorRendering: true,
           theme: "base",
           themeVariables: {
-            primaryColor: "#e8f5f1",
-            primaryTextColor: "#1a3a32",
-            primaryBorderColor: "#5a9e8e",
-            lineColor: "#5a9e8e",
+            primaryColor: "#E4F5EC",
+            primaryTextColor: "#2B527F",
+            primaryBorderColor: "#3E72BE",
+            lineColor: "#3E72BE",
             fontFamily: "inherit",
           },
         });
@@ -214,25 +214,25 @@ export default function MermaidDiagram({ code, showRetry = true }: MermaidDiagra
   // 渲染失败：降级提示 + 重试 + 源码查看（禁止裸代码直出）
   if (error) {
     return (
-      <div className="my-2 rounded-[10px] border border-[#f5e6b8] bg-[#fffaf0] p-2.5">
-        <div className="flex items-center gap-1.5 text-xs text-[#9a7b2e]">
+      <div className="my-2 rounded-[10px] border border-[#F0DFB5] bg-[#FBF3DF] p-2.5">
+        <div className="flex items-center gap-1.5 text-xs text-[#A66A12]">
           <AlertTriangle size={13} /> 示意图渲染失败，请重试或查看源码
         </div>
         <div className="mt-2 flex items-center gap-2">
           {showRetry && (
-            <button onClick={() => setAttempt((a) => a + 1)} className="flex cursor-pointer items-center gap-1 rounded-md border-none bg-[#5a9e8e] px-2.5 py-1 text-[11px] font-medium text-white">
+            <button onClick={() => setAttempt((a) => a + 1)} className="flex cursor-pointer items-center gap-1 rounded-md border-none bg-[#3E72BE] px-2.5 py-1 text-[11px] font-medium text-white">
               <RefreshCw size={11} /> 重试渲染
             </button>
           )}
-          <button onClick={copySource} className="flex cursor-pointer items-center gap-1 rounded-md border border-[#e0ebe6] bg-white px-2.5 py-1 text-[11px] text-[#7A9A92]">
+          <button onClick={copySource} className="flex cursor-pointer items-center gap-1 rounded-md border border-[#E1EAF6] bg-white px-2.5 py-1 text-[11px] text-[#5B7496]">
             {copied ? <Check size={11} /> : <Copy size={11} />} {copied ? "已复制" : "复制源码"}
           </button>
-          <button onClick={() => setShowSource((v) => !v)} className="cursor-pointer rounded-md border border-[#e0ebe6] bg-white px-2.5 py-1 text-[11px] text-[#7A9A92]">
+          <button onClick={() => setShowSource((v) => !v)} className="cursor-pointer rounded-md border border-[#E1EAF6] bg-white px-2.5 py-1 text-[11px] text-[#5B7496]">
             {showSource ? "收起源码" : "查看源码"}
           </button>
         </div>
         {showSource && (
-          <pre className="mt-2 max-h-48 overflow-auto rounded-lg bg-white p-2.5 text-[11px] leading-[1.7] text-[#3A6B5E]">{code}</pre>
+          <pre className="mt-2 max-h-48 overflow-auto rounded-lg bg-white p-2.5 text-[11px] leading-[1.7] text-[#335FA3]">{code}</pre>
         )}
       </div>
     );
@@ -240,33 +240,33 @@ export default function MermaidDiagram({ code, showRetry = true }: MermaidDiagra
 
   if (!svg) {
     return (
-      <div className="my-2 flex h-40 items-center justify-center rounded-[10px] bg-[#f7faf9]">
-        <span className="text-xs text-[#7A9A92]">示意图渲染中…</span>
+      <div className="my-2 flex h-40 items-center justify-center rounded-[10px] bg-[#F7FAFE]">
+        <span className="text-xs text-[#5B7496]">示意图渲染中…</span>
       </div>
     );
   }
 
   return (
     <>
-      <div className="my-2 overflow-hidden rounded-[10px] border border-[#eef2ef] bg-white">
+      <div className="my-2 overflow-hidden rounded-[10px] border border-[#EDF3FA] bg-white">
         {/* 头部：放大 / 复制源码 / 查看源码 */}
-        <div className="flex flex-wrap items-center justify-between gap-y-1 border-b border-[#f0f4ef] bg-[#fafcfa] px-3 py-1">
-          <span className="text-[10px] font-medium uppercase tracking-widest text-[#9db8b0]">Mermaid 示意图</span>
+        <div className="flex flex-wrap items-center justify-between gap-y-1 border-b border-[#E1EAF6] bg-[#F7FAFE] px-3 py-1">
+          <span className="text-[10px] font-medium uppercase tracking-widest text-[#6B7E96]">Mermaid 示意图</span>
           <div className="flex flex-wrap items-center gap-1">
-            <button onClick={() => setExpanded(true)} title="放大查看示意图" className="flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[#5a9e8e40] bg-white px-1.5 py-0.5 text-[10px] text-[#5a7a72] hover:bg-[#f0faf8] hover:text-[#3A6B5E]">
+            <button onClick={() => setExpanded(true)} title="放大查看示意图" className="flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[#3E72BE40] bg-white px-1.5 py-0.5 text-[10px] text-[#5B7496] hover:bg-[#F7FAFE] hover:text-[#335FA3]">
               <Maximize2 size={10} /> 放大
             </button>
-            <button onClick={copySource} title="复制 Mermaid 源码" className="flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-[#9db8b0]">
+            <button onClick={copySource} title="复制 Mermaid 源码" className="flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-[#6B7E96]">
               {copied ? <Check size={10} /> : <Copy size={10} />} {copied ? "已复制" : "复制源码"}
             </button>
-            <button onClick={() => setShowSource((v) => !v)} className="cursor-pointer rounded px-1.5 py-0.5 text-[10px] text-[#9db8b0]">
+            <button onClick={() => setShowSource((v) => !v)} className="cursor-pointer rounded px-1.5 py-0.5 text-[10px] text-[#6B7E96]">
               {showSource ? "收起源码" : "查看源码"}
             </button>
           </div>
         </div>
         <div className="overflow-x-auto p-4 [&_svg]:min-h-[260px]" dangerouslySetInnerHTML={{ __html: svg }} />
         {showSource && (
-          <pre className="m-0 max-h-48 overflow-auto border-t border-[#f0f4ef] bg-[#fafcfa] p-3 text-[11px] leading-[1.7] text-[#3A6B5E]">{code}</pre>
+          <pre className="m-0 max-h-48 overflow-auto border-t border-[#E1EAF6] bg-[#F7FAFE] p-3 text-[11px] leading-[1.7] text-[#335FA3]">{code}</pre>
         )}
       </div>
 
@@ -274,27 +274,27 @@ export default function MermaidDiagram({ code, showRetry = true }: MermaidDiagra
       {expanded && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setExpanded(false)}>
           <div className="flex h-[94vh] w-[96vw] max-w-[1800px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-[#f0f4ef] px-4 py-2">
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-[#25584B]">
-                <Maximize2 size={15} className="text-[#5a9e8e]" /> 示意图 · 放大查看
+            <div className="flex items-center justify-between border-b border-[#E1EAF6] px-4 py-2">
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-[#2B527F]">
+                <Maximize2 size={15} className="text-[#335FA3]" /> 示意图 · 放大查看
               </span>
               <div className="flex items-center gap-2">
                 {/* 缩放控制：按原始尺寸等比缩放，超出窗口可滚动 */}
-                <div className="flex items-center gap-1 rounded-lg border border-[#e0ebe6] bg-white px-1 py-0.5">
-                  <button onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(1)))} title="缩小" className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[13px] leading-none text-[#5a7a72] hover:bg-[#f0faf8]">−</button>
-                  <span className="min-w-[38px] text-center text-[11px] tabular-nums text-[#5a7a72]">{Math.round(zoom * 100)}%</span>
-                  <button onClick={() => setZoom((z) => Math.min(5, +(z + 0.2).toFixed(1)))} title="放大" className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[13px] leading-none text-[#5a7a72] hover:bg-[#f0faf8]">+</button>
-                  <button onClick={() => setZoom(1.8)} title="恢复默认" className="cursor-pointer rounded px-1.5 text-[10px] text-[#9db8b0] hover:bg-[#f0faf8] hover:text-[#5a7a72]">重置</button>
+                <div className="flex items-center gap-1 rounded-lg border border-[#E1EAF6] bg-white px-1 py-0.5">
+                  <button onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(1)))} title="缩小" className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[13px] leading-none text-[#5B7496] hover:bg-[#F7FAFE]">−</button>
+                  <span className="min-w-[38px] text-center text-[11px] tabular-nums text-[#5B7496]">{Math.round(zoom * 100)}%</span>
+                  <button onClick={() => setZoom((z) => Math.min(5, +(z + 0.2).toFixed(1)))} title="放大" className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[13px] leading-none text-[#5B7496] hover:bg-[#F7FAFE]">+</button>
+                  <button onClick={() => setZoom(1.8)} title="恢复默认" className="cursor-pointer rounded px-1.5 text-[10px] text-[#6B7E96] hover:bg-[#F7FAFE] hover:text-[#5B7496]">重置</button>
                 </div>
-                <button onClick={copySource} className="flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-[#7A9A92] hover:text-[#25584B]">
+                <button onClick={copySource} className="flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-[#5B7496] hover:text-[#2B527F]">
                   {copied ? <Check size={11} /> : <Copy size={11} />} {copied ? "已复制" : "复制源码"}
                 </button>
-                <button onClick={() => setExpanded(false)} title="关闭（Esc）" className="rounded-md p-1 text-[#7A9A92] hover:bg-[#f0faf8] hover:text-[#25584B]">
+                <button onClick={() => setExpanded(false)} title="关闭（Esc）" className="rounded-md p-1 text-[#5B7496] hover:bg-[#F7FAFE] hover:text-[#2B527F]">
                   <X size={16} />
                 </button>
               </div>
             </div>
-            <div className="flex-1 overflow-auto bg-[#fafcfa] p-6">
+            <div className="flex-1 overflow-auto bg-[#F7FAFE] p-6">
               {/* 按原始宽高 × 缩放倍数设定画布尺寸，svg 填满该画布，文字随之等比放大 */}
               <div
                 className="[&_svg]:!h-auto [&_svg]:!w-full"

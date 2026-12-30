@@ -55,10 +55,10 @@ interface LaidNode {
 
 // 掌握状态配色：绿=已掌握 / 蓝=学习中 / 灰=未学 / 深绿=当前
 const STATUS_STYLE: Record<GraphMastery, { fill: string; stroke: string; text: string }> = {
-  mastered: { fill: "#e8f5e9", stroke: "#a5d6a7", text: "#2e7d32" },
-  learning: { fill: "#e3f2fd", stroke: "#90caf9", text: "#1565c0" },
-  unlearned: { fill: "#f7f8f7", stroke: "#d8e5e0", text: "#9db8b0" },
-  current: { fill: "#5a9e8e", stroke: "#3A6B5E", text: "#ffffff" },
+  mastered: { fill: "#E4F5EC", stroke: "#8FCFAA", text: "#2E7D5B" },
+  learning: { fill: "#EAF1FB", stroke: "#A9C8E8", text: "#335FA3" },
+  unlearned: { fill: "#F7FAFE", stroke: "#D7E5F7", text: "#6B7E96" },
+  current: { fill: "#3E72BE", stroke: "#335FA3", text: "#ffffff" },
 };
 
 const LEGEND: Array<{ status: GraphMastery; label: string }> = [
@@ -193,21 +193,33 @@ export default function KnowledgeGraphCard({ primary, primaryDescription, prereq
         <svg width={width} height={height} style={{ display: "block" }}>
           <defs>
             <marker id="kg-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 0 L 8 4 L 0 8 z" fill="#5a9e8e" />
+              <path d="M 0 0 L 8 4 L 0 8 z" fill="#3E72BE" />
             </marker>
           </defs>
           {links.map((l, i) => (
-            <path key={i} d={l.path} fill="none" stroke={l.dashed ? "#9db8b0" : "#5a9e8e"} strokeWidth={1.5}
+            <path key={i} d={l.path} fill="none" stroke={l.dashed ? "#6B7E96" : "#3E72BE"} strokeWidth={1.5}
               strokeDasharray={l.dashed ? "4 3" : undefined} markerEnd={l.dashed ? undefined : "url(#kg-arrow)"} opacity={0.75} />
           ))}
           {nodes.map((n) => {
             const st = STATUS_STYLE[n.status];
             return (
-              <g key={n.name} onClick={() => onExplain(n.name)} onMouseEnter={() => setHoverNode(n)} onMouseLeave={() => setHoverNode(null)} style={{ cursor: "pointer" }}>
+              <g
+                key={n.name}
+                role="button"
+                tabIndex={0}
+                aria-label={`${n.name}（${statusLabelOf(n.status)}），点击讲解该知识点`}
+                onClick={() => onExplain(n.name)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onExplain(n.name); } }}
+                onMouseEnter={() => setHoverNode(n)}
+                onMouseLeave={() => setHoverNode(null)}
+                onFocus={() => setHoverNode(n)}
+                onBlur={() => setHoverNode(null)}
+                className="cursor-pointer outline-none focus-visible:[&>rect]:stroke-[#2B527F]"
+              >
                 <title>{n.name}（{statusLabelOf(n.status)}）</title>
                 <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={n.status === "current" ? 10 : 8}
                   fill={st.fill} stroke={st.stroke} strokeWidth={n.status === "current" ? 2 : 1}
-                  style={{ filter: n.status === "current" ? "drop-shadow(0 2px 6px rgba(90,158,142,0.35))" : undefined }} />
+                  style={{ filter: n.status === "current" ? "drop-shadow(0 2px 6px rgba(62,114,190,0.35))" : undefined }} />
                 {/* 标签用 foreignObject + HTML 渲染，支持换行与 Unicode 数学符号（x²、a²、√ 等） */}
                 <foreignObject x={n.x} y={n.y} width={n.w} height={n.h} style={{ pointerEvents: "none" }}>
                   <div
@@ -230,19 +242,19 @@ export default function KnowledgeGraphCard({ primary, primaryDescription, prereq
           <div style={{
             position: "absolute", left: hoverNode.cx, top: hoverNode.y < 60 ? hoverNode.y + hoverNode.h + 8 : hoverNode.y - 8,
             transform: hoverNode.y < 60 ? "translateX(-50%)" : "translate(-50%, -100%)",
-            width: 230, background: "#fff", border: "1px solid #5a9e8e40", borderRadius: 10,
-            boxShadow: "0 4px 16px rgba(37,88,75,0.14)", padding: "8px 10px", zIndex: 20, pointerEvents: "none",
+            width: 230, background: "#fff", border: "1px solid #3E72BE40", borderRadius: 10,
+            boxShadow: "0 4px 16px rgba(43,82,127,0.16)", padding: "8px 10px", zIndex: 20, pointerEvents: "none",
           }}>
             <div className="mb-1 flex items-center gap-1.5">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: STATUS_STYLE[hoverNode.status].fill, border: `1px solid ${STATUS_STYLE[hoverNode.status].stroke}` }} />
-              <span className="text-xs font-bold text-[#25584B]">{formatMathLabel(hoverNode.name)}</span>
-              <span className="text-[10px] text-[#9db8b0]">{statusLabelOf(hoverNode.status)}</span>
+              <span className="text-xs font-bold text-[#2B527F]">{formatMathLabel(hoverNode.name)}</span>
+              <span className="text-[10px] text-[#6B7E96]">{statusLabelOf(hoverNode.status)}</span>
             </div>
             {hoverNode.description
-              ? <div className="text-[11px] leading-[1.6] text-[#4a6a62]">{renderMathText(hoverNode.description, "kgd")}</div>
-              : <div className="text-[11px] leading-[1.6] text-[#9db8b0]">点击节点可发起该知识点讲解</div>}
+              ? <div className="text-[11px] leading-[1.6] text-[#5B7496]">{renderMathText(hoverNode.description, "kgd")}</div>
+              : <div className="text-[11px] leading-[1.6] text-[#6B7E96]">点击节点可发起该知识点讲解</div>}
             {typeof hoverNode.difficulty === "number" && (
-              <div className="mt-1 text-[10px] text-[#7A9A92]">难度 {"★".repeat(Math.min(5, Math.max(1, hoverNode.difficulty)))}{"☆".repeat(Math.max(0, 5 - Math.min(5, hoverNode.difficulty)))}</div>
+              <div className="mt-1 text-[10px] text-[#5B7496]">难度 {"★".repeat(Math.min(5, Math.max(1, hoverNode.difficulty)))}{"☆".repeat(Math.max(0, 5 - Math.min(5, hoverNode.difficulty)))}</div>
             )}
           </div>
         )}
@@ -335,16 +347,16 @@ export default function KnowledgeGraphCard({ primary, primaryDescription, prereq
   }, [primary, prerequisites, related, mastery]);
 
   const card = (
-    <div className="my-2 overflow-hidden rounded-xl border border-[#5a9e8e26]" style={{ background: "linear-gradient(90deg,#f0faf8 0%,#ffffff 60%)" }}>
+    <div className="my-2 overflow-hidden rounded-xl border border-[#3E72BE26]" style={{ background: "linear-gradient(90deg,#F7FAFE 0%,#ffffff 60%)" }}>
       {/* 头部（窄气泡时自动换行，保证「放大」按钮不被裁剪） */}
       <div className="flex flex-wrap items-center justify-between gap-y-1 px-3 pb-1 pt-2">
-        <div className="flex items-center gap-1 text-[11px] text-[#5a7a72]">
-          <Network size={13} className="text-[#5a9e8e]" /> 知识路径图
-          <span className="text-[10px] text-[#9db8b0]">点击节点可讲解该知识点</span>
+        <div className="flex items-center gap-1 text-[11px] text-[#5B7496]">
+          <Network size={13} className="text-[#335FA3]" /> 知识路径图
+          <span className="text-[10px] text-[#6B7E96]">点击节点可讲解该知识点</span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {LEGEND.map((l) => (
-            <span key={l.status} className="flex items-center gap-1 text-[10px] text-[#7A9A92]">
+            <span key={l.status} className="flex items-center gap-1 text-[10px] text-[#5B7496]">
               <span className="h-2 w-2 rounded-full" style={{ background: STATUS_STYLE[l.status].fill, border: `1px solid ${STATUS_STYLE[l.status].stroke}` }} />
               {l.label}
             </span>
@@ -353,7 +365,7 @@ export default function KnowledgeGraphCard({ primary, primaryDescription, prereq
             type="button"
             onClick={() => setExpanded(true)}
             title="放大查看知识图谱"
-            className="ml-0.5 flex shrink-0 items-center gap-1 rounded-md border border-[#5a9e8e40] bg-white px-1.5 py-0.5 text-[10px] text-[#5a7a72] transition-colors hover:bg-[#f0faf8] hover:text-[#3A6B5E]"
+            className="ml-0.5 flex shrink-0 items-center gap-1 rounded-md border border-[#3E72BE40] bg-white px-1.5 py-0.5 text-[10px] text-[#5B7496] transition-colors hover:bg-[#F7FAFE] hover:text-[#335FA3]"
           >
             <Maximize2 size={11} /> 放大
           </button>
@@ -370,20 +382,22 @@ export default function KnowledgeGraphCard({ primary, primaryDescription, prereq
   const overlay = expanded ? (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      onClick={() => setExpanded(false)}
+      onMouseDown={(e) => { if (e.target === e.currentTarget) setExpanded(false); }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`知识路径图：${primary}`}
         className="flex h-[94vh] w-[96vw] max-w-[1800px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#5a9e8e26] px-4 py-3">
-          <div className="flex items-center gap-1.5 text-sm font-semibold text-[#25584B]">
-            <Network size={15} className="text-[#5a9e8e]" /> 知识路径图 · {primary}
+        <div className="flex items-center justify-between border-b border-[#3E72BE26] px-4 py-3">
+          <div className="flex items-center gap-1.5 text-sm font-semibold text-[#2B527F]">
+            <Network size={15} className="text-[#335FA3]" /> 知识路径图 · {primary}
           </div>
           <div className="flex items-center gap-3">
             <div className="flex gap-3">
               {LEGEND.map((l) => (
-                <span key={l.status} className="flex items-center gap-1 text-[11px] text-[#7A9A92]">
+                <span key={l.status} className="flex items-center gap-1 text-[11px] text-[#5B7496]">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS_STYLE[l.status].fill, border: `1px solid ${STATUS_STYLE[l.status].stroke}` }} />
                   {l.label}
                 </span>
@@ -392,14 +406,15 @@ export default function KnowledgeGraphCard({ primary, primaryDescription, prereq
             <button
               type="button"
               onClick={() => setExpanded(false)}
+              aria-label="关闭知识图谱"
               title="关闭（Esc）"
-              className="rounded-md p-1 text-[#7A9A92] transition-colors hover:bg-[#f0faf8] hover:text-[#25584B]"
+              className="rounded-md p-1 text-[#5B7496] transition-colors hover:bg-[#EAF1FB] hover:text-[#2B527F]"
             >
               <X size={16} />
             </button>
           </div>
         </div>
-        <div className="flex-1 overflow-auto bg-gradient-to-r from-[#f0faf8] to-white p-6">
+        <div className="flex-1 overflow-auto bg-gradient-to-r from-[#F7FAFE] to-white p-6">
           {renderGraph(1.8)}
         </div>
       </div>
