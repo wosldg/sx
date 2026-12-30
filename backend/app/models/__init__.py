@@ -18,12 +18,6 @@ from app.models.notebook import ErrorNotebook
 from app.models.paper_submission import PaperSubmission, SubmissionQuestionGrade
 from app.models.question import ExamPaper, PaperAssignment, PaperQuestion, Question
 from app.models.submission import HandwrittenSubmission
-from app.models.teacher_calibration import (
-    TeacherCalibrationAdjustment,
-    TeacherCalibrationMeeting,
-    TeacherCalibrationScore,
-    TeacherCalibrationSetting,
-)
 from app.models.textbook import TextbookMapping
 from app.models.tutoring import TutoringMessage, TutoringSession
 from app.models.user import User
@@ -55,10 +49,6 @@ __all__ = [
     "Question",
     "SubmissionQuestionGrade",
     "SchoolClass",
-    "TeacherCalibrationAdjustment",
-    "TeacherCalibrationMeeting",
-    "TeacherCalibrationScore",
-    "TeacherCalibrationSetting",
     "TextbookMapping",
     "TutoringMessage",
     "TutoringSession",

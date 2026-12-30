@@ -6,8 +6,7 @@ export type ModuleIconKey =
   | "Award"
   | "Settings"
   | "Notebook"
-  | "Users"
-  | "Scale";
+  | "Users";
 
 export interface ModuleNavItem {
   label: string;
@@ -32,7 +31,6 @@ export const moduleNavItems: ModuleNavItem[] = [
   // 管理端
   { label: "知识库管理", path: "/admin/knowledge", icon: "Settings", roles: ["admin"] },
   { label: "用户管理", path: "/admin/users", icon: "Users", roles: ["admin"] },
-  { label: "绩效校准", path: "/admin/calibration", icon: "Scale", roles: ["admin"] },
 ];
 
 export function isModuleVisibleForUser(

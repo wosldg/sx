@@ -12,7 +12,6 @@ import {
   Menu,
   MessageSquareText,
   NotebookPen,
-  Scale,
   Settings,
   Target,
   Users,
@@ -34,7 +33,6 @@ const iconMap: Record<ModuleIconKey, React.ReactNode> = {
   Settings: <Settings size={19} />,
   Notebook: <NotebookPen size={19} />,
   Users: <Users size={19} />,
-  Scale: <Scale size={19} />,
 };
 
 const roleLabel: Record<string, string> = {

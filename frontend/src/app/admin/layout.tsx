@@ -9,7 +9,6 @@ import {
   X,
   LogOut,
   Users,
-  Scale,
 } from "lucide-react";
 import { clsx } from "clsx";
 
@@ -19,7 +18,6 @@ import { homeRouteFor, useAuthStore } from "@/stores/auth-store";
 const adminNavItems = [
   { label: "知识库管理", path: "/admin/knowledge", icon: <BookOpen size={20} /> },
   { label: "用户管理", path: "/admin/users", icon: <Users size={20} /> },
-  { label: "绩效校准", path: "/admin/calibration", icon: <Scale size={20} /> },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
