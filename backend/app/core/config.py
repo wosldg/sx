@@ -20,10 +20,8 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     refresh_token_days: int = 7
     frontend_origin: str = "http://localhost:3000"
-    frontend_extra_origins: str = (
-        "http://127.0.0.1:3000,http://192.168.2.173:3000"
-    )
-    llm_base_url: str = "http://110.53.52.47:8030/v1"
+    frontend_extra_origins: str = "http://127.0.0.1:3000"
+    llm_base_url: str = "http://localhost:8030/v1"
     llm_api_key: str = ""
     deepseek_api_key: str = ""
     deepseek_base_url: str = "https://api.deepseek.com/v1"

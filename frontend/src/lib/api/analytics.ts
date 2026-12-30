@@ -1,17 +1,72 @@
 import { apiFetch } from "./client";
 
+export interface ScoreStats {
+  avg?: number | null;
+  median?: number | null;
+  max?: number | null;
+  min?: number | null;
+  bands?: Record<string, number>;
+  note?: string;
+}
+
+export interface QuestionScoreRate {
+  question_id: string;
+  point_code?: string | null;
+  question_type?: string | null;
+  score_rate: number;
+  error_count: number;
+  earned?: number;
+  full?: number;
+}
+
+export interface PointScoreRate {
+  point_code: string;
+  score_rate: number;
+  question_count: number;
+  earned?: number;
+  full?: number;
+}
+
+export interface StudentRankingItem {
+  student_id: string;
+  name?: string;
+  total_score: number;
+}
+
+export interface WeakPoint {
+  point_code: string;
+  /** 作业维度报告为得分率；班级汇总（旧口径）为错误次数 */
+  score_rate?: number;
+  question_count?: number;
+  error_count?: number;
+}
+
+export interface AnalyticsPayload {
+  // 作业维度（按 paper_id 聚合逐题批改数据）
+  paper_id?: string;
+  paper_title?: string;
+  class_id?: string;
+  submission_rate?: number;
+  n_submissions?: number;
+  n_members?: number;
+  question_score_rates?: QuestionScoreRate[];
+  point_score_rates?: PointScoreRate[];
+  student_ranking?: StudentRankingItem[];
+  // 班级汇总（旧口径：单图诊断 + 错题本）
+  total_submissions?: number;
+  diagnosed_submissions?: number;
+  notebook_count?: number;
+  // 共用
+  error_type_distribution?: Record<string, number>;
+  weak_points?: WeakPoint[];
+  score_stats?: ScoreStats;
+}
+
 export interface AnalyticsReport {
   id: string;
   class_id?: string | null;
   title: string;
-  payload: {
-    total_submissions?: number;
-    diagnosed_submissions?: number;
-    notebook_count?: number;
-    error_type_distribution?: Record<string, number>;
-    weak_points?: Array<{ point_code: string; error_count: number }>;
-    score_stats?: Record<string, unknown>;
-  };
+  payload: AnalyticsPayload;
   created_at: string;
 }
 
@@ -22,6 +77,7 @@ export interface AnalyticsReportListResponse {
 
 export function generateClassReport(payload: {
   class_id?: string;
+  paper_id?: string;
   title?: string;
 }): Promise<AnalyticsReport> {
   return apiFetch("/analytics/class/report", {

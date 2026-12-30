@@ -20,6 +20,7 @@ class RagHit(BaseModel):
     theme: Optional[str] = None
     definition: Optional[str] = None
     standard: Optional[str] = None
+    quality_flag: str = "ok"
     score: float = 0.0
 
 

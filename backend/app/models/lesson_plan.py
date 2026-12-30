@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Optional, Union
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, String, Text
+from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models._types import json_type
@@ -25,3 +25,22 @@ class LessonPlan(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     created_by: Mapped[Union[UUID, None]] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
+
+
+class LessonPlanChunk(TimestampMixin, Base):
+    """教案环节切片（来自 newdata/chunks/lesson_plans.jsonl，规范 5.4：按教学环节切、保留 plan_id + section_index）。"""
+
+    __tablename__ = "lesson_plan_chunks"
+
+    chunk_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    plan_id: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    plan_title: Mapped[str] = mapped_column(String(200), nullable=False)
+    lesson_type: Mapped[str] = mapped_column(String(40), nullable=False, default="新授课", index=True)
+    section_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    section_index: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    point_codes: Mapped[list] = mapped_column(json_type, nullable=False, default=list)
+    content: Mapped[str] = mapped_column(Text(), nullable=False, default="")
+    embed_text: Mapped[Union[str, None]] = mapped_column(Text(), nullable=True)
+    quality_flag: Mapped[str] = mapped_column(String(20), nullable=False, default="ok")
+    source: Mapped[dict] = mapped_column(json_type, nullable=False, default=dict)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")

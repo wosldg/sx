@@ -20,7 +20,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.errors import NotFoundError
-from app.models import ErrorNotebook, HandwrittenSubmission, TutoringMessage, TutoringSession
+from app.models import (
+    ErrorNotebook,
+    HandwrittenSubmission,
+    MathKnowledgePoint,
+    MathMethod,
+    TutoringMessage,
+    TutoringSession,
+)
+from app.services import grading_reference
 from app.services.rag_service import retrieve as rag_retrieve
 
 logger = logging.getLogger(__name__)
@@ -83,28 +91,70 @@ async def diagnose(
         if hits:
             standard_solution = hits[0].get("definition") or hits[0].get("standard")
 
+    # 考点与方法参考（methods 仅取 quality_flag=ok；错因类型用规范 7 类 E1–E7）
+    ref_lines: list[str] = []
+    if point_code:
+        kp = (
+            await session.scalars(
+                select(MathKnowledgePoint).where(MathKnowledgePoint.point_code == point_code)
+            )
+        ).first()
+        if kp is not None:
+            ref_lines.append(f"考点：{kp.point_code} {kp.name}；定义/定理：{kp.definition or '（无）'}")
+            if kp.misconceptions:
+                ref_lines.append("常见错误：" + "；".join(kp.misconceptions))
+        methods = (
+            await session.scalars(
+                select(MathMethod)
+                .where(MathMethod.point_code == point_code, MathMethod.quality_flag == "ok")
+                .limit(4)
+            )
+        ).all()
+        for m in methods:
+            ref_lines.append(
+                f"参考方法：[{m.title}] {(m.description or '')[:120]}（失效提醒：{(m.fix_advice or '')[:60]}）"
+            )
+    ref_text = "\n".join(ref_lines)
+
     errors: list[dict] = []
     weak_points: list[str] = []
     summary = ""
     if not (steps_text or "").strip():
         summary = "未提供可诊断的解题步骤，请先上传识别或补充解题过程。"
     else:
+        system_content = (
+            "你是高中数学错题诊断助手。对照标准解法逐步检查学生解题过程，"
+            "定位错误位置与错误类型。error_type 只能取以下 7 类之一："
+            "概念偏差(E1)/公式误用(E2)/运算失误(E3)/逻辑漏洞(E4)/审题遗漏(E5)/方法选错(E6)/书写规范(E7)。"
+            '仅输出 JSON：{"errors":[{"step_index":1,"error_type":"...","location":"...","reason":"..."}],'
+            '"weak_points":["..."],"summary":"..."}'
+        )
+        general_ref = grading_reference.general_reference()
+        rubric_ref = grading_reference.rubric_for(payload.get("question_text"))
+        if general_ref:
+            system_content += (
+                "\n\n【解答题评分参考】以下为省级阅卷反馈整理（2024 新课标Ⅰ卷 15–19、2023 新课标Ⅰ卷 17–22，山东用卷），"
+                "**不是官方评分标准**，评分口径较抽象、无精确到每步的统一标准，仅作打分参考；采分以分值节点与文字描述为准。\n"
+                + general_ref
+            )
+        if rubric_ref:
+            system_content += (
+                "\n\n【本题评分要点参考（OCR 转写，个别公式可能走样，以分值节点文字描述为准）】\n" + rubric_ref
+            )
+        if general_ref:
+            system_content += (
+                "\n\n若学生解题过程为解答题，可参照评分参考判断缺失的关键得分点（写在 summary 中，"
+                "表述为「参考评分要点」，不要称「官方评分标准」），不要编造精确扣分。"
+            )
         raw = await _call_llm(
             [
-                {
-                    "role": "system",
-                    "content": (
-                        "你是高中数学错题诊断助手。对照标准解法逐步检查学生解题过程，"
-                        "定位错误位置与错误类型（计算失误/公式误用/概念偏差/逻辑漏洞/审题错误/步骤缺失）。"
-                        '仅输出 JSON：{"errors":[{"step_index":1,"error_type":"...","location":"...","reason":"..."}],'
-                        '"weak_points":["..."],"summary":"..."}'
-                    ),
-                },
+                {"role": "system", "content": system_content},
                 {
                     "role": "user",
                     "content": (
                         f"题目：{payload.get('question_text') or '（未提供）'}\n"
                         f"标准解法/考点：{standard_solution or '（未提供）'}\n"
+                        f"参考方法/易错提示：\n{ref_text or '（无）'}\n"
                         f"学生解题过程：\n{steps_text}"
                     ),
                 },

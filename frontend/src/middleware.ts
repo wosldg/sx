@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Proxy API requests to backend
-  if (pathname.startsWith("/api/v1/")) {
+  // Proxy API 与上传图片静态目录到后端
+  if (pathname.startsWith("/api/v1/") || pathname.startsWith("/uploads/")) {
     const backendUrl = "http://127.0.0.1:8000";
     const targetUrl = `${backendUrl}${pathname}${request.nextUrl.search}`;
 
@@ -40,5 +40,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/api/v1/:path*",
+  matcher: ["/api/v1/:path*", "/uploads/:path*"],
 };

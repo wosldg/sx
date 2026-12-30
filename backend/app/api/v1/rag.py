@@ -1,4 +1,4 @@
-"""M5 数学知识库检索 API（粗版：关键词检索，TODO 接入 Milvus 语义检索）。"""
+"""M5 数学知识库检索 API（BGE + Milvus 向量与关键词混合检索，不可用时回退关键词）。"""
 
 from __future__ import annotations
 
@@ -18,11 +18,11 @@ async def retrieve(
     current_user: CurrentUser,
 ) -> RagRetrieveResponse:
     del current_user
-    hits = await rag_service.retrieve(session, payload.query, top_k=payload.top_k)
+    hits, mode = await rag_service.retrieve_with_mode(session, payload.query, top_k=payload.top_k)
     return RagRetrieveResponse(
         query=payload.query,
         hits=[RagHit(**hit) for hit in hits],
-        mode="keyword",
+        mode=mode,
     )
 
 

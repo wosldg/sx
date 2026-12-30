@@ -32,6 +32,11 @@ class NotFoundError(ApplicationError):
         super().__init__(404, code, message)
 
 
+class ForbiddenError(ApplicationError):
+    def __init__(self, code: str = "forbidden", message: str = "无权执行该操作") -> None:
+        super().__init__(403, code, message)
+
+
 class DatabaseError(ApplicationError):
     def __init__(self) -> None:
         super().__init__(500, "database_error", "Unable to complete request")
