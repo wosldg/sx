@@ -1,0 +1,468 @@
+{
+  "library": "高中教师教案模板库",
+  "description": "从公开教育资源网站（高校 .edu.cn 公开课程/教研平台、教育部门资源站、公开科教竞赛）搜集的真实高中教案/教学设计文件。所有文件均已实际下载并校验为有效 PDF（%PDF 文件头），来源公开可访问、无需登录、非付费。",
+  "count": 11,
+  "generated_at": "2026-12-28",
+  "note": "原计划 10 份，实际成功获取并验证 11 份；另有 3 个候选因服务器反爬（403/412）无法下载已剔除。",
+  "templates": [
+    {
+      "id": "t03",
+      "name": "中学物理学科教学设计（本科生课程教案）",
+      "subject": "物理",
+      "format": "pdf",
+      "file_path": "t03_沈阳师大_中学物理学科教学设计.pdf",
+      "file_size_kb": 1771.7,
+      "source_url": "https://zljk.synu.edu.cn/_upload/article/files/5a/c0/01b465b24f16b29562cc12d1acfa/6edbd8d6-2ed2-42a5-b9fc-8b2a9ae8cf58.pdf",
+      "source_site": "沈阳师范大学（zljk.synu.edu.cn）",
+      "description": "沈阳师范大学公开的本科生课程教案，涵盖中学物理教学设计的课程目标、教学原则等内容，可作为物理教案结构化撰写的参考模板。",
+      "chapters": [
+        {
+          "level": 1,
+          "title": "课程基本信息"
+        },
+        {
+          "level": 1,
+          "title": "教学目标"
+        },
+        {
+          "level": 1,
+          "title": "教学原则"
+        },
+        {
+          "level": 1,
+          "title": "教学重难点"
+        },
+        {
+          "level": 1,
+          "title": "教学过程"
+        },
+        {
+          "level": 1,
+          "title": "教学评价"
+        },
+        {
+          "level": 1,
+          "title": "板书设计"
+        }
+      ]
+    },
+    {
+      "id": "t04",
+      "name": "高中生物学必修一《遗传与进化》教学设计（教案）",
+      "subject": "生物",
+      "format": "pdf",
+      "file_path": "t04_安徽师大_高中生物遗传与进化教学设计.pdf",
+      "file_size_kb": 581.8,
+      "source_url": "https://biology.ahnu.edu.cn/__local/F/EC/9D/03F3878F2A568009457B4C99707_5A619E67_91735.pdf",
+      "source_site": "安徽师范大学生命科学学院（biology.ahnu.edu.cn）",
+      "description": "安徽师范大学公开的高中生物《遗传与进化》教学设计，含教学目标、教学重难点、教学过程等完整教案要素。",
+      "chapters": [
+        {
+          "level": 1,
+          "title": "教学目标"
+        },
+        {
+          "level": 1,
+          "title": "教学重难点"
+        },
+        {
+          "level": 1,
+          "title": "教学准备"
+        },
+        {
+          "level": 1,
+          "title": "教学过程"
+        },
+        {
+          "level": 1,
+          "title": "课堂小结"
+        },
+        {
+          "level": 1,
+          "title": "作业布置"
+        },
+        {
+          "level": 1,
+          "title": "教学反思"
+        }
+      ]
+    },
+    {
+      "id": "t05",
+      "name": "正弦定理教案",
+      "subject": "数学",
+      "format": "pdf",
+      "file_path": "t05_北师珠_正弦定理教案.pdf",
+      "file_size_kb": 2485.9,
+      "source_url": "https://jwb.bnuzh.edu.cn/jsjysjw/docs/2023-10/e7b2c39d08274bb28aff8f3c91736b0b.pdf",
+      "source_site": "北京师范大学珠海校区（jwb.bnuzh.edu.cn）",
+      "description": "表格式高中数学《正弦定理》教案，按教学目标（知识技能/过程方法/情感态度）、教学重难点、教学过程等栏目呈现，结构清晰。",
+      "chapters": [
+        {
+          "level": 1,
+          "title": "教学目标（知识与技能）"
+        },
+        {
+          "level": 1,
+          "title": "教学目标（过程与方法）"
+        },
+        {
+          "level": 1,
+          "title": "教学目标（情感态度与价值观）"
+        },
+        {
+          "level": 1,
+          "title": "教学重点与难点"
+        },
+        {
+          "level": 1,
+          "title": "教学方法"
+        },
+        {
+          "level": 1,
+          "title": "教学过程：情境引入"
+        },
+        {
+          "level": 1,
+          "title": "教学过程：定理探究"
+        },
+        {
+          "level": 1,
+          "title": "教学过程：例题精讲"
+        },
+        {
+          "level": 1,
+          "title": "教学过程：巩固练习"
+        },
+        {
+          "level": 1,
+          "title": "教学过程：课堂小结"
+        },
+        {
+          "level": 1,
+          "title": "板书设计"
+        },
+        {
+          "level": 1,
+          "title": "作业布置"
+        }
+      ]
+    },
+    {
+      "id": "t06",
+      "name": "“5E”教学模式视域下融入自制教具的高中物理教学设计——以“磁传感器：霍尔效应”教学为例",
+      "subject": "物理",
+      "format": "pdf",
+      "file_path": "t06_华东师大_高中物理5E霍尔效应教学设计.pdf",
+      "file_size_kb": 4009.6,
+      "source_url": "https://wljx.ecnu.edu.cn/assets/userfiles/PDF/188123_20250912182247.pdf",
+      "source_site": "华东师范大学物理实验教学中心（wljx.ecnu.edu.cn）",
+      "description": "华东师大公开的高中物理探究课教学设计，采用 5E 教学模式（吸引/探究/解释/迁移/评价）组织教学过程，提供探究型教案范式。",
+      "chapters": [
+        {
+          "level": 1,
+          "title": "吸引（Engage）"
+        },
+        {
+          "level": 1,
+          "title": "探究（Explore）"
+        },
+        {
+          "level": 1,
+          "title": "解释（Explain）"
+        },
+        {
+          "level": 1,
+          "title": "迁移（Elaborate）"
+        },
+        {
+          "level": 1,
+          "title": "评价（Evaluate）"
+        }
+      ]
+    },
+    {
+      "id": "t07",
+      "name": "基础教育振兴行动计划 高中数学学案（第一版）",
+      "subject": "数学",
+      "format": "pdf",
+      "file_path": "t07_安徽师大_高中数学学案教学设计合集.pdf",
+      "file_size_kb": 23134.9,
+      "source_url": "https://math.ahnu.edu.cn/__local/C/81/A1/05237961CE6E9BDFEEB3C56C158_83394DED_1697B7F.pdf",
+      "source_site": "安徽师范大学数学与统计学院（math.ahnu.edu.cn）",
+      "description": "安徽师范大学公开的高中数学（人教 A 版 2019）必修/选择性必修教学设计合集，涵盖集合与函数、三角函数等章节，体量较大，可作数学教案参考库。",
+      "chapters": [
+        {
+          "level": 1,
+          "title": "课题与学习目标"
+        },
+        {
+          "level": 1,
+          "title": "知识梳理"
+        },
+        {
+          "level": 1,
+          "title": "预习自测"
+        },
+        {
+          "level": 1,
+          "title": "典例探究"
+        },
+        {
+          "level": 1,
+          "title": "课堂检测"
+        },
+        {
+          "level": 1,
+          "title": "课后巩固"
+        },
+        {
+          "level": 1,
+          "title": "错题整理"
+        }
+      ]
+    },
+    {
+      "id": "t08",
+      "name": "《自感现象》教案",
+      "subject": "物理",
+      "format": "pdf",
+      "file_path": "t08_华南师大_自感现象教案.pdf",
+      "file_size_kb": 512.9,
+      "source_url": "https://moodle.scnu.edu.cn/pluginfile.php/617009/mod_resource/content/0/%5B%E6%95%99%E5%AD%A6%E8%AE%BE%E8%AE%A1%5D%20%E8%87%AA%E6%84%9F%E7%8E%B0%E8%B1%A1.pdf",
+      "source_site": "华南师范大学 Moodle 教学平台（moodle.scnu.edu.cn）",
+      "description": "华南师大公开的高中物理《自感现象》教案，按物理学科核心素养（物理观念/科学探究/科学态度与责任）设计教学目标与过程。",
+      "chapters": [
+        {
+          "level": 1,
+          "title": "教学目标（物理观念）"
+        },
+        {
+          "level": 1,
+          "title": "教学目标（科学探究）"
+        },
+        {
+          "level": 1,
+          "title": "教学目标（科学态度与责任）"
+        },
+        {
+          "level": 1,
+          "title": "教学重难点"
+        },
+        {
+          "level": 1,
+          "title": "实验引入"
+        },
+        {
+          "level": 1,
+          "title": "规律建构"
+        },
+        {
+          "level": 1,
+          "title": "应用与拓展"
+        },
+        {
+          "level": 1,
+          "title": "课堂小结"
+        }
+      ]
+    },
+    {
+      "id": "t09",
+      "name": "全国科学探究竞赛教师组 教案表单与学习单",
+      "subject": "通用（空白模板）",
+      "format": "pdf",
+      "file_path": "t09_台湾科教竞赛_教案表单模板.pdf",
+      "file_size_kb": 987.4,
+      "source_url": "https://sciexplore2022.colife.org.tw/uploadfiles/TMcc1fe8f3c1/TMcc1fe8f3c1.pdf",
+      "source_site": "全国科学探究竞赛（sciexplore2022.colife.org.tw，中国台湾）",
+      "description": "空白教案表单模板（含学习单），给出教案栏目结构，可直接套用为通用教案模板框架。",
+      "chapters": [
+        {
+          "level": 1,
+          "title": "教学基本信息"
+        },
+        {
+          "level": 1,
+          "title": "教学目标"
+        },
+        {
+          "level": 1,
+          "title": "教学重难点"
+        },
+        {
+          "level": 1,
+          "title": "教学准备"
+        },
+        {
+          "level": 1,
+          "title": "教学过程"
+        },
+        {
+          "level": 1,
+          "title": "学习单"
+        },
+        {
+          "level": 1,
+          "title": "评价与反思"
+        }
+      ]
+    },
+    {
+      "id": "t10",
+      "name": "如何备课？备课有哪些方法、技巧和常见问题？",
+      "subject": "通用（备课指导）",
+      "format": "pdf",
+      "file_path": "t10_江苏二师_如何备课方法指导.pdf",
+      "file_size_kb": 515.4,
+      "source_url": "https://wy.jssnu.edu.cn/_upload/article/files/59/8f/886ab8ff4ebab8ad8cd78943b360/7eb8c80f-4263-46fa-9048-64fd0cd3f05f.pdf",
+      "source_site": "江苏第二师范学院外国语学院（wy.jssnu.edu.cn）",
+      "description": "备课方法指导材料，讲解教学目标分层分类、重难点确立等，辅助教师规范撰写教案。",
+      "chapters": [
+        {
+          "level": 1,
+          "title": "备课目标分析"
+        },
+        {
+          "level": 1,
+          "title": "学情分析"
+        },
+        {
+          "level": 1,
+          "title": "重难点确立"
+        },
+        {
+          "level": 1,
+          "title": "教学方法选择"
+        },
+        {
+          "level": 1,
+          "title": "教学流程设计"
+        },
+        {
+          "level": 1,
+          "title": "作业与评价设计"
+        },
+        {
+          "level": 1,
+          "title": "常见问题与改进"
+        }
+      ]
+    },
+    {
+      "id": "t11",
+      "name": "化学 PCK 视角下的 114 教学设计范式",
+      "subject": "化学",
+      "format": "pdf",
+      "file_path": "t11_华南师大_化学PCK114教学设计范式.pdf",
+      "file_size_kb": 461.0,
+      "source_url": "https://moodle.scnu.edu.cn/pluginfile.php/552165/mod_folder/content/0/%E5%8C%96%E5%AD%A6PCK%E8%AE%BE%E8%AE%A1%E8%8C%83%E5%BC%8F_2016%E7%BA%A7.pdf?forcedownload=1",
+      "source_site": "华南师范大学 Moodle 教学平台（moodle.scnu.edu.cn）",
+      "description": "基于 PCK 理论的化学教学设计范式（1 个学科主题 + 1 套观念取向 + 4 种知识组分），提供化学教案的结构化设计框架。",
+      "chapters": [
+        {
+          "level": 1,
+          "title": "学科主题"
+        },
+        {
+          "level": 1,
+          "title": "观念取向"
+        },
+        {
+          "level": 1,
+          "title": "知识组分一：事实性知识"
+        },
+        {
+          "level": 1,
+          "title": "知识组分二：概念性知识"
+        },
+        {
+          "level": 1,
+          "title": "知识组分三：程序性知识"
+        },
+        {
+          "level": 1,
+          "title": "知识组分四：元认知知识"
+        },
+        {
+          "level": 1,
+          "title": "教学评价"
+        }
+      ]
+    },
+    {
+      "id": "t12",
+      "name": "在高中英语阅读教学中落实英语学习活动观的实践",
+      "subject": "英语",
+      "format": "pdf",
+      "file_path": "t12_燕山大学_高中英语阅读教学设计.pdf",
+      "file_size_kb": 513.8,
+      "source_url": "http://jxyj.ysu.edu.cn/cn/article/pdf/preview/jiyj_1959.pdf",
+      "source_site": "燕山大学《教学研究》（jxyj.ysu.edu.cn）",
+      "description": "以人教版高中英语必修四 Unit 1 阅读课文为例的教学设计案例，体现英语学习活动观在教案中的落地。",
+      "chapters": [
+        {
+          "level": 1,
+          "title": "教学目标（学习活动观）"
+        },
+        {
+          "level": 1,
+          "title": "读前活动"
+        },
+        {
+          "level": 1,
+          "title": "读中活动"
+        },
+        {
+          "level": 1,
+          "title": "读后活动"
+        },
+        {
+          "level": 1,
+          "title": "语言点梳理"
+        },
+        {
+          "level": 1,
+          "title": "作业布置"
+        }
+      ]
+    },
+    {
+      "id": "t14",
+      "name": "历史材料的阅读与理解",
+      "subject": "历史",
+      "format": "pdf",
+      "file_path": "t14_深圳宝安_历史材料阅读与理解教学设计.pdf",
+      "file_size_kb": 1133.8,
+      "source_url": "https://bjt.baoan.edu.cn/player/uploads/editor/2020/03/09/15837163007917.pdf",
+      "source_site": "深圳市宝安区教育资源平台（bjt.baoan.edu.cn）",
+      "description": "高中历史教学设计，围绕史料实证素养设计教学目标与教学过程，提供历史学科教案参考。",
+      "chapters": [
+        {
+          "level": 1,
+          "title": "史料选取"
+        },
+        {
+          "level": 1,
+          "title": "史料实证问题设计"
+        },
+        {
+          "level": 1,
+          "title": "阅读策略指导"
+        },
+        {
+          "level": 1,
+          "title": "小组探究"
+        },
+        {
+          "level": 1,
+          "title": "课堂展示与评价"
+        },
+        {
+          "level": 1,
+          "title": "拓展阅读"
+        }
+      ]
+    }
+  ]
+}

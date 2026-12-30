@@ -21,3 +21,15 @@ async def get_current_admin_user(user: CurrentUser) -> User:
 
 
 AdminUser = Annotated[User, Depends(get_current_admin_user)]
+
+
+async def get_current_teacher_user(user: CurrentUser) -> User:
+    if user.role not in ("teacher", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Teacher or admin access required",
+        )
+    return user
+
+
+TeacherUser = Annotated[User, Depends(get_current_teacher_user)]

@@ -13,6 +13,11 @@ class ApplicationError(Exception):
         super().__init__(message)
 
 
+class BadRequestError(ApplicationError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(400, code, message)
+
+
 class ConflictError(ApplicationError):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(409, code, message)
@@ -25,6 +30,11 @@ class AuthenticationError(ApplicationError):
         message: str = "Could not authenticate",
     ) -> None:
         super().__init__(401, code, message)
+
+
+class ForbiddenError(ApplicationError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(403, code, message)
 
 
 class NotFoundError(ApplicationError):

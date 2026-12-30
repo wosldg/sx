@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Optional, Union
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy import ForeignKey, Integer, LargeBinary, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models._types import json_type
@@ -44,3 +44,22 @@ class LessonPlanChunk(TimestampMixin, Base):
     quality_flag: Mapped[str] = mapped_column(String(20), nullable=False, default="ok")
     source: Mapped[dict] = mapped_column(json_type, nullable=False, default=dict)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+
+
+class LessonPlanTemplate(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """教师上传的学校教案模板（解析章节框架后持久化，仅上传者/管理员可删除）。"""
+
+    __tablename__ = "lesson_plan_templates"
+
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    # docx / md / txt
+    format: Mapped[str] = mapped_column(String(20), nullable=False)
+    file_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[Union[str, None]] = mapped_column(Text(), nullable=True)
+    # 解析出的章节框架：[{"level": 1, "title": "..."}]
+    chapters: Mapped[list] = mapped_column(json_type, nullable=False, default=list)
+    # 原始文件字节（保留原始文件）
+    content: Mapped[Union[bytes, None]] = mapped_column(LargeBinary, nullable=True)
+    created_by: Mapped[Union[UUID, None]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )

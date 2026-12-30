@@ -55,6 +55,8 @@ async def get_current_user(
         raise DatabaseError() from exc
     if user is None:
         raise AuthenticationError()
+    if user.disabled:
+        raise AuthenticationError("account_disabled", "Account is disabled")
     return user
 
 
@@ -101,6 +103,8 @@ async def get_optional_current_user(
         raise DatabaseError() from exc
     if user is None:
         raise AuthenticationError()
+    if user.disabled:
+        raise AuthenticationError("account_disabled", "Account is disabled")
     return user
 
 
