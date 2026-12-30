@@ -26,6 +26,16 @@ _DUMMY_PASSWORD_HASH = hash_password("dummy-password-for-timing-only")
 logger = logging.getLogger(__name__)
 
 
+def _repair_username(username: str | None, email: str) -> str:
+    """用户名乱码（全为问号 / Unicode 替换符）或为空时，兜底用邮箱前缀，避免显示乱码。"""
+    raw = (username or "").strip()
+    cleaned = raw.replace("?", "").replace("\ufffd", "").strip()
+    if not raw or not cleaned:
+        prefix = email.split("@", 1)[0]
+        return prefix or "教师"
+    return raw
+
+
 def _is_email_unique_violation(exc: IntegrityError) -> bool:
     pending: list[object] = [exc.orig]
     seen: set[int] = set()
@@ -95,7 +105,7 @@ class AuthService:
 
         user = User(
             email=email,
-            username=data.username,
+            username=_repair_username(data.username, email),
             password_hash=hash_password(data.password),
             role=data.role,
         )
@@ -135,6 +145,8 @@ class AuthService:
             raise AuthenticationError(
                 "invalid_credentials", "Invalid email or password"
             )
+        if user.disabled:
+            raise AuthenticationError("account_disabled", "Account is disabled")
         # Update login and activity timestamps using raw SQL to avoid ORM issues with SQLite
         now = datetime.utcnow().isoformat()
         await self.session.execute(
@@ -160,7 +172,7 @@ class AuthService:
             # 去掉连字符后与 user_id.hex 比较，用户侧无需知道底层存储格式
             result = await self.session.execute(
                 text(
-                    "SELECT id, email, username, profile_completed, role, refresh_token_version "
+                    "SELECT id, email, username, profile_completed, role, refresh_token_version, disabled "
                     "FROM users WHERE LOWER(REPLACE(id, '-', '')) = :uid"
                 ),
                 {"uid": user_id.hex},
@@ -169,6 +181,12 @@ class AuthService:
             logger.info("refresh: row=%s", row)
             if row is None:
                 raise AuthenticationError()
+            # 已禁用账号一律拒绝刷新
+            if bool(row[6]):
+                raise AuthenticationError("account_disabled", "Account is disabled")
+            # refresh token 版本必须与数据库一致（禁用/重置密码会递增版本吊销旧 token）
+            if row[5] != claims.refresh_version:
+                raise AuthenticationError("refresh_token_revoked", "Refresh token is no longer valid")
 
             from app.models import User
             user = User(
@@ -178,6 +196,7 @@ class AuthService:
                 profile_completed=bool(row[3]),
                 role=row[4],
                 refresh_token_version=row[5],
+                disabled=bool(row[6]),
             )
             logger.info("refresh: user created, committing")
             await self.session.commit()

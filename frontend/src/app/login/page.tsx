@@ -16,7 +16,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [validationError, setValidationError] = useState("");
   const submitting = useRef(false);
 
@@ -31,11 +30,7 @@ export default function LoginPage() {
     submitting.current = true;
     try {
       const route = await login(email.trim(), password);
-      if (isAdminLogin && route !== "/admin/knowledge") {
-        router.push("/admin/knowledge");
-      } else {
-        router.push(route);
-      }
+      router.push(route);
     } catch { /* The store exposes the backend message beside the form. */ }
     finally { submitting.current = false; }
   }
@@ -58,20 +53,6 @@ export default function LoginPage() {
             </div>
 
             <form onSubmit={handleSubmit} aria-busy={loading} className="relative z-10 space-y-6" noValidate>
-              <div className="mb-2 flex items-center justify-between">
-                <label htmlFor="admin-login" className="text-sm text-[#5B7496]">管理端登录</label>
-                <button
-                  id="admin-login"
-                  type="button"
-                  role="switch"
-                  aria-checked={isAdminLogin}
-                  onClick={() => setIsAdminLogin((v) => !v)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${isAdminLogin ? "bg-[#3E72BE]" : "bg-[#C7D5E8]"}`}
-                >
-                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isAdminLogin ? "translate-x-6" : "translate-x-1"}`} />
-                </button>
-              </div>
-
               <div>
                 <label htmlFor="email" className="mb-2 block text-base font-semibold text-[#335FA3]">邮箱 <span className="text-[#C4463E]" aria-hidden="true">*</span></label>
                 <input
@@ -123,7 +104,7 @@ export default function LoginPage() {
                 disabled={loading}
                 className="button-primary flex w-full items-center justify-center gap-3 py-4 text-lg disabled:opacity-70"
               >
-                {loading ? "登录中…" : (isAdminLogin ? "登录管理端" : "登录")}
+                {loading ? "登录中…" : "登录"}
                 {!loading && <ArrowRight size={24} />}
               </button>
 

@@ -14,6 +14,9 @@ backend/storage/uploads/
 *.db
 *.sqlite
 *.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
 *.log
 
 # ---------- 模型权重（体积过大，按需单独分发或 Git LFS） ----------
@@ -72,3 +75,6 @@ workspace-*/
 .temp_*/
 *.tmp
 *.swp
+
+# Large reference PDFs (keep templates.json metadata & README)
+lesson_plan_templates/*.pdf

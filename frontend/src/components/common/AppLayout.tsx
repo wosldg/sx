@@ -12,8 +12,10 @@ import {
   Menu,
   MessageSquareText,
   NotebookPen,
+  Scale,
   Settings,
   Target,
+  Users,
   X,
 } from "lucide-react";
 import { clsx } from "clsx";
@@ -31,6 +33,8 @@ const iconMap: Record<ModuleIconKey, React.ReactNode> = {
   Award: <Award size={19} />,
   Settings: <Settings size={19} />,
   Notebook: <NotebookPen size={19} />,
+  Users: <Users size={19} />,
+  Scale: <Scale size={19} />,
 };
 
 const roleLabel: Record<string, string> = {
@@ -38,6 +42,15 @@ const roleLabel: Record<string, string> = {
   student: "学生",
   admin: "管理员",
 };
+
+function safeDisplayName(user: { username?: string | null; email?: string | null } | null | undefined): string {
+  const raw = (user?.username ?? "").trim();
+  // 乱码检测：为空、全是问号、含 Unicode 替换符时，兜底用邮箱前缀或“教师”
+  const cleaned = raw.replace(/[?\uFFFD]/g, "").trim();
+  if (raw && cleaned) return raw;
+  const prefix = (user?.email ?? "").split("@")[0];
+  return prefix || "教师";
+}
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -61,8 +74,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const currentNav = navItems.find((item) => item.path === activePath);
   const currentTitle = currentNav?.label ?? "高中数学教学辅助智能体";
-  const username = user?.username ?? "";
-  const avatarLabel = username.trim().charAt(0).toUpperCase() || "U";
+  const username = safeDisplayName(user);
+  const avatarLabel = username.trim().charAt(0).toUpperCase() || "师";
 
   const handleLogout = () => {
     setShowUserMenu(false);
