@@ -1,19 +1,21 @@
-"""教师绩效校准工作台 API：数据持久化到项目后端数据库，按登录用户隔离。"""
+"""教师绩效校准工作台 API（仅管理员可用，位于管理端 /admin/calibration）。
+
+数据持久化到项目后端数据库，按管理员账号隔离；不再自动写入任何演示种子数据，
+所有分数、调档、会议议题均来自管理员真实导入与录入。
+"""
 
 from __future__ import annotations
 
-import json
 from datetime import datetime
-from pathlib import Path
 from typing import Any, Optional
 from uuid import UUID
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
+from sqlalchemy import select
 
 from app.api.dependencies import CurrentUser, SessionDependency
-from app.core.errors import ConflictError, NotFoundError
+from app.core.errors import ForbiddenError, NotFoundError
 from app.models.teacher_calibration import (
     TeacherCalibrationAdjustment,
     TeacherCalibrationMeeting,
@@ -21,9 +23,7 @@ from app.models.teacher_calibration import (
     TeacherCalibrationSetting,
 )
 
-router = APIRouter(prefix="/teacher-calibration", tags=["teacher-calibration"])
-
-SEED_FILE = Path(__file__).resolve().parents[2] / "services" / "teacher_calibration_seed.json"
+router = APIRouter(prefix="/admin/calibration", tags=["admin-calibration"])
 
 GRADES = ("S", "A", "B", "C")
 
@@ -32,15 +32,9 @@ def _now_label() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
-def _require_teacher(user: CurrentUser) -> None:
-    if user.role not in ("teacher", "admin"):
-        raise ConflictError("teacher_required", "只有教师可以访问绩效校准模块")
-
-
-def _load_seed() -> dict[str, list[dict[str, Any]]]:
-    if not SEED_FILE.exists():
-        return {"scores": [], "adjustments": [], "meeting": [], "settings": []}
-    return json.loads(SEED_FILE.read_text(encoding="utf-8"))
+def _require_admin(user: CurrentUser) -> None:
+    if user.role != "admin":
+        raise ForbiddenError("admin_required", "仅管理员可访问教师绩效校准模块")
 
 
 def _score_from_dict(data: dict[str, Any], owner_id: UUID, existing: Optional[TeacherCalibrationScore] = None) -> TeacherCalibrationScore:
@@ -144,13 +138,13 @@ async def _get_row(session: SessionDependency, model: Any, row_id: UUID, owner_i
     return row
 
 
-async def _ensure_seed(session: SessionDependency, owner_id: UUID) -> None:
+async def _ensure_settings(session: SessionDependency, owner_id: UUID) -> None:
+    """首次访问只初始化个人设置，不写入任何演示分数/调整/议题。"""
     stmt = select(TeacherCalibrationSetting).where(TeacherCalibrationSetting.owner_id == owner_id)
     setting = (await session.execute(stmt)).scalar_one_or_none()
     if setting is not None:
         return
-    seed = _load_seed()
-    default_settings = seed.get("settings") or [{
+    defaults = {
         "配置名称": "个人设置",
         "评定期次": "2026秋季学期·期末绩效校准",
         "校准会日期": "",
@@ -161,18 +155,11 @@ async def _ensure_seed(session: SessionDependency, owner_id: UUID) -> None:
         "指导比例C": 10,
         "异常阈值": 8,
         "扎堆阈值": 60,
-        "演示状态": "演示中",
+        "演示状态": "真实数据",
         "个人备注": "",
         "更新时间": _now_label(),
-    }]
-    setting = _apply_setting(TeacherCalibrationSetting(owner_id=owner_id), default_settings[0])
-    session.add(setting)
-    for item in seed.get("scores", []):
-        session.add(_score_from_dict(item, owner_id))
-    for item in seed.get("adjustments", []):
-        session.add(_adjustment_from_dict(item, owner_id))
-    for item in seed.get("meeting", []):
-        session.add(_meeting_from_dict(item, owner_id))
+    }
+    session.add(_apply_setting(TeacherCalibrationSetting(owner_id=owner_id), defaults))
     await session.commit()
 
 
@@ -189,9 +176,9 @@ async def bootstrap(
     session: SessionDependency,
     current_user: CurrentUser,
 ) -> dict[str, Any]:
-    _require_teacher(current_user)
+    _require_admin(current_user)
     owner_id = current_user.id
-    await _ensure_seed(session, owner_id)
+    await _ensure_settings(session, owner_id)
     scores = (await session.execute(
         select(TeacherCalibrationScore).where(TeacherCalibrationScore.owner_id == owner_id)
     )).scalars().all()
@@ -218,9 +205,9 @@ async def upsert_scores(
     session: SessionDependency,
     current_user: CurrentUser,
 ) -> dict[str, Any]:
-    _require_teacher(current_user)
+    _require_admin(current_user)
     owner_id = current_user.id
-    await _ensure_seed(session, owner_id)
+    await _ensure_settings(session, owner_id)
     existing = (await session.execute(
         select(TeacherCalibrationScore).where(TeacherCalibrationScore.owner_id == owner_id)
     )).scalars().all()
@@ -253,7 +240,7 @@ async def patch_score(
     session: SessionDependency,
     current_user: CurrentUser,
 ) -> dict[str, Any]:
-    _require_teacher(current_user)
+    _require_admin(current_user)
     row = await _get_row(session, TeacherCalibrationScore, score_id, current_user.id)
     _score_from_dict(payload, current_user.id, row)
     await session.commit()
@@ -266,7 +253,7 @@ async def delete_score(
     session: SessionDependency,
     current_user: CurrentUser,
 ) -> None:
-    _require_teacher(current_user)
+    _require_admin(current_user)
     row = await _get_row(session, TeacherCalibrationScore, score_id, current_user.id)
     await session.delete(row)
     await session.commit()
@@ -278,9 +265,9 @@ async def create_adjustment(
     session: SessionDependency,
     current_user: CurrentUser,
 ) -> dict[str, Any]:
-    _require_teacher(current_user)
+    _require_admin(current_user)
     owner_id = current_user.id
-    await _ensure_seed(session, owner_id)
+    await _ensure_settings(session, owner_id)
     reason = str(payload.get("调整理由", "")).strip()
     if not reason:
         raise ConflictError("reason_required", "校准调整必须填写理由")
@@ -318,7 +305,7 @@ async def patch_adjustment(
     session: SessionDependency,
     current_user: CurrentUser,
 ) -> dict[str, Any]:
-    _require_teacher(current_user)
+    _require_admin(current_user)
     row = await _get_row(session, TeacherCalibrationAdjustment, record_id, current_user.id)
     _adjustment_from_dict(payload, current_user.id, row)
     await session.commit()
@@ -331,7 +318,7 @@ async def delete_adjustment(
     session: SessionDependency,
     current_user: CurrentUser,
 ) -> None:
-    _require_teacher(current_user)
+    _require_admin(current_user)
     row = await _get_row(session, TeacherCalibrationAdjustment, record_id, current_user.id)
     await session.delete(row)
     await session.commit()
@@ -343,9 +330,9 @@ async def create_meeting(
     session: SessionDependency,
     current_user: CurrentUser,
 ) -> dict[str, Any]:
-    _require_teacher(current_user)
+    _require_admin(current_user)
     owner_id = current_user.id
-    await _ensure_seed(session, owner_id)
+    await _ensure_settings(session, owner_id)
     row = _meeting_from_dict(
         {
             **payload,
@@ -366,7 +353,7 @@ async def patch_meeting(
     session: SessionDependency,
     current_user: CurrentUser,
 ) -> dict[str, Any]:
-    _require_teacher(current_user)
+    _require_admin(current_user)
     row = await _get_row(session, TeacherCalibrationMeeting, record_id, current_user.id)
     _meeting_from_dict(payload, current_user.id, row)
     await session.commit()
@@ -379,7 +366,7 @@ async def delete_meeting(
     session: SessionDependency,
     current_user: CurrentUser,
 ) -> None:
-    _require_teacher(current_user)
+    _require_admin(current_user)
     row = await _get_row(session, TeacherCalibrationMeeting, record_id, current_user.id)
     await session.delete(row)
     await session.commit()
@@ -391,33 +378,12 @@ async def put_settings(
     session: SessionDependency,
     current_user: CurrentUser,
 ) -> dict[str, Any]:
-    _require_teacher(current_user)
+    _require_admin(current_user)
     owner_id = current_user.id
-    await _ensure_seed(session, owner_id)
+    await _ensure_settings(session, owner_id)
     row = (await session.execute(
         select(TeacherCalibrationSetting).where(TeacherCalibrationSetting.owner_id == owner_id)
     )).scalar_one()
     _apply_setting(row, payload.payload)
     await session.commit()
     return row.to_dict()
-
-
-@router.post("/clear-demo")
-async def clear_demo(
-    session: SessionDependency,
-    current_user: CurrentUser,
-) -> dict[str, Any]:
-    _require_teacher(current_user)
-    owner_id = current_user.id
-    await _ensure_seed(session, owner_id)
-    for model in (TeacherCalibrationScore, TeacherCalibrationAdjustment, TeacherCalibrationMeeting):
-        await session.execute(
-            delete(model).where(model.owner_id == owner_id, model.source == "演示")
-        )
-    setting = (await session.execute(
-        select(TeacherCalibrationSetting).where(TeacherCalibrationSetting.owner_id == owner_id)
-    )).scalar_one()
-    setting.demo_state = "已清空"
-    setting.updated_label = _now_label()
-    await session.commit()
-    return {"status": "ok", "settings": setting.to_dict()}

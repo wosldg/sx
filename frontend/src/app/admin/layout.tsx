@@ -9,6 +9,7 @@ import {
   X,
   LogOut,
   Users,
+  Scale,
 } from "lucide-react";
 import { clsx } from "clsx";
 
@@ -18,6 +19,7 @@ import { homeRouteFor, useAuthStore } from "@/stores/auth-store";
 const adminNavItems = [
   { label: "知识库管理", path: "/admin/knowledge", icon: <BookOpen size={20} /> },
   { label: "用户管理", path: "/admin/users", icon: <Users size={20} /> },
+  { label: "绩效校准", path: "/admin/calibration", icon: <Scale size={20} /> },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -127,7 +129,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <h1 className="text-lg font-bold text-[var(--color-text)]">管理后台</h1>
                 </div>
               </div>
-              <p className="text-sm text-[var(--color-text-secondary)]">知识库与用户管理</p>
+              <p className="text-sm text-[var(--color-text-secondary)]">管理端工作台</p>
             </div>
             {/* Gradient accent bar */}
             <div className="h-[2px] w-full bg-gradient-to-r from-[#3E72BE] via-[#A9C8E8] to-[#3E72BE]" />

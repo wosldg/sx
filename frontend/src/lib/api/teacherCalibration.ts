@@ -12,7 +12,7 @@ export interface CalibrationBootstrap {
   settings: Record<string, string | number>;
 }
 
-const BASE = "teacher-calibration";
+const BASE = "admin/calibration";
 
 export function bootstrapCalibration(): Promise<CalibrationBootstrap> {
   return apiFetch<CalibrationBootstrap>(`${BASE}/bootstrap`);
@@ -94,11 +94,4 @@ export function saveCalibrationSettings(
     method: "PUT",
     body: JSON.stringify({ payload }),
   });
-}
-
-export function clearCalibrationDemo(): Promise<{
-  status: string;
-  settings: Record<string, string | number>;
-}> {
-  return apiFetch(`${BASE}/clear-demo`, { method: "POST" });
 }
