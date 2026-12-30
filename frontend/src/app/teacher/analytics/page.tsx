@@ -3,8 +3,10 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import AnalyticsWorkbench from "@/components/teacher/AnalyticsWorkbench";
 import * as analyticsApi from "@/lib/api/analytics";
-import type { AnalyticsReport } from "@/lib/api/analytics";
+import type { AnalyticsReport, WeakPointsResponse } from "@/lib/api/analytics";
+import { ApiError } from "@/lib/api/client";
 import * as classroomApi from "@/lib/api/classroom";
 import type { ClassMember, SchoolClass } from "@/lib/api/classroom";
 import * as gradingApi from "@/lib/api/grading";
@@ -29,6 +31,7 @@ function pct(v?: number | null): string {
 }
 
 export default function TeacherAnalyticsPage() {
+  const [view, setView] = useState<"workbench" | "classroom">("workbench");
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [newClassName, setNewClassName] = useState("");
   const [activeClassId, setActiveClassId] = useState<string>("");
@@ -44,6 +47,17 @@ export default function TeacherAnalyticsPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [weakPoints, setWeakPoints] = useState<WeakPointsResponse | null>(null);
+  const [weakLoading, setWeakLoading] = useState(false);
+  // 加载结果三态：无权限（403）/ 加载失败 / 正常（含暂无数据）
+  const [weakError, setWeakError] = useState<"" | "forbidden" | "failed">("");
+
+  // 学生成绩分析 Excel 报表模块
+  const [reportStudentCount, setReportStudentCount] = useState(60);
+  const [reportSeed, setReportSeed] = useState(20261229);
+  const [useMemberNames, setUseMemberNames] = useState(true);
+  const [reportExporting, setReportExporting] = useState(false);
+  const [reportExportMessage, setReportExportMessage] = useState("");
 
   const loadClasses = useCallback(async () => {
     try {
@@ -125,6 +139,28 @@ export default function TeacherAnalyticsPage() {
       .catch(() => setQuestionOrder({}));
   }, [selected]);
 
+  const loadWeakPoints = useCallback(async () => {
+    if (!activeClassId) {
+      setWeakPoints(null);
+      setWeakError("");
+      return;
+    }
+    setWeakLoading(true);
+    setWeakError("");
+    try {
+      setWeakPoints(await analyticsApi.getClassWeakPoints(activeClassId, 10));
+    } catch (e) {
+      setWeakPoints(null);
+      setWeakError(e instanceof ApiError && e.status === 403 ? "forbidden" : "failed");
+    } finally {
+      setWeakLoading(false);
+    }
+  }, [activeClassId]);
+
+  useEffect(() => {
+    void loadWeakPoints();
+  }, [loadWeakPoints]);
+
   async function handleCreateClass(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -190,11 +226,75 @@ export default function TeacherAnalyticsPage() {
   const scoreStats = payload?.score_stats;
   const bands = scoreStats?.bands ?? {};
   const bandEntries = Object.entries(bands).sort((a, b) => parseInt(a[0]) - parseInt(b[0]));
-  const weakPoints = payload?.weak_points ?? [];
+  // 报告内的薄弱考点（来自报告 payload），与下方班级实时诊断的 weakPoints state 区分
+  const reportWeakPoints = payload?.weak_points ?? [];
   const lowQuestions = (payload?.question_score_rates ?? []).slice(0, 10);
+
+  async function handleExportGradeReport() {
+    setError("");
+    setReportExportMessage("");
+    setReportExporting(true);
+    const studentCount = Math.min(100, Math.max(10, Math.round(reportStudentCount) || 60));
+    try {
+      const { blob, filename } = await analyticsApi.downloadGradeReport({
+        class_id: activeClassId || undefined,
+        student_count: studentCount,
+        seed: reportSeed,
+        use_member_names: useMemberNames && members.length > 0,
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setReportExportMessage(
+        `已生成「${filename}」：${studentCount} 名学生 × 8 科 × 期中/期末，含 5 个联动工作表、${studentCount * 50 + 312} 个联动公式、47 条条件格式与 5 张图表。`,
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "导出成绩分析报表失败");
+    } finally {
+      setReportExporting(false);
+    }
+  }
+
+  const maxCount = Math.max(1, ...Object.values(distribution));
+  const activeClassName =
+    classes.find((c) => c.id === activeClassId)?.name ?? "高一(1)班（演示）";
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setView("workbench")}
+          className={`rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
+            view === "workbench"
+              ? "border-[#5a9e8e] bg-[#5a9e8e] text-white"
+              : "border-[#d9e5e0] bg-white text-[#3A6B5E] hover:bg-[#f5f7f3]"
+          }`}
+        >
+          学情数据分析工作台
+        </button>
+        <button
+          type="button"
+          onClick={() => setView("classroom")}
+          className={`rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
+            view === "classroom"
+              ? "border-[#5a9e8e] bg-[#5a9e8e] text-white"
+              : "border-[#d9e5e0] bg-white text-[#3A6B5E] hover:bg-[#f5f7f3]"
+          }`}
+        >
+          班级管理与诊断统计
+        </button>
+      </div>
+
+      {view === "workbench" ? (
+        <AnalyticsWorkbench />
+      ) : (
+      <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#25584B]">学情分析</h1>
         <p className="mt-1 text-sm text-[#7A9A92]">
@@ -400,11 +500,11 @@ export default function TeacherAnalyticsPage() {
 
                   <div>
                     <h4 className="mb-2 text-sm font-medium text-[#25584B]">薄弱考点（得分率升序）</h4>
-                    {weakPoints.length === 0 ? (
+                    {reportWeakPoints.length === 0 ? (
                       <p className="text-sm text-[#7A9A92]">暂无数据。</p>
                     ) : (
                       <ReactECharts
-                        style={{ height: Math.max(180, weakPoints.slice(0, 10).length * 34 + 60) }}
+                        style={{ height: Math.max(180, reportWeakPoints.slice(0, 10).length * 34 + 60) }}
                         option={{
                           grid: { left: 110, right: 46, top: 12, bottom: 24 },
                           tooltip: {
@@ -420,7 +520,7 @@ export default function TeacherAnalyticsPage() {
                           },
                           yAxis: {
                             type: "category",
-                            data: weakPoints
+                            data: reportWeakPoints
                               .slice(0, 10)
                               .map((w) => w.point_code)
                               .reverse(),
@@ -429,7 +529,7 @@ export default function TeacherAnalyticsPage() {
                           series: [
                             {
                               type: "bar",
-                              data: weakPoints
+                              data: reportWeakPoints
                                 .slice(0, 10)
                                 .map((w) => Math.round((w.score_rate ?? 0) * 1000) / 10)
                                 .reverse(),
@@ -578,11 +678,11 @@ export default function TeacherAnalyticsPage() {
               {!isPaperReport && (
                 <div>
                   <h4 className="mb-2 text-sm font-medium text-[#25584B]">薄弱考点</h4>
-                  {weakPoints.length === 0 ? (
+                  {reportWeakPoints.length === 0 ? (
                     <p className="text-sm text-[#7A9A92]">暂无薄弱考点统计。</p>
                   ) : (
                     <ul className="space-y-1 text-sm text-[#3A6B5E]">
-                      {weakPoints.map((item) => (
+                      {reportWeakPoints.map((item) => (
                         <li key={item.point_code}>
                           {item.point_code}：{item.error_count ?? 0} 次错误
                         </li>
@@ -597,6 +697,8 @@ export default function TeacherAnalyticsPage() {
           )}
         </section>
       </div>
+      </div>
+      )}
 
       <section className="rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -707,6 +809,220 @@ export default function TeacherAnalyticsPage() {
           </div>
         )}
       </section>
+
+      {/* 学生成绩分析 Excel 报表（教师端学情分析导出模块） */}
+      <section className="rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-base font-semibold text-[#25584B]">学生成绩分析 Excel 报表</h2>
+            <p className="mt-0.5 text-xs text-[#7A9A92]">
+              基于期中 / 期末 8 科成绩生成 5 个公式联动工作表，含条件格式、雷达图与班级对比；
+              成绩为可复现模拟数据，下载后可直接覆盖「成绩录入」D:S 列录入真实成绩。
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={reportExporting}
+            onClick={() => void handleExportGradeReport()}
+            className="shrink-0 rounded-xl bg-[#25584B] px-4 py-2 text-sm font-medium text-white hover:bg-[#1d463b] disabled:opacity-60"
+          >
+            {reportExporting ? "生成中…" : "生成并下载 Excel 报表"}
+          </button>
+        </div>
+
+        {reportExportMessage && (
+          <p className="mt-4 rounded-xl bg-[#e8f5f1] px-4 py-3 text-sm text-[#25584B]">
+            {reportExportMessage}
+          </p>
+        )}
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl bg-[#f8fbf9] px-4 py-3">
+            <p className="text-xs text-[#7A9A92]">当前班级</p>
+            <p className="mt-1 truncate text-sm font-medium text-[#25584B]">{activeClassName}</p>
+          </div>
+          <label className="rounded-xl bg-[#f8fbf9] px-4 py-3">
+            <span className="text-xs text-[#7A9A92]">学生人数（10–100）</span>
+            <input
+              type="number"
+              min={10}
+              max={100}
+              value={reportStudentCount}
+              onChange={(e) => setReportStudentCount(Number(e.target.value))}
+              className="mt-1 w-full bg-transparent text-sm font-medium text-[#25584B] outline-none"
+            />
+          </label>
+          <div className="rounded-xl bg-[#f8fbf9] px-4 py-3">
+            <span className="text-xs text-[#7A9A92]">模拟数据批次（种子）</span>
+            <div className="mt-1 flex items-center gap-2">
+              <input
+                type="number"
+                min={1}
+                value={reportSeed}
+                onChange={(e) => setReportSeed(Number(e.target.value))}
+                className="w-full bg-transparent text-sm font-medium text-[#25584B] outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setReportSeed((prev) => prev + 1)}
+                className="shrink-0 rounded-lg border border-[#d9e5e0] px-2 py-0.5 text-xs text-[#3A6B5E] hover:bg-[#e8f5f1]"
+              >
+                换一批
+              </button>
+            </div>
+          </div>
+          <label className="flex items-center gap-2 rounded-xl bg-[#f8fbf9] px-4 py-3 text-sm text-[#3A6B5E]">
+            <input
+              type="checkbox"
+              checked={useMemberNames && members.length > 0}
+              disabled={members.length === 0}
+              onChange={(e) => setUseMemberNames(e.target.checked)}
+              className="accent-[#5a9e8e]"
+            />
+            <span>
+              优先使用班级成员姓名
+              <span className="block text-xs text-[#7A9A92]">
+                {members.length > 0 ? `已读取 ${members.length} 人` : "该班级暂无成员，将使用模拟姓名"}
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <div className="mt-5 grid gap-3 md:grid-cols-5">
+          {[
+            ["Sheet 1 · 成绩录入", "60 人 × 8 科期中/期末成绩，SUM 联动总分与变化，分数 0–100 数据验证"],
+            ["Sheet 2 · 排名表", "期末总分与 8 科单科排名，期中名次对比给出进退步，偏离均分辅助区"],
+            ["Sheet 3 · 统计分析", "均分、中位数、标准差、最高/最低分、及格率、优秀率与不及格人数"],
+            ["Sheet 4 · 学生画像", "排名、优劣势各 2 科、A–D 综合等级、文字评价与八科雷达图数据"],
+            ["Sheet 5 · 班级对比", "与同年级 2/3/4 班及年级均分、达标率对比，成绩四档分布"],
+          ].map(([title, desc]) => (
+            <div key={title} className="rounded-xl border border-[#e6ede8] bg-[#fbfdfb] p-3">
+              <p className="text-xs font-semibold text-[#25584B]">{title}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#7A9A92]">{desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-4 text-xs text-[#7A9A92]">
+          格式：教育绿配色 · 成绩 ≥90 / &lt;60 与名次进退条件格式 · 首行首列冻结 + 自动筛选 · 5 张内置图表 · 全部指标公式联动
+        </p>
+      </section>
+
+      {view === "classroom" && (
+      <div className="space-y-6">
+      {/* 薄弱考点定位（FR-12，实时按班级诊断/错题本数据聚合） */}
+      <section className="rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-[#25584B]">薄弱考点定位</h2>
+            <p className="mt-0.5 text-xs text-[#7A9A92]">
+              {weakPoints?.error_rate_definition ??
+                "按班级批改诊断与错题本数据聚合，按错误率排序定位薄弱考点（仅本班数据）。"}
+            </p>
+          </div>
+          {activeClassId && (
+            <button
+              type="button"
+              disabled={weakLoading}
+              onClick={() => void loadWeakPoints()}
+              className="rounded-xl border border-[#d9e5e0] px-4 py-1.5 text-sm text-[#3A6B5E] hover:bg-[#f5f7f3] disabled:opacity-60"
+            >
+              {weakLoading ? "统计中…" : "刷新统计"}
+            </button>
+          )}
+        </div>
+        {!activeClassId ? (
+          <p className="text-sm text-[#7A9A92]">请先选择班级。</p>
+        ) : weakLoading ? (
+          <p className="text-sm text-[#7A9A92]">正在统计…</p>
+        ) : weakError === "forbidden" ? (
+          <p className="text-sm text-[#C0563E]">
+            无权限：仅本班班主任或管理员可查看该班级薄弱考点。
+          </p>
+        ) : weakError === "failed" ? (
+          <div className="flex items-center gap-3">
+            <p className="text-sm text-[#C0563E]">薄弱考点加载失败，请稍后重试。</p>
+            <button
+              type="button"
+              onClick={() => void loadWeakPoints()}
+              className="rounded-xl border border-[#d9e5e0] px-3 py-1 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3]"
+            >
+              重试
+            </button>
+          </div>
+        ) : !weakPoints ? (
+          <p className="text-sm text-[#7A9A92]">暂无数据。</p>
+        ) : (
+          <div className="space-y-4">
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="rounded-xl bg-[#f8fbf9] p-3">
+                <p className="text-2xl font-bold text-[#4a8e7e]">{weakPoints.total_submissions}</p>
+                <p className="text-xs text-[#7A9A92]">提交总数</p>
+              </div>
+              <div className="rounded-xl bg-[#f8fbf9] p-3">
+                <p className="text-2xl font-bold text-[#4a8e7e]">{weakPoints.diagnosed_submissions}</p>
+                <p className="text-xs text-[#7A9A92]">已诊断</p>
+              </div>
+              <div className="rounded-xl bg-[#f8fbf9] p-3">
+                <p className="text-2xl font-bold text-[#4a8e7e]">{weakPoints.notebook_count}</p>
+                <p className="text-xs text-[#7A9A92]">错题本条目</p>
+              </div>
+            </div>
+            {weakPoints.weak_points.length === 0 ? (
+              <p className="text-sm text-[#7A9A92]">
+                该班级暂无错误数据，无法定位薄弱考点。
+              </p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-[#eef4f1] text-left text-xs text-[#7A9A92]">
+                    <th className="px-3 py-2 font-medium">考点</th>
+                    <th className="px-3 py-2 font-medium">错误次数</th>
+                    <th className="px-3 py-2 font-medium">含错样本</th>
+                    <th className="px-3 py-2 font-medium">错误率</th>
+                    <th className="px-3 py-2 font-medium">高频错因</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {weakPoints.weak_points.map((item) => (
+                    <tr key={item.point_code} className="border-b border-[#eef4f1] last:border-0">
+                      <td className="px-3 py-2">
+                        <span className="font-medium text-[#25584B]">
+                          {item.point_name ?? item.point_code}
+                        </span>
+                        <span className="ml-2 text-xs text-[#7A9A92]">{item.point_code}</span>
+                        {item.theme && (
+                          <span className="ml-2 text-xs text-[#7A9A92]">（{item.theme}）</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-[#3A6B5E]">{item.error_count}</td>
+                      <td className="px-3 py-2 text-[#3A6B5E]">{item.error_sample_count ?? 0}</td>
+                      <td className="px-3 py-2">
+                        <div className="flex items-center gap-2">
+                          <div className="h-2.5 w-28 rounded-full bg-[#eef4f1]">
+                            <div
+                              className="h-2.5 rounded-full bg-[#E9937A]"
+                              style={{ width: `${Math.min(100, item.error_rate * 100)}%` }}
+                            />
+                          </div>
+                          <span className="text-xs text-[#7A9A92]">
+                            {(item.error_rate * 100).toFixed(1)}%
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 text-xs text-[#3A6B5E]">
+                        {item.top_error_types.join("、") || "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+      </section>
+      </div>
+      )}
     </div>
   );
 }

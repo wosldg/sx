@@ -372,7 +372,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [validationError, setValidationError] = useState("");
   const submitting = useRef(false);
 
@@ -415,11 +414,7 @@ export default function LoginPage() {
     submitting.current = true;
     try {
       const route = await login(email.trim(), password);
-      if (isAdminLogin && route !== "/admin/knowledge") {
-        router.push("/admin/knowledge");
-      } else {
-        router.push(route);
-      }
+      router.push(route);
     } catch { /* The store exposes the backend message beside the form. */ }
     finally { submitting.current = false; }
   }
@@ -555,18 +550,6 @@ export default function LoginPage() {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-6 relative z-10" noValidate>
-              {/* Admin Toggle */}
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm text-[#7A9A92]">管理端登录</label>
-                <button
-                  type="button"
-                  onClick={() => setIsAdminLogin((v) => !v)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${isAdminLogin ? "bg-[#5a9e8e]" : "bg-[#d0d7d2]"}`}
-                >
-                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isAdminLogin ? "translate-x-6" : "translate-x-1"}`} />
-                </button>
-              </div>
-
               {/* Email */}
               <div>
                 <label htmlFor="email" className="block text-base font-semibold mb-2 text-[#3A6B5E]">邮箱</label>
@@ -622,7 +605,7 @@ export default function LoginPage() {
                 disabled={loading}
                 className="w-full button-primary flex items-center justify-center gap-3 text-lg py-4 disabled:opacity-70"
               >
-                {loading ? "登录中…" : (isAdminLogin ? "登录管理端" : "登录")}
+                {loading ? "登录中…" : "登录"}
                 {!loading && <ArrowRight size={28} />}
               </button>
 

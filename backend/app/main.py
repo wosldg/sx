@@ -15,6 +15,7 @@ from slowapi.errors import RateLimitExceeded
 from app.api.v1.admin_knowledge import router as admin_knowledge_router
 from app.api.v1.agent_tutor import router as agent_tutor_router
 from app.api.v1.analytics import router as analytics_router
+from app.api.v1.analytics_workbench import router as analytics_workbench_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.classroom import router as classroom_router
 from app.api.v1.correction import notebook_router, router as correction_router
@@ -25,7 +26,10 @@ from app.api.v1.ocr import router as ocr_router
 from app.api.v1.question import papers_router, router as question_router
 from app.api.v1.rag import router as rag_router
 from app.api.v1.student import router as student_router
+from app.api.v1.teacher_calibration import router as teacher_calibration_router
 from app.api.v1.tutor import router as tutor_router
+from app.api.v1.users import router as user_admin_router
+from app.api.v1.weak_points import router as weak_points_router
 from app.core.config import get_settings
 from app.core.errors import (
     ApplicationError,
@@ -115,11 +119,16 @@ app.include_router(correction_router, prefix="/api/v1")
 app.include_router(notebook_router, prefix="/api/v1")
 app.include_router(lesson_plan_router, prefix="/api/v1")
 app.include_router(analytics_router, prefix="/api/v1")
+app.include_router(analytics_workbench_router, prefix="/api/v1")
 app.include_router(rag_router, prefix="/api/v1")
 app.include_router(agent_tutor_router, prefix="/api/v1")
 app.include_router(classroom_router, prefix="/api/v1")
 app.include_router(student_router, prefix="/api/v1")
 app.include_router(grading_router, prefix="/api/v1")
+# 用户与权限管理 + 薄弱考点定位（新增模块）
+app.include_router(user_admin_router, prefix="/api/v1")
+app.include_router(weak_points_router, prefix="/api/v1")
+app.include_router(teacher_calibration_router, prefix="/api/v1")
 
 # 学生手写答案图片静态目录（/uploads/<rel_path>，与 student.py 上传目录一致：backend/storage/uploads）
 _UPLOAD_ROOT = Path(__file__).resolve().parent.parent / "storage" / "uploads"

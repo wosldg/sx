@@ -5,7 +5,9 @@ export type ModuleIconKey =
   | "MessageSquareText"
   | "Award"
   | "Settings"
-  | "Notebook";
+  | "Notebook"
+  | "Users"
+  | "Scale";
 
 export interface ModuleNavItem {
   label: string;
@@ -20,6 +22,8 @@ export const moduleNavItems: ModuleNavItem[] = [
   { label: "批改诊断", path: "/teacher/correction", icon: "FolderCheck", roles: ["teacher"] },
   { label: "教案生成", path: "/teacher/lesson-plans", icon: "MessageSquareText", roles: ["teacher"] },
   { label: "学情分析", path: "/teacher/analytics", icon: "Award", roles: ["teacher"] },
+  { label: "绩效校准", path: "/teacher/calibration", icon: "Scale", roles: ["teacher"] },
+  { label: "用户管理", path: "/teacher/users", icon: "Users", roles: ["teacher"] },
   // 学生端
   { label: "我的试卷", path: "/student/papers", icon: "FolderCheck", roles: ["student"] },
   { label: "错题辅导", path: "/student/tutoring", icon: "MessageSquareText", roles: ["student"] },
