@@ -54,11 +54,11 @@ function Card({ title, subtitle, right, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-sm">
+    <section className="rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-sm">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-[#25584B]">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-xs text-[#7A9A92]">{subtitle}</p>}
+          <h2 className="text-base font-semibold text-[#2B527F]">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-xs text-[#5B7496]">{subtitle}</p>}
         </div>
         {right}
       </div>
@@ -68,29 +68,29 @@ function Card({ title, subtitle, right, children }: {
 }
 
 function Delta({ v }: { v: number | null }) {
-  if (v === null) return <span className="text-xs text-[#7A9A92]">—</span>;
+  if (v === null) return <span className="text-xs text-[#5B7496]">—</span>;
   const up = v >= 0;
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${up ? "bg-[#e8f5f1] text-[#25584B]" : "bg-[#FDE8E0] text-[#C0563E]"}`}>
+    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${up ? "bg-[#EAF1FB] text-[#2B527F]" : "bg-[#FBECEA] text-[#C4463E]"}`}>
       {up ? "+" : ""}{fmt(v)}%
     </span>
   );
 }
 
-function Progress({ value, color = "bg-[#5a9e8e]" }: { value: number; color?: string }) {
+function Progress({ value, color = "bg-[#3E72BE]" }: { value: number; color?: string }) {
   const pct = Math.max(0, Math.min(100, value));
   return (
-    <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#eef4f1]">
+    <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EDF3FA]">
       <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
     </div>
   );
 }
 
 function levelColor(level: string): string {
-  if (level === "薄弱") return "bg-[#FDE8E0] text-[#C0563E]";
-  if (level === "关注") return "bg-[#F5E7D3] text-[#A56B2A]";
+  if (level === "薄弱") return "bg-[#FBECEA] text-[#C4463E]";
+  if (level === "关注") return "bg-[#F5E7D3] text-[#A66A12]";
   if (level === "优秀") return "bg-[#EAE4F5] text-[#7B5EA7]";
-  return "bg-[#e8f5f1] text-[#25584B]";
+  return "bg-[#EAF1FB] text-[#2B527F]";
 }
 
 function Select({ value, onChange, options, className = "", disabled = false }: {
@@ -105,7 +105,7 @@ function Select({ value, onChange, options, className = "", disabled = false }: 
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className={`rounded-xl border border-[#d9e5e0] bg-white px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e] ${className}`}
+      className={`rounded-xl border border-[#E1EAF6] bg-white px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE] ${className}`}
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>{o.label}</option>
@@ -221,46 +221,46 @@ function DataImportTab({ data, setting, curPeriod, mutate, notify, busy }: Share
           title={editingId ? "编辑记录" : "单条录入"}
           subtitle="成绩 / 作业均可录入，仅「学生姓名」必填；保存即时写回线上数据库"
           right={editingId ? (
-            <button type="button" onClick={resetForm} className="rounded-xl border border-[#d9e5e0] px-3 py-1.5 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3]">
+            <button type="button" onClick={resetForm} className="rounded-xl border border-[#E1EAF6] px-3 py-1.5 text-xs text-[#2C3E50] hover:bg-[#F7FAFE]">
               取消编辑
             </button>
           ) : undefined}
         >
           <form onSubmit={submitForm} className="space-y-3">
             <div className="grid grid-cols-3 gap-2">
-              <label className="text-xs text-[#7A9A92]">期次（选填）
-                <input className="mt-1 w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e]"
+              <label className="text-xs text-[#5B7496]">期次（选填）
+                <input className="mt-1 w-full rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]"
                   value={form.period} onChange={(e) => setForm({ ...form, period: e.target.value })} />
               </label>
-              <label className="text-xs text-[#7A9A92]">数据类型（选填）
+              <label className="text-xs text-[#5B7496]">数据类型（选填）
                 <Select className="mt-1 w-full" value={form.data_type}
                   onChange={(v) => setForm({ ...form, data_type: v })}
                   options={["成绩", "作业"].map((v) => ({ value: v, label: v }))} />
               </label>
-              <label className="text-xs text-[#7A9A92]">学生姓名 <span className="text-[#C0563E]">*</span>
-                <input className="mt-1 w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e]"
+              <label className="text-xs text-[#5B7496]">学生姓名 <span className="text-[#C4463E]">*</span>
+                <input className="mt-1 w-full rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]"
                   value={form.student_name} onChange={(e) => setForm({ ...form, student_name: e.target.value })} placeholder="如 张睿" />
               </label>
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <label className="text-xs text-[#7A9A92]">知识点（选填）
-                <input className="mt-1 w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e]"
+              <label className="text-xs text-[#5B7496]">知识点（选填）
+                <input className="mt-1 w-full rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]"
                   value={form.knowledge_name} onChange={(e) => setForm({ ...form, knowledge_name: e.target.value })} placeholder="导数与单调性" />
               </label>
-              <label className="text-xs text-[#7A9A92]">主题（选填）
-                <input className="mt-1 w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e]"
+              <label className="text-xs text-[#5B7496]">主题（选填）
+                <input className="mt-1 w-full rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]"
                   value={form.theme} onChange={(e) => setForm({ ...form, theme: e.target.value })} placeholder="T1 函数" />
               </label>
-              <label className="text-xs text-[#7A9A92]">得分率 %（选填）
-                <input type="number" min={0} max={100} className="mt-1 w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e]"
+              <label className="text-xs text-[#5B7496]">得分率 %（选填）
+                <input type="number" min={0} max={100} className="mt-1 w-full rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]"
                   value={form.score_rate} onChange={(e) => setForm({ ...form, score_rate: e.target.value })} />
               </label>
             </div>
-            <label className="block text-xs text-[#7A9A92]">备注
-              <input className="mt-1 w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e]"
+            <label className="block text-xs text-[#5B7496]">备注
+              <input className="mt-1 w-full rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]"
                 value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
             </label>
-            <button type="submit" disabled={busy} className="w-full rounded-xl bg-[#5a9e8e] px-4 py-2 text-sm font-medium text-white hover:bg-[#4a8e7e] disabled:opacity-60">
+            <button type="submit" disabled={busy} className="w-full rounded-xl bg-[#3E72BE] px-4 py-2 text-sm font-medium text-white hover:bg-[#335FA3] disabled:opacity-60">
               {editingId ? "保存修改" : "新增并同步"}
             </button>
           </form>
@@ -268,7 +268,7 @@ function DataImportTab({ data, setting, curPeriod, mutate, notify, busy }: Share
 
         <Card title="批量导入" subtitle="支持从 Excel 复制粘贴 CSV / TSV，首行为表头">
           <div className="space-y-3">
-            <p className="rounded-xl bg-[#f8fbf9] px-3 py-2 text-xs leading-5 text-[#7A9A92]">
+            <p className="rounded-xl bg-[#F7FAFE] px-3 py-2 text-xs leading-5 text-[#5B7496]">
               表头示例：<code>期次,数据类型,学生姓名,知识点,主题,得分率,备注</code><br />
               数据类型支持「成绩 / 作业」；按「知识点」名称汇总掌握度，无需填写编码。
             </p>
@@ -277,10 +277,10 @@ function DataImportTab({ data, setting, curPeriod, mutate, notify, busy }: Share
               value={csvText}
               onChange={(e) => setCsvText(e.target.value)}
               placeholder={"期次,数据类型,学生姓名,知识点,主题,得分率\n2026秋·期末考试,成绩,张睿,导数与单调性,T1 函数,82"}
-              className="w-full rounded-xl border border-[#d9e5e0] px-3 py-2 font-mono text-xs text-[#3A6B5E] outline-none focus:border-[#5a9e8e]"
+              className="w-full rounded-xl border border-[#E1EAF6] px-3 py-2 font-mono text-xs text-[#2C3E50] outline-none focus:border-[#3E72BE]"
             />
             <button type="button" disabled={busy} onClick={() => void submitCsv()}
-              className="w-full rounded-xl border border-[#5a9e8e] bg-[#e8f5f1] px-4 py-2 text-sm font-medium text-[#25584B] hover:bg-[#d8ece5] disabled:opacity-60">
+              className="w-full rounded-xl border border-[#3E72BE] bg-[#EAF1FB] px-4 py-2 text-sm font-medium text-[#2B527F] hover:bg-[#CFE0F5] disabled:opacity-60">
               批量导入并同步
             </button>
           </div>
@@ -295,9 +295,9 @@ function DataImportTab({ data, setting, curPeriod, mutate, notify, busy }: Share
             <Select value={filterPeriod} onChange={setFilterPeriod} options={periods.map((p) => ({ value: p, label: p }))} />
             <Select value={filterType} onChange={setFilterType} options={["全部", "成绩", "作业"].map((v) => ({ value: v, label: v }))} />
             <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="搜索学生 / 知识点"
-              className="w-40 rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm outline-none focus:border-[#5a9e8e]" />
+              className="w-40 rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm outline-none focus:border-[#3E72BE]" />
             <button type="button" disabled={busy} onClick={() => void mutate(() => wbApi.purgeDemoData(), "已清空演示数据，真实数据保持不变")}
-              className="rounded-xl border border-[#E9937A] px-3 py-2 text-xs text-[#C0563E] hover:bg-[#FDE8E0] disabled:opacity-60">
+              className="rounded-xl border border-[#D98B5F] px-3 py-2 text-xs text-[#C4463E] hover:bg-[#FBECEA] disabled:opacity-60">
               清空演示数据
             </button>
           </div>
@@ -305,7 +305,7 @@ function DataImportTab({ data, setting, curPeriod, mutate, notify, busy }: Share
       >
         <div className="max-h-[420px] overflow-auto">
           <table className="w-full text-left text-sm">
-            <thead className="sticky top-0 bg-[#f8fbf9] text-xs text-[#7A9A92]">
+            <thead className="sticky top-0 bg-[#F7FAFE] text-xs text-[#5B7496]">
               <tr>
                 <th className="px-3 py-2 font-medium">期次</th>
                 <th className="px-3 py-2 font-medium">类型</th>
@@ -318,25 +318,25 @@ function DataImportTab({ data, setting, curPeriod, mutate, notify, busy }: Share
             </thead>
             <tbody>
               {rows.slice(0, 200).map((r) => (
-                <tr key={r.id} className="border-b border-[#eef4f1] last:border-0 hover:bg-[#f8fbf9]">
-                  <td className="px-3 py-2 text-xs text-[#7A9A92]">{r.period}</td>
-                  <td className="px-3 py-2 text-[#3A6B5E]">{r.data_type}</td>
-                  <td className="px-3 py-2 text-[#25584B]">{r.student_name}</td>
-                  <td className="px-3 py-2 text-[#3A6B5E]">{r.knowledge_name || "—"}</td>
-                  <td className="px-3 py-2 text-[#3A6B5E]">{r.score_rate === null ? "—" : `${fmt(r.score_rate, 0)}%`}</td>
-                  <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-xs ${r.source === "演示" ? "bg-[#F5E7D3] text-[#A56B2A]" : "bg-[#e8f5f1] text-[#25584B]"}`}>{r.source}</span></td>
+                <tr key={r.id} className="border-b border-[#EDF3FA] last:border-0 hover:bg-[#F7FAFE]">
+                  <td className="px-3 py-2 text-xs text-[#5B7496]">{r.period}</td>
+                  <td className="px-3 py-2 text-[#2C3E50]">{r.data_type}</td>
+                  <td className="px-3 py-2 text-[#2B527F]">{r.student_name}</td>
+                  <td className="px-3 py-2 text-[#2C3E50]">{r.knowledge_name || "—"}</td>
+                  <td className="px-3 py-2 text-[#2C3E50]">{r.score_rate === null ? "—" : `${fmt(r.score_rate, 0)}%`}</td>
+                  <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-xs ${r.source === "演示" ? "bg-[#F5E7D3] text-[#A66A12]" : "bg-[#EAF1FB] text-[#2B527F]"}`}>{r.source}</span></td>
                   <td className="px-3 py-2">
                     <div className="flex gap-2 text-xs">
-                      <button type="button" onClick={() => loadEdit(r)} className="text-[#5a9e8e] hover:underline">编辑</button>
+                      <button type="button" onClick={() => loadEdit(r)} className="text-[#3E72BE] hover:underline">编辑</button>
                       <button type="button" disabled={busy}
                         onClick={() => void mutate(() => wbApi.deleteWorkbenchItem("records", r.id), "记录已删除并同步")}
-                        className="text-[#C0563E] hover:underline disabled:opacity-50">删除</button>
+                        className="text-[#C4463E] hover:underline disabled:opacity-50">删除</button>
                     </div>
                   </td>
                 </tr>
               ))}
               {rows.length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-8 text-center text-sm text-[#7A9A92]">暂无符合条件的记录，可通过上方表单或批量导入添加。</td></tr>
+                <tr><td colSpan={7} className="px-3 py-8 text-center text-sm text-[#5B7496]">暂无符合条件的记录，可通过上方表单或批量导入添加。</td></tr>
               )}
             </tbody>
           </table>
@@ -364,10 +364,10 @@ function MasteryTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: Shar
       <div className="grid gap-4 sm:grid-cols-3">
         <Card title="知识点总数" subtitle={curPeriod}>{rows.length} 个考点</Card>
         <Card title="薄弱考点" subtitle={`低于 ${setting.weak_line}%`}>
-          <span className="text-2xl font-bold text-[#C0563E]">{weakest.length}</span>
+          <span className="text-2xl font-bold text-[#C4463E]">{weakest.length}</span>
         </Card>
         <Card title="需关注考点" subtitle={`${setting.weak_line}% ~ ${setting.watch_line}%`}>
-          <span className="text-2xl font-bold text-[#A56B2A]">{watch.length}</span>
+          <span className="text-2xl font-bold text-[#A66A12]">{watch.length}</span>
         </Card>
       </div>
 
@@ -375,38 +375,38 @@ function MasteryTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: Shar
         title="薄弱知识点排行（升序）"
         subtitle="按原始成绩记录实时聚合，新增/修改成绩后立即更新"
         right={
-          <div className="flex flex-wrap items-center gap-3 text-xs text-[#7A9A92]">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[#5B7496]">
             <label>薄弱线 <input type="range" min={30} max={85} value={setting.weak_line}
               disabled={busy || !data.settings[0]}
-              onChange={(e) => void saveThreshold("weak_line", Number(e.target.value))} className="w-24 accent-[#5a9e8e]" />
-              <b className="text-[#25584B]">{setting.weak_line}%</b></label>
+              onChange={(e) => void saveThreshold("weak_line", Number(e.target.value))} className="w-24 accent-[#3E72BE]" />
+              <b className="text-[#2B527F]">{setting.weak_line}%</b></label>
             <label>关注线 <input type="range" min={45} max={95} value={setting.watch_line}
               disabled={busy || !data.settings[0]}
-              onChange={(e) => void saveThreshold("watch_line", Number(e.target.value))} className="w-24 accent-[#5a9e8e]" />
-              <b className="text-[#25584B]">{setting.watch_line}%</b></label>
+              onChange={(e) => void saveThreshold("watch_line", Number(e.target.value))} className="w-24 accent-[#3E72BE]" />
+              <b className="text-[#2B527F]">{setting.watch_line}%</b></label>
           </div>
         }
       >
         <div className="space-y-3">
           {rows.map((r, idx) => (
-            <div key={r.knowledge_name} className="rounded-xl border border-[#eef4f1] bg-[#f8fbf9] p-3">
+            <div key={r.knowledge_name} className="rounded-xl border border-[#EDF3FA] bg-[#F7FAFE] p-3">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <div className="flex items-center gap-2">
-                  <span className="w-6 text-xs font-semibold text-[#7A9A92]">#{idx + 1}</span>
-                  <span className="font-medium text-[#25584B]">{r.knowledge_name}</span>
-                  <span className="text-xs text-[#7A9A92]">{r.theme || "未分类主题"}</span>
+                  <span className="w-6 text-xs font-semibold text-[#5B7496]">#{idx + 1}</span>
+                  <span className="font-medium text-[#2B527F]">{r.knowledge_name}</span>
+                  <span className="text-xs text-[#5B7496]">{r.theme || "未分类主题"}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${levelColor(r.level)}`}>{r.level}</span>
-                  <span className="font-semibold text-[#25584B]">{fmt(r.mastery, 1)}%</span>
-                  {r.prev !== null && <span className="text-xs text-[#7A9A92]">上次 {fmt(r.prev, 1)}%</span>}
+                  <span className="font-semibold text-[#2B527F]">{fmt(r.mastery, 1)}%</span>
+                  {r.prev !== null && <span className="text-xs text-[#5B7496]">上次 {fmt(r.prev, 1)}%</span>}
                   <Delta v={r.delta} />
                 </div>
               </div>
-              <Progress value={r.mastery} color={r.mastery < setting.weak_line ? "bg-[#E9937A]" : "bg-[#5a9e8e]"} />
+              <Progress value={r.mastery} color={r.mastery < setting.weak_line ? "bg-[#D98B5F]" : "bg-[#3E72BE]"} />
             </div>
           ))}
-          {rows.length === 0 && <p className="py-8 text-center text-sm text-[#7A9A92]">本期暂无成绩数据，请先在「数据导入」录入。</p>}
+          {rows.length === 0 && <p className="py-8 text-center text-sm text-[#5B7496]">本期暂无成绩数据，请先在「数据导入」录入。</p>}
         </div>
       </Card>
     </div>
@@ -428,33 +428,33 @@ function ProfileTab({ data, setting, curPeriod, prevPeriod }: SharedProps) {
       subtitle={`${curPeriod} · 按学生实时汇总成绩与薄弱知识点`}
       right={
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜索学生姓名"
-          className="w-48 rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm outline-none focus:border-[#5a9e8e]" />
+          className="w-48 rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm outline-none focus:border-[#3E72BE]" />
       }
     >
       <div className="grid gap-4 md:grid-cols-2">
         {visible.map((p) => (
-          <div key={p.student_name} className="rounded-2xl border border-[#e6ede8] bg-[#f8fbf9] p-4">
+          <div key={p.student_name} className="rounded-2xl border border-[#E1EAF6] bg-[#F7FAFE] p-4">
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-semibold text-[#25584B]">{p.student_name}</h3>
-                <p className="text-xs text-[#7A9A92]">{setting.class_name} · {p.tier}</p>
+                <h3 className="text-base font-semibold text-[#2B527F]">{p.student_name}</h3>
+                <p className="text-xs text-[#5B7496]">{setting.class_name} · {p.tier}</p>
               </div>
               <div className="text-right">
-                <p className="text-xl font-bold text-[#4a8e7e]">{fmt(p.avg, 1)}%</p>
+                <p className="text-xl font-bold text-[#335FA3]">{fmt(p.avg, 1)}%</p>
                 <Delta v={p.delta} />
               </div>
             </div>
             <div className="mb-3 space-y-2">
-              <div className="flex items-center gap-2 text-xs text-[#7A9A92]">
+              <div className="flex items-center gap-2 text-xs text-[#5B7496]">
                 <span className="w-14">综合得分</span>
                 <div className="flex-1"><Progress value={p.avg} /></div>
               </div>
             </div>
-            <p className="mb-1 text-xs text-[#7A9A92]">薄弱知识点：{p.weak_points.length ? p.weak_points.join("、") : "暂无低于薄弱线的考点"}</p>
-            <p className="rounded-xl bg-white px-3 py-2 text-xs leading-5 text-[#3A6B5E]">建议：{p.advice}</p>
+            <p className="mb-1 text-xs text-[#5B7496]">薄弱知识点：{p.weak_points.length ? p.weak_points.join("、") : "暂无低于薄弱线的考点"}</p>
+            <p className="rounded-xl bg-white px-3 py-2 text-xs leading-5 text-[#2C3E50]">建议：{p.advice}</p>
           </div>
         ))}
-        {visible.length === 0 && <p className="col-span-full py-8 text-center text-sm text-[#7A9A92]">暂无学生画像数据。</p>}
+        {visible.length === 0 && <p className="col-span-full py-8 text-center text-sm text-[#5B7496]">暂无学生画像数据。</p>}
       </div>
     </Card>
   );
@@ -470,8 +470,8 @@ function TierRemedyTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: S
 
   const tiers: Array<{ name: "拓展层" | "巩固层" | "补基础层"; line: string; action: string; color: string }> = [
     { name: "拓展层", line: `≥ ${setting.extend_line}%`, action: "布置综合压轴与探究题，组织小组互助讲评，推荐错题二次变式", color: "bg-[#EAE4F5] text-[#7B5EA7]" },
-    { name: "巩固层", line: `${setting.basic_line}% ~ ${setting.extend_line}%`, action: "按薄弱考点做变式训练与限时小测，每两周复测一次掌握度", color: "bg-[#e8f5f1] text-[#25584B]" },
-    { name: "补基础层", line: `< ${setting.basic_line}%`, action: "概念回炉 + 例题板书示范 + 课后答疑，优先安排对应考点补讲", color: "bg-[#F5E7D3] text-[#A56B2A]" },
+    { name: "巩固层", line: `${setting.basic_line}% ~ ${setting.extend_line}%`, action: "按薄弱考点做变式训练与限时小测，每两周复测一次掌握度", color: "bg-[#EAF1FB] text-[#2B527F]" },
+    { name: "补基础层", line: `< ${setting.basic_line}%`, action: "概念回炉 + 例题板书示范 + 课后答疑，优先安排对应考点补讲", color: "bg-[#F5E7D3] text-[#A66A12]" },
   ];
 
   async function saveThreshold(field: "extend_line" | "basic_line", value: number) {
@@ -514,13 +514,13 @@ function TierRemedyTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: S
         title="分层教学建议"
         subtitle="分层线可调，调整即时写回个人设置并重新分层"
         right={
-          <div className="flex flex-wrap items-center gap-3 text-xs text-[#7A9A92]">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[#5B7496]">
             <label>拓展线 <input type="range" min={70} max={98} value={setting.extend_line} disabled={busy || !data.settings[0]}
-              onChange={(e) => void saveThreshold("extend_line", Number(e.target.value))} className="w-24 accent-[#5a9e8e]" />
-              <b className="text-[#25584B]">{setting.extend_line}%</b></label>
+              onChange={(e) => void saveThreshold("extend_line", Number(e.target.value))} className="w-24 accent-[#3E72BE]" />
+              <b className="text-[#2B527F]">{setting.extend_line}%</b></label>
             <label>基础线 <input type="range" min={30} max={80} value={setting.basic_line} disabled={busy || !data.settings[0]}
-              onChange={(e) => void saveThreshold("basic_line", Number(e.target.value))} className="w-24 accent-[#5a9e8e]" />
-              <b className="text-[#25584B]">{setting.basic_line}%</b></label>
+              onChange={(e) => void saveThreshold("basic_line", Number(e.target.value))} className="w-24 accent-[#3E72BE]" />
+              <b className="text-[#2B527F]">{setting.basic_line}%</b></label>
           </div>
         }
       >
@@ -528,19 +528,19 @@ function TierRemedyTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: S
           {tiers.map((t) => {
             const members = profiles.filter((p) => p.tier === t.name);
             return (
-              <div key={t.name} className="rounded-2xl border border-[#e6ede8] bg-[#f8fbf9] p-4">
+              <div key={t.name} className="rounded-2xl border border-[#E1EAF6] bg-[#F7FAFE] p-4">
                 <div className="mb-2 flex items-center justify-between">
                   <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${t.color}`}>{t.name}</span>
-                  <span className="text-xs text-[#7A9A92]">{t.line} · {members.length} 人</span>
+                  <span className="text-xs text-[#5B7496]">{t.line} · {members.length} 人</span>
                 </div>
-                <p className="mb-3 text-xs leading-5 text-[#7A9A92]">{t.action}</p>
-                <div className="space-y-1 text-sm text-[#3A6B5E]">
+                <p className="mb-3 text-xs leading-5 text-[#5B7496]">{t.action}</p>
+                <div className="space-y-1 text-sm text-[#2C3E50]">
                   {members.map((m) => (
                     <div key={m.student_name} className="flex justify-between rounded-lg bg-white px-2.5 py-1.5">
-                      <span>{m.student_name}</span><span className="text-xs text-[#7A9A92]">{fmt(m.avg, 1)}%</span>
+                      <span>{m.student_name}</span><span className="text-xs text-[#5B7496]">{fmt(m.avg, 1)}%</span>
                     </div>
                   ))}
-                  {members.length === 0 && <p className="text-xs text-[#7A9A92]">暂无学生</p>}
+                  {members.length === 0 && <p className="text-xs text-[#5B7496]">暂无学生</p>}
                 </div>
               </div>
             );
@@ -551,7 +551,7 @@ function TierRemedyTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: S
       <Card title="补讲建议与进度" subtitle="按薄弱/关注考点给出补讲动作，建议与状态可直接编辑并写回线上表">
         <div className="overflow-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs text-[#7A9A92]">
+            <thead className="text-xs text-[#5B7496]">
               <tr>
                 <th className="px-3 py-2 font-medium">知识点</th>
                 <th className="px-3 py-2 font-medium">掌握度</th>
@@ -564,20 +564,20 @@ function TierRemedyTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: S
               {remedyRows.map((r) => {
                 const stat = r.stat;
                 return (
-                  <tr key={r.knowledge_name} className="border-b border-[#eef4f1] last:border-0 align-top">
+                  <tr key={r.knowledge_name} className="border-b border-[#EDF3FA] last:border-0 align-top">
                     <td className="px-3 py-3">
-                      <p className="font-medium text-[#25584B]">{r.knowledge_name}</p>
-                      <p className="text-xs text-[#7A9A92]">{r.theme || "未分类主题"}</p>
+                      <p className="font-medium text-[#2B527F]">{r.knowledge_name}</p>
+                      <p className="text-xs text-[#5B7496]">{r.theme || "未分类主题"}</p>
                     </td>
                     <td className="px-3 py-3">
                       <span className={`rounded-full px-2 py-0.5 text-xs ${levelColor(r.level)}`}>{r.level}</span>
-                      <p className="mt-1 text-xs text-[#7A9A92]">{fmt(r.mastery, 1)}% <Delta v={r.delta} /></p>
+                      <p className="mt-1 text-xs text-[#5B7496]">{fmt(r.mastery, 1)}% <Delta v={r.delta} /></p>
                     </td>
                     <td className="px-3 py-3">
                       <textarea rows={2} value={adviceDraft[r.knowledge_name] ?? stat?.remedy_advice ?? ""}
                         onChange={(e) => setAdviceDraft({ ...adviceDraft, [r.knowledge_name]: e.target.value })}
                         placeholder="输入补讲步骤与配套练习"
-                        className="w-full min-w-[260px] rounded-xl border border-[#d9e5e0] px-2.5 py-1.5 text-xs text-[#3A6B5E] outline-none focus:border-[#5a9e8e]" />
+                        className="w-full min-w-[260px] rounded-xl border border-[#E1EAF6] px-2.5 py-1.5 text-xs text-[#2C3E50] outline-none focus:border-[#3E72BE]" />
                     </td>
                     <td className="px-3 py-3">
                       {stat ? (
@@ -585,12 +585,12 @@ function TierRemedyTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: S
                           onChange={(v) => void changeStatus(stat, v)}
                           options={["待补讲", "已安排", "已完成"].map((v) => ({ value: v, label: v }))} />
                       ) : (
-                        <span className="text-xs text-[#7A9A92]">待补讲</span>
+                        <span className="text-xs text-[#5B7496]">待补讲</span>
                       )}
                     </td>
                     <td className="px-3 py-3">
                       <button type="button" disabled={busy} onClick={() => void saveRemedy(stat, r)}
-                        className="rounded-xl bg-[#5a9e8e] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#4a8e7e] disabled:opacity-60">
+                        className="rounded-xl bg-[#3E72BE] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#335FA3] disabled:opacity-60">
                         保存
                       </button>
                     </td>
@@ -598,7 +598,7 @@ function TierRemedyTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: S
                 );
               })}
               {remedyRows.length === 0 && (
-                <tr><td colSpan={5} className="py-8 text-center text-sm text-[#7A9A92]">当前期次无薄弱或关注考点。</td></tr>
+                <tr><td colSpan={5} className="py-8 text-center text-sm text-[#5B7496]">当前期次无薄弱或关注考点。</td></tr>
               )}
             </tbody>
           </table>
@@ -665,16 +665,16 @@ function CompareReportTab({ data, setting, curPeriod, prevPeriod, mutate, busy, 
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
         <Card title="本期班级均分" subtitle={curPeriod}>
-          <span className="text-2xl font-bold text-[#4a8e7e]">{fmt(cmp.classAvg, 1)}%</span>
+          <span className="text-2xl font-bold text-[#335FA3]">{fmt(cmp.classAvg, 1)}%</span>
         </Card>
         <Card title="较上期变化" subtitle={prevPeriod || "无对比期次"}>
-          <span className="text-2xl font-bold text-[#25584B]">
+          <span className="text-2xl font-bold text-[#2B527F]">
             {cmp.improvement === null ? "—" : `${cmp.improvement >= 0 ? "+" : ""}${fmt(cmp.improvement, 1)}%`}
           </span>
         </Card>
         <Card title="改善 / 薄弱考点" subtitle={`薄弱线 ${setting.weak_line}%`}>
-          <span className="text-2xl font-bold text-[#4a8e7e]">{cmp.improved.length}</span>
-          <span className="ml-2 text-sm text-[#C0563E]">/ {cmp.weakCount}</span>
+          <span className="text-2xl font-bold text-[#335FA3]">{cmp.improved.length}</span>
+          <span className="ml-2 text-sm text-[#C4463E]">/ {cmp.weakCount}</span>
         </Card>
       </div>
 
@@ -682,26 +682,26 @@ function CompareReportTab({ data, setting, curPeriod, prevPeriod, mutate, busy, 
         <Card title="知识点改善排行" subtitle={`${prevPeriod} → ${curPeriod}`}>
           <div className="space-y-2">
             {cmp.improved.slice(0, 8).map((k) => (
-              <div key={k.knowledge_name} className="flex items-center justify-between rounded-xl bg-[#f8fbf9] px-3 py-2 text-sm">
-                <span className="text-[#25584B]">{k.knowledge_name}</span>
-                <span className="text-xs text-[#7A9A92]">{fmt(k.prev, 1)}% → {fmt(k.mastery, 1)}%</span>
+              <div key={k.knowledge_name} className="flex items-center justify-between rounded-xl bg-[#F7FAFE] px-3 py-2 text-sm">
+                <span className="text-[#2B527F]">{k.knowledge_name}</span>
+                <span className="text-xs text-[#5B7496]">{fmt(k.prev, 1)}% → {fmt(k.mastery, 1)}%</span>
                 <Delta v={k.delta} />
               </div>
             ))}
-            {cmp.improved.length === 0 && <p className="py-6 text-center text-sm text-[#7A9A92]">暂无可比的两期数据或本期无改善考点。</p>}
+            {cmp.improved.length === 0 && <p className="py-6 text-center text-sm text-[#5B7496]">暂无可比的两期数据或本期无改善考点。</p>}
           </div>
         </Card>
         <Card title="学生进退步" subtitle={`${prevPeriod} → ${curPeriod}`}>
           <div className="space-y-2">
             {[...cmp.improvedStudents.slice(0, 4), ...cmp.regressedStudents.slice(0, 4)].map((p) => (
-              <div key={p.student_name} className="flex items-center justify-between rounded-xl bg-[#f8fbf9] px-3 py-2 text-sm">
-                <span className="text-[#25584B]">{p.student_name}</span>
-                <span className="text-xs text-[#7A9A92]">{p.tier} · {fmt(p.avg, 1)}%</span>
+              <div key={p.student_name} className="flex items-center justify-between rounded-xl bg-[#F7FAFE] px-3 py-2 text-sm">
+                <span className="text-[#2B527F]">{p.student_name}</span>
+                <span className="text-xs text-[#5B7496]">{p.tier} · {fmt(p.avg, 1)}%</span>
                 <Delta v={p.delta} />
               </div>
             ))}
             {cmp.improvedStudents.length + cmp.regressedStudents.length === 0 && (
-              <p className="py-6 text-center text-sm text-[#7A9A92]">暂无可比的两期学生数据。</p>
+              <p className="py-6 text-center text-sm text-[#5B7496]">暂无可比的两期学生数据。</p>
             )}
           </div>
         </Card>
@@ -712,49 +712,49 @@ function CompareReportTab({ data, setting, curPeriod, prevPeriod, mutate, busy, 
         subtitle="生成即保存到线上表，可编辑正文、复制或删除"
         right={
           <button type="button" disabled={busy} onClick={() => void generateReport()}
-            className="rounded-xl bg-[#5a9e8e] px-4 py-2 text-sm font-medium text-white hover:bg-[#4a8e7e] disabled:opacity-60">
+            className="rounded-xl bg-[#3E72BE] px-4 py-2 text-sm font-medium text-white hover:bg-[#335FA3] disabled:opacity-60">
             生成并保存学情报告
           </button>
         }
       >
         <div className="space-y-4">
           {data.reports.slice().reverse().map((r) => (
-            <div key={r.id} className="rounded-2xl border border-[#e6ede8] bg-[#f8fbf9] p-4">
+            <div key={r.id} className="rounded-2xl border border-[#E1EAF6] bg-[#F7FAFE] p-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#25584B]">{r.title}</h3>
-                  <p className="text-xs text-[#7A9A92]">
+                  <h3 className="text-sm font-semibold text-[#2B527F]">{r.title}</h3>
+                  <p className="text-xs text-[#5B7496]">
                     {r.period} · 均分 {fmt(r.class_avg, 1)}% · 薄弱 {r.weak_count} 个 · 改善 {r.improved_count} 个 · {r.author} · {r.generated_at}
                   </p>
                 </div>
                 <div className="flex gap-2 text-xs">
-                  <button type="button" onClick={() => { setEditReportId(r.id); setBodyDraft(r.body); }} className="text-[#5a9e8e] hover:underline">编辑</button>
+                  <button type="button" onClick={() => { setEditReportId(r.id); setBodyDraft(r.body); }} className="text-[#3E72BE] hover:underline">编辑</button>
                   <button type="button" onClick={() => {
                     void navigator.clipboard?.writeText(r.body).then(() => notify("报告正文已复制"));
-                  }} className="text-[#5a9e8e] hover:underline">复制</button>
+                  }} className="text-[#3E72BE] hover:underline">复制</button>
                   <button type="button" disabled={busy}
                     onClick={() => void mutate(() => wbApi.deleteWorkbenchItem("reports", r.id), "报告已删除并同步")}
-                    className="text-[#C0563E] hover:underline disabled:opacity-50">删除</button>
+                    className="text-[#C4463E] hover:underline disabled:opacity-50">删除</button>
                 </div>
               </div>
               {editReportId === r.id ? (
                 <div className="space-y-2">
                   <textarea rows={9} value={bodyDraft} onChange={(e) => setBodyDraft(e.target.value)}
-                    className="w-full rounded-xl border border-[#d9e5e0] bg-white px-3 py-2 text-xs leading-6 text-[#3A6B5E] outline-none focus:border-[#5a9e8e]" />
+                    className="w-full rounded-xl border border-[#E1EAF6] bg-white px-3 py-2 text-xs leading-6 text-[#2C3E50] outline-none focus:border-[#3E72BE]" />
                   <div className="flex gap-2">
                     <button type="button" disabled={busy} onClick={() => void saveReportEdit(r)}
-                      className="rounded-xl bg-[#5a9e8e] px-3 py-1.5 text-xs text-white disabled:opacity-60">保存</button>
+                      className="rounded-xl bg-[#3E72BE] px-3 py-1.5 text-xs text-white disabled:opacity-60">保存</button>
                     <button type="button" onClick={() => setEditReportId(null)}
-                      className="rounded-xl border border-[#d9e5e0] px-3 py-1.5 text-xs text-[#3A6B5E]">取消</button>
+                      className="rounded-xl border border-[#E1EAF6] px-3 py-1.5 text-xs text-[#2C3E50]">取消</button>
                   </div>
                 </div>
               ) : (
-                <pre className="whitespace-pre-wrap rounded-xl bg-white px-3 py-2 font-sans text-xs leading-6 text-[#3A6B5E]">{r.body}</pre>
+                <pre className="whitespace-pre-wrap rounded-xl bg-white px-3 py-2 font-sans text-xs leading-6 text-[#2C3E50]">{r.body}</pre>
               )}
             </div>
           ))}
           {data.reports.length === 0 && (
-            <p className="py-8 text-center text-sm text-[#7A9A92]">暂无报告，点击「生成并保存学情报告」创建。</p>
+            <p className="py-8 text-center text-sm text-[#5B7496]">暂无报告，点击「生成并保存学情报告」创建。</p>
           )}
         </div>
       </Card>
@@ -779,16 +779,16 @@ function SettingsTab({ data, setting, mutate, busy }: SharedProps) {
     <Card title="个人设置" subtitle="独立存表，保存即时生效并同步到所有设备">
       <form onSubmit={save} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="text-xs text-[#7A9A92]">教师署名
-            <input className="mt-1 w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e]"
+          <label className="text-xs text-[#5B7496]">教师署名
+            <input className="mt-1 w-full rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]"
               value={draft.teacher_name} onChange={(e) => field("teacher_name", e.target.value)} />
           </label>
-          <label className="text-xs text-[#7A9A92]">默认班级
-            <input className="mt-1 w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e]"
+          <label className="text-xs text-[#5B7496]">默认班级
+            <input className="mt-1 w-full rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]"
               value={draft.class_name} onChange={(e) => field("class_name", e.target.value)} />
           </label>
-          <label className="text-xs text-[#7A9A92]">当前期次
-            <input className="mt-1 w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e]"
+          <label className="text-xs text-[#5B7496]">当前期次
+            <input className="mt-1 w-full rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]"
               value={draft.current_period} onChange={(e) => field("current_period", e.target.value)} />
           </label>
         </div>
@@ -800,17 +800,17 @@ function SettingsTab({ data, setting, mutate, busy }: SharedProps) {
             ["extend_line", "拓展线 %", "number"],
             ["basic_line", "基础线 %", "number"],
           ] as const).map(([key, label, kind]) => (
-            <label key={key} className="text-xs text-[#7A9A92]">{label}
-              <input type={kind} className="mt-1 w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e]"
+            <label key={key} className="text-xs text-[#5B7496]">{label}
+              <input type={kind} className="mt-1 w-full rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]"
                 value={draft[key]} onChange={(e) => field(key, (kind === "number" ? Number(e.target.value) : e.target.value) as never)} />
             </label>
           ))}
         </div>
-        <label className="block text-xs text-[#7A9A92]">个人备注
+        <label className="block text-xs text-[#5B7496]">个人备注
           <textarea rows={3} value={draft.note} onChange={(e) => field("note", e.target.value)}
-            className="mt-1 w-full rounded-xl border border-[#d9e5e0] px-3 py-2 text-sm text-[#3A6B5E] outline-none focus:border-[#5a9e8e]" />
+            className="mt-1 w-full rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]" />
         </label>
-        <button type="submit" disabled={busy} className="rounded-xl bg-[#5a9e8e] px-5 py-2 text-sm font-medium text-white hover:bg-[#4a8e7e] disabled:opacity-60">
+        <button type="submit" disabled={busy} className="rounded-xl bg-[#3E72BE] px-5 py-2 text-sm font-medium text-white hover:bg-[#335FA3] disabled:opacity-60">
           保存设置
         </button>
       </form>
@@ -927,27 +927,27 @@ export default function AnalyticsWorkbench() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e6ede8] bg-white px-5 py-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E1EAF6] bg-white px-5 py-4 shadow-sm">
         <div>
-          <h1 className="text-xl font-bold text-[#25584B]">学情数据分析</h1>
-          <p className="mt-0.5 text-xs text-[#7A9A92]">
+          <h1 className="text-xl font-bold text-[#2B527F]">学情数据分析</h1>
+          <p className="mt-0.5 text-xs text-[#5B7496]">
             导入成绩 / 作业 → 知识点掌握度 → 薄弱排行与个人画像 → 分层补讲 → 下次考核对比与报告
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${syncState === "ok" ? "bg-[#e8f5f1] text-[#25584B]" : syncState === "error" ? "bg-[#FDE8E0] text-[#C0563E]" : "bg-[#F5E7D3] text-[#A56B2A]"}`}>
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${syncState === "ok" ? "bg-[#EAF1FB] text-[#2B527F]" : syncState === "error" ? "bg-[#FBECEA] text-[#C4463E]" : "bg-[#F5E7D3] text-[#A66A12]"}`}>
             <i className="h-1.5 w-1.5 rounded-full bg-current" />
             {syncState === "ok" ? "已连接线上数据表" : syncState === "error" ? "同步异常" : "同步中…"}
           </span>
           <button type="button" disabled={busy} onClick={() => void mutate(load, "已从线上数据表刷新")}
-            className="rounded-xl border border-[#d9e5e0] px-3 py-1.5 text-[#3A6B5E] hover:bg-[#f5f7f3] disabled:opacity-60">
+            className="rounded-xl border border-[#E1EAF6] px-3 py-1.5 text-[#2C3E50] hover:bg-[#F7FAFE] disabled:opacity-60">
             立即同步
           </button>
         </div>
       </div>
 
       {notice && (
-        <div role="status" className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm ${notice.error ? "bg-[#FDE8E0] text-[#C0563E]" : "bg-[#e8f5f1] text-[#25584B]"}`}>
+        <div role="status" className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm ${notice.error ? "bg-[#FBECEA] text-[#C4463E]" : "bg-[#EAF1FB] text-[#2B527F]"}`}>
           <span>{notice.text}</span>
           <button type="button" onClick={() => setNotice(null)} className="text-xs opacity-70 hover:opacity-100">关闭</button>
         </div>
@@ -959,14 +959,14 @@ export default function AnalyticsWorkbench() {
             title={t.desc}
             className={`rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
               tab === t.id
-                ? "border-[#5a9e8e] bg-[#5a9e8e] text-white"
-                : "border-[#d9e5e0] bg-white text-[#3A6B5E] hover:bg-[#f5f7f3]"
+                ? "border-[#3E72BE] bg-[#3E72BE] text-white"
+                : "border-[#E1EAF6] bg-white text-[#2C3E50] hover:bg-[#F7FAFE]"
             }`}>
             {t.label}
           </button>
         ))}
         {(curPeriod || prevPeriod) && tab !== "import" && tab !== "settings" && (
-          <div className="ml-auto flex items-center gap-2 text-xs text-[#7A9A92]">
+          <div className="ml-auto flex items-center gap-2 text-xs text-[#5B7496]">
             <span>对比期次</span>
             <Select value={prevPeriod} onChange={setPrevPeriod} options={periods.map((p) => ({ value: p, label: p }))} />
             <span>→ 当前期次</span>
@@ -976,7 +976,7 @@ export default function AnalyticsWorkbench() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-[#e6ede8] bg-white p-12 text-center text-sm text-[#7A9A92]">
+        <div className="rounded-2xl border border-[#E1EAF6] bg-white p-12 text-center text-sm text-[#5B7496]">
           正在从线上数据表加载学情数据…
         </div>
       ) : (

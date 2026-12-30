@@ -43,15 +43,15 @@ const ACTION_LABELS: Record<string, string> = {
 };
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-[#E2E8E4] bg-white px-3 py-2 text-sm text-[#2F3A36] outline-none transition focus:border-[#6FAF9A] focus:ring-2 focus:ring-[#E7F3EE] placeholder:text-[#95A09B]";
+  "w-full rounded-xl border border-[#E1EAF6] bg-white px-3 py-2 text-sm text-[#2C3E50] outline-none transition focus:border-[#3E72BE] focus:ring-2 focus:ring-[#EAF1FB] placeholder:text-[#6B7E96]";
 const BTN_PRIMARY =
-  "inline-flex items-center gap-1.5 rounded-xl bg-[#5ABAA7] px-4 py-2 text-sm font-medium text-white shadow-[0_2px_8px_rgba(90,158,142,0.24)] transition hover:bg-[#4A9E8B] disabled:opacity-60";
+  "inline-flex items-center gap-1.5 rounded-xl bg-[#3E72BE] px-4 py-2 text-sm font-medium text-white shadow-[0_2px_8px_rgba(62,114,190,0.24)] transition hover:bg-[#335FA3] disabled:opacity-60";
 const BTN_SECONDARY =
-  "inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8E4] bg-white px-4 py-2 text-sm font-medium text-[#4A8E7E] transition hover:border-[#C8E6D9] hover:bg-[#EFF7F3] disabled:opacity-60";
+  "inline-flex items-center gap-1.5 rounded-xl border border-[#E1EAF6] bg-white px-4 py-2 text-sm font-medium text-[#335FA3] transition hover:border-[#D7E5F7] hover:bg-[#F2F7FD] disabled:opacity-60";
 const BTN_DANGER =
-  "inline-flex items-center gap-1.5 rounded-xl bg-[#C0563E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#A94731] disabled:opacity-60";
+  "inline-flex items-center gap-1.5 rounded-xl bg-[#C4463E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#A33B34] disabled:opacity-60";
 const CARD_CLASS =
-  "rounded-2xl border border-[#E2E8E4] bg-white shadow-[0_1px_3px_rgba(47,58,54,0.04)]";
+  "rounded-2xl border border-[#E1EAF6] bg-white shadow-[0_1px_3px_rgba(43,82,127,0.04)]";
 
 type StatusFilter = "all" | "active" | "disabled";
 
@@ -63,13 +63,13 @@ interface TempPasswordResult {
 
 function StatusPill({ disabled }: { disabled: boolean }) {
   return disabled ? (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E2E8E4] bg-[#F1F4EE] px-2.5 py-1 text-xs font-medium text-[#7B8782]">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#A7B2AC]" />
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E1EAF6] bg-[#EDF3FA] px-2.5 py-1 text-xs font-medium text-[#6B7E96]">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#8AA0BC]" />
       已禁用
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#C8E6D9] bg-[#E7F3EE] px-2.5 py-1 text-xs font-medium text-[#2F7D66]">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#4CAF8E]" />
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BFE3D0] bg-[#E4F5EC] px-2.5 py-1 text-xs font-medium text-[#2E7D5B]">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#2E7D5B]" />
       正常
     </span>
   );
@@ -85,16 +85,16 @@ function ClassPicker({
   onChange: (next: string[]) => void;
 }) {
   if (options.length === 0) {
-    return <p className="text-xs text-[#95A09B]">暂无可选班级，可先创建班级后再分配</p>;
+    return <p className="text-xs text-[#6B7E96]">暂无可选班级，可先创建班级后再分配</p>;
   }
   return (
-    <div className="max-h-36 space-y-1.5 overflow-y-auto rounded-xl border border-[#E2E8E4] bg-[#FAFBF9] p-2.5">
+    <div className="max-h-36 space-y-1.5 overflow-y-auto rounded-xl border border-[#E1EAF6] bg-[#F7FAFE] p-2.5">
       {options.map((cls) => {
         const checked = value.includes(cls.id);
         return (
           <label
             key={cls.id}
-            className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-[#3E4B45] transition hover:bg-[#EFF7F3]"
+            className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-[#2C3E50] transition hover:bg-[#F2F7FD]"
           >
             <input
               type="checkbox"
@@ -102,7 +102,7 @@ function ClassPicker({
               onChange={() =>
                 onChange(checked ? value.filter((id) => id !== cls.id) : [...value, cls.id])
               }
-              className="h-4 w-4 rounded border-[#C8E6D9] accent-[#5ABAA7]"
+              className="h-4 w-4 rounded border-[#D7E5F7] accent-[#3E72BE]"
             />
             <span>{cls.name}</span>
           </label>
@@ -134,32 +134,32 @@ function PasswordResultDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[#E2E8E4] bg-white p-6 shadow-xl">
+      <div className="w-full max-w-md rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-xl">
         <div className="mb-3 flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E7F3EE] text-[#2F7D66]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E4F5EC] text-[#2E7D5B]">
             <CheckCircle2 size={18} />
           </span>
           <div>
-            <h2 className="text-base font-semibold text-[#2F3A36]">{result.title}</h2>
-            <p className="text-xs text-[#95A09B]">{result.username}</p>
+            <h2 className="text-base font-semibold text-[#2C3E50]">{result.title}</h2>
+            <p className="text-xs text-[#6B7E96]">{result.username}</p>
           </div>
         </div>
-        <p className="mb-2 text-sm text-[#66736D]">临时密码（请妥善保存，仅展示一次）：</p>
-        <div className="flex items-center gap-2 rounded-xl border border-[#C8E6D9] bg-[#F3FAF7] px-3 py-2.5">
-          <code className="flex-1 select-all break-all font-mono text-base font-semibold text-[#25584B]">
+        <p className="mb-2 text-sm text-[#5B7496]">临时密码（请妥善保存，仅展示一次）：</p>
+        <div className="flex items-center gap-2 rounded-xl border border-[#D7E5F7] bg-[#FBFDFF] px-3 py-2.5">
+          <code className="flex-1 select-all break-all font-mono text-base font-semibold text-[#2B527F]">
             {result.password}
           </code>
           <button
             type="button"
             title="复制临时密码"
             onClick={() => void handleCopy()}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#C8E6D9] bg-white px-2.5 py-1.5 text-xs font-medium text-[#2F7D66] transition hover:bg-[#E7F3EE]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#BFE3D0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#2E7D5B] transition hover:bg-[#E4F5EC]"
           >
             {copied ? <Check size={14} /> : <ClipboardCopy size={14} />}
             {copied ? "已复制" : "复制"}
           </button>
         </div>
-        <p className="mt-3 text-xs text-[#95A09B]">该学生下次登录需使用此临时密码。</p>
+        <p className="mt-3 text-xs text-[#6B7E96]">该学生下次登录需使用此临时密码。</p>
         <div className="mt-5 flex justify-end">
           <button type="button" onClick={onClose} className={BTN_PRIMARY}>
             完成
@@ -485,19 +485,19 @@ export default function TeacherUsersPage() {
       label: "学生总数",
       value: stats?.total_students ?? 0,
       icon: <Users size={18} />,
-      tone: "bg-[#E7F3EE] text-[#2F7D66]",
+      tone: "bg-[#E4F5EC] text-[#2E7D5B]",
     },
     {
       label: "正常",
       value: stats?.active_students ?? 0,
       icon: <UserCheck size={18} />,
-      tone: "bg-[#E7F3EE] text-[#2F7D66]",
+      tone: "bg-[#E4F5EC] text-[#2E7D5B]",
     },
     {
       label: "已禁用",
       value: stats?.disabled_students ?? 0,
       icon: <UserX size={18} />,
-      tone: "bg-[#F1F4EE] text-[#7B8782]",
+      tone: "bg-[#EDF3FA] text-[#6B7E96]",
     },
     {
       label: "班级数",
@@ -512,8 +512,8 @@ export default function TeacherUsersPage() {
       {/* 页头 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[#25584B]">学生管理</h1>
-          <p className="mt-1 text-sm text-[#66736D]">
+          <h1 className="text-xl font-bold text-[#2B527F]">学生管理</h1>
+          <p className="mt-1 text-sm text-[#5B7496]">
             学生账号管理 / 班级分配 / 禁用启用 / 重置密码 / 批量导入（仅可管理学生账号）
           </p>
         </div>
@@ -547,13 +547,13 @@ export default function TeacherUsersPage() {
       {error && (
         <p
           role="alert"
-          className="rounded-xl border border-[#F3CFCA] bg-[#FDE8E0] px-4 py-3 text-sm text-[#B35448]"
+          className="rounded-xl border border-[#F2D0CB] bg-[#FBECEA] px-4 py-3 text-sm text-[#C4463E]"
         >
           {error}
         </p>
       )}
       {message && (
-        <p className="rounded-xl border border-[#C8E6D9] bg-[#E7F3EE] px-4 py-3 text-sm text-[#2F7D66]">
+        <p className="rounded-xl border border-[#BFE3D0] bg-[#E4F5EC] px-4 py-3 text-sm text-[#2E7D5B]">
           {message}
         </p>
       )}
@@ -566,8 +566,8 @@ export default function TeacherUsersPage() {
               {card.icon}
             </span>
             <div>
-              <p className="text-xs font-medium text-[#95A09B]">{card.label}</p>
-              <p className="mt-0.5 text-2xl font-bold text-[#25584B]">{card.value}</p>
+              <p className="text-xs font-medium text-[#6B7E96]">{card.label}</p>
+              <p className="mt-0.5 text-2xl font-bold text-[#2B527F]">{card.value}</p>
             </div>
           </div>
         ))}
@@ -576,9 +576,9 @@ export default function TeacherUsersPage() {
       {/* 筛选栏 */}
       <div className={`${CARD_CLASS} flex flex-wrap items-center gap-3 p-4`}>
         <div className="relative w-56">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#95A09B]" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7E96]" />
           <input
-            className="w-full rounded-xl border border-[#E2E8E4] bg-white py-2 pl-9 pr-3 text-sm text-[#2F3A36] outline-none transition focus:border-[#6FAF9A] focus:ring-2 focus:ring-[#E7F3EE] placeholder:text-[#95A09B]"
+            className="w-full rounded-xl border border-[#E1EAF6] bg-white py-2 pl-9 pr-3 text-sm text-[#2C3E50] outline-none transition focus:border-[#3E72BE] focus:ring-2 focus:ring-[#EAF1FB] placeholder:text-[#6B7E96]"
             placeholder="搜索姓名 / 邮箱"
             value={keyword}
             onChange={(e) => {
@@ -590,7 +590,7 @@ export default function TeacherUsersPage() {
         <select
           aria-label="状态筛选"
           title="按账号状态筛选"
-          className="w-32 rounded-xl border border-[#E2E8E4] bg-white px-3 py-2 text-sm text-[#3E4B45] outline-none transition focus:border-[#6FAF9A] focus:ring-2 focus:ring-[#E7F3EE]"
+          className="w-32 rounded-xl border border-[#E1EAF6] bg-white px-3 py-2 text-sm text-[#2C3E50] outline-none transition focus:border-[#3E72BE] focus:ring-2 focus:ring-[#EAF1FB]"
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value as StatusFilter);
@@ -604,7 +604,7 @@ export default function TeacherUsersPage() {
         <select
           aria-label="班级筛选"
           title="按班级筛选"
-          className="w-44 rounded-xl border border-[#E2E8E4] bg-white px-3 py-2 text-sm text-[#3E4B45] outline-none transition focus:border-[#6FAF9A] focus:ring-2 focus:ring-[#E7F3EE]"
+          className="w-44 rounded-xl border border-[#E1EAF6] bg-white px-3 py-2 text-sm text-[#2C3E50] outline-none transition focus:border-[#3E72BE] focus:ring-2 focus:ring-[#EAF1FB]"
           value={classFilter}
           onChange={(e) => {
             setClassFilter(e.target.value);
@@ -621,10 +621,10 @@ export default function TeacherUsersPage() {
         <button type="button" onClick={resetFilters} className={BTN_SECONDARY} title="清空筛选条件">
           <RotateCcw size={14} /> 重置
         </button>
-        <div className="ml-auto flex items-center gap-2 text-xs text-[#66736D]">
+        <div className="ml-auto flex items-center gap-2 text-xs text-[#5B7496]">
           {selectedIds.length > 0 && (
             <>
-              <span className="rounded-full bg-[#E7F3EE] px-2.5 py-1 font-medium text-[#2F7D66]">
+              <span className="rounded-full bg-[#E4F5EC] px-2.5 py-1 font-medium text-[#2E7D5B]">
                 已选 {selectedIds.length} 人
               </span>
               <button
@@ -633,8 +633,8 @@ export default function TeacherUsersPage() {
                 onClick={() => setBatchConfirm(!batchDisabled)}
                 className={
                   batchDisabled
-                    ? "inline-flex items-center gap-1 rounded-xl border border-[#C8E6D9] bg-[#E7F3EE] px-3 py-1.5 text-xs font-medium text-[#2F7D66] transition hover:bg-[#D6ECE3]"
-                    : "inline-flex items-center gap-1 rounded-xl border border-[#F3CFCA] bg-[#FDE8E0] px-3 py-1.5 text-xs font-medium text-[#B35448] transition hover:bg-[#F9D8CF]"
+                    ? "inline-flex items-center gap-1 rounded-xl border border-[#BFE3D0] bg-[#E4F5EC] px-3 py-1.5 text-xs font-medium text-[#2E7D5B] transition hover:bg-[#BFE3D0]"
+                    : "inline-flex items-center gap-1 rounded-xl border border-[#F2D0CB] bg-[#FBECEA] px-3 py-1.5 text-xs font-medium text-[#C4463E] transition hover:bg-[#F2D0CB]"
                 }
               >
                 {batchDisabled ? <ShieldCheck size={14} /> : <ShieldOff size={14} />}
@@ -650,7 +650,7 @@ export default function TeacherUsersPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#EEF1ED] bg-[#F7FAF8] text-left text-xs font-medium text-[#66736D]">
+              <tr className="border-b border-[#EDF3FA] bg-[#F7FAFE] text-left text-xs font-medium text-[#5B7496]">
                 <th className="w-10 px-3 py-3">
                   <input
                     type="checkbox"
@@ -658,7 +658,7 @@ export default function TeacherUsersPage() {
                     title="全选 / 取消全选本页"
                     checked={allCurrentSelected}
                     onChange={toggleSelectAll}
-                    className="h-4 w-4 rounded border-[#C8E6D9] accent-[#5ABAA7]"
+                    className="h-4 w-4 rounded border-[#D7E5F7] accent-[#3E72BE]"
                   />
                 </th>
                 <th className="px-3 py-3">学生</th>
@@ -671,13 +671,13 @@ export default function TeacherUsersPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-[#95A09B]">
+                  <td colSpan={6} className="px-4 py-10 text-center text-[#6B7E96]">
                     <Loader2 size={20} className="mx-auto animate-spin" />
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-[#95A09B]">
+                  <td colSpan={6} className="px-4 py-10 text-center text-[#6B7E96]">
                     <Users size={20} className="mx-auto mb-2" />
                     暂无符合条件的学生
                   </td>
@@ -686,7 +686,7 @@ export default function TeacherUsersPage() {
                 users.map((user) => (
                   <tr
                     key={user.id}
-                    className="border-b border-[#EEF1ED] transition last:border-0 hover:bg-[#F8FBF9]"
+                    className="border-b border-[#EDF3FA] transition last:border-0 hover:bg-[#F7FAFE]"
                   >
                     <td className="px-3 py-3">
                       <input
@@ -694,17 +694,17 @@ export default function TeacherUsersPage() {
                         aria-label={`选择 ${user.username}`}
                         checked={selectedIds.includes(user.id)}
                         onChange={() => toggleSelect(user.id)}
-                        className="h-4 w-4 rounded border-[#C8E6D9] accent-[#5ABAA7]"
+                        className="h-4 w-4 rounded border-[#D7E5F7] accent-[#3E72BE]"
                       />
                     </td>
                     <td className="px-3 py-3">
-                      <p className="font-medium text-[#2F3A36]">{user.username}</p>
-                      <p className="text-xs text-[#95A09B]">{user.email}</p>
+                      <p className="font-medium text-[#2C3E50]">{user.username}</p>
+                      <p className="text-xs text-[#6B7E96]">{user.email}</p>
                     </td>
-                    <td className="px-3 py-3 text-xs text-[#66736D]">
+                    <td className="px-3 py-3 text-xs text-[#5B7496]">
                       {user.class_names.length > 0 ? user.class_names.join("、") : "—"}
                     </td>
-                    <td className="px-3 py-3 text-xs text-[#66736D]">
+                    <td className="px-3 py-3 text-xs text-[#5B7496]">
                       {user.last_login_at
                         ? new Date(user.last_login_at).toLocaleString()
                         : "从未登录"}
@@ -722,7 +722,7 @@ export default function TeacherUsersPage() {
                             setEditUsername(user.username);
                             setEditClassIds(user.class_ids);
                           }}
-                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-xs font-medium text-[#4A8E7E] transition hover:bg-[#E7F3EE]"
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-xs font-medium text-[#335FA3] transition hover:bg-[#EAF1FB]"
                         >
                           <Pencil size={13} /> 编辑
                         </button>
@@ -730,7 +730,7 @@ export default function TeacherUsersPage() {
                           type="button"
                           title="重置密码：生成可复制的临时密码"
                           onClick={() => setResetConfirmTarget(user)}
-                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-xs font-medium text-[#4A8E7E] transition hover:bg-[#E7F3EE]"
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-xs font-medium text-[#335FA3] transition hover:bg-[#EAF1FB]"
                         >
                           <KeyRound size={13} /> 重置密码
                         </button>
@@ -742,8 +742,8 @@ export default function TeacherUsersPage() {
                           }
                           className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-xs font-medium transition ${
                             user.disabled
-                              ? "text-[#2F7D66] hover:bg-[#E7F3EE]"
-                              : "text-[#B35448] hover:bg-[#FDE8E0]"
+                              ? "text-[#2E7D5B] hover:bg-[#E4F5EC]"
+                              : "text-[#C4463E] hover:bg-[#FBECEA]"
                           }`}
                         >
                           {user.disabled ? <ShieldCheck size={13} /> : <ShieldOff size={13} />}
@@ -758,7 +758,7 @@ export default function TeacherUsersPage() {
           </table>
         </div>
         {/* 分页 */}
-        <div className="flex items-center justify-between border-t border-[#EEF1ED] px-4 py-3 text-sm text-[#66736D]">
+        <div className="flex items-center justify-between border-t border-[#EDF3FA] px-4 py-3 text-sm text-[#5B7496]">
           <span>
             共 {total} 名学生，第 {page}/{totalPages} 页
           </span>
@@ -767,7 +767,7 @@ export default function TeacherUsersPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="rounded-lg border border-[#E2E8E4] bg-white px-3 py-1 text-xs transition hover:bg-[#EFF7F3] disabled:opacity-40"
+              className="rounded-lg border border-[#E1EAF6] bg-white px-3 py-1 text-xs transition hover:bg-[#F2F7FD] disabled:opacity-40"
             >
               上一页
             </button>
@@ -775,7 +775,7 @@ export default function TeacherUsersPage() {
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-lg border border-[#E2E8E4] bg-white px-3 py-1 text-xs transition hover:bg-[#EFF7F3] disabled:opacity-40"
+              className="rounded-lg border border-[#E1EAF6] bg-white px-3 py-1 text-xs transition hover:bg-[#F2F7FD] disabled:opacity-40"
             >
               下一页
             </button>
@@ -786,14 +786,14 @@ export default function TeacherUsersPage() {
       {/* 新建学生弹窗 */}
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8E4] bg-white p-6 shadow-xl">
+          <div className="w-full max-w-md rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#2F3A36]">新建学生账号</h2>
+              <h2 className="text-base font-semibold text-[#2C3E50]">新建学生账号</h2>
               <button
                 type="button"
                 title="关闭"
                 onClick={() => setShowCreate(false)}
-                className="rounded-lg p-1 text-[#95A09B] hover:bg-[#F1F4EE]"
+                className="rounded-lg p-1 text-[#6B7E96] hover:bg-[#EDF3FA]"
               >
                 <X size={16} />
               </button>
@@ -824,14 +824,14 @@ export default function TeacherUsersPage() {
                 onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })}
               />
               <div>
-                <p className="mb-1.5 text-xs font-medium text-[#66736D]">分配班级（可多选）</p>
+                <p className="mb-1.5 text-xs font-medium text-[#5B7496]">分配班级（可多选）</p>
                 <ClassPicker
                   options={classOptions}
                   value={createClassIds}
                   onChange={setCreateClassIds}
                 />
               </div>
-              <p className="text-xs text-[#95A09B]">角色固定为学生。</p>
+              <p className="text-xs text-[#6B7E96]">角色固定为学生。</p>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setShowCreate(false)} className={BTN_SECONDARY}>
                   取消
@@ -849,19 +849,19 @@ export default function TeacherUsersPage() {
       {/* 编辑学生弹窗 */}
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8E4] bg-white p-6 shadow-xl">
+          <div className="w-full max-w-md rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-xl">
             <div className="mb-1 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#2F3A36]">编辑学生</h2>
+              <h2 className="text-base font-semibold text-[#2C3E50]">编辑学生</h2>
               <button
                 type="button"
                 title="关闭"
                 onClick={() => setEditing(null)}
-                className="rounded-lg p-1 text-[#95A09B] hover:bg-[#F1F4EE]"
+                className="rounded-lg p-1 text-[#6B7E96] hover:bg-[#EDF3FA]"
               >
                 <X size={16} />
               </button>
             </div>
-            <p className="mb-4 text-xs text-[#95A09B]">{editing.email}</p>
+            <p className="mb-4 text-xs text-[#6B7E96]">{editing.email}</p>
             <div className="space-y-3">
               <input
                 required
@@ -872,7 +872,7 @@ export default function TeacherUsersPage() {
                 onChange={(e) => setEditUsername(e.target.value)}
               />
               <div>
-                <p className="mb-1.5 text-xs font-medium text-[#66736D]">班级归属（可多选）</p>
+                <p className="mb-1.5 text-xs font-medium text-[#5B7496]">班级归属（可多选）</p>
                 <ClassPicker
                   options={classOptions}
                   value={editClassIds}
@@ -901,11 +901,11 @@ export default function TeacherUsersPage() {
       {/* 禁用账号二次确认 */}
       {disableTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8E4] bg-white p-6 shadow-xl">
-            <h2 className="mb-2 text-base font-semibold text-[#2F3A36]">确认禁用账号</h2>
-            <p className="mb-4 text-sm text-[#66736D]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-xl">
+            <h2 className="mb-2 text-base font-semibold text-[#2C3E50]">确认禁用账号</h2>
+            <p className="mb-4 text-sm text-[#5B7496]">
               确定要禁用「{disableTarget.username}」（{disableTarget.email}）吗？
-              <span className="mt-1 block font-medium text-[#B35448]">
+              <span className="mt-1 block font-medium text-[#C4463E]">
                 禁用后该学生将立即无法登录，且当前登录态会被吊销。
               </span>
             </p>
@@ -930,11 +930,11 @@ export default function TeacherUsersPage() {
       {/* 启用账号二次确认 */}
       {enableTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8E4] bg-white p-6 shadow-xl">
-            <h2 className="mb-2 text-base font-semibold text-[#2F3A36]">确认启用账号</h2>
-            <p className="mb-4 text-sm text-[#66736D]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-xl">
+            <h2 className="mb-2 text-base font-semibold text-[#2C3E50]">确认启用账号</h2>
+            <p className="mb-4 text-sm text-[#5B7496]">
               确定要启用「{enableTarget.username}」（{enableTarget.email}）吗？
-              <span className="mt-1 block text-[#2F7D66]">启用后该学生可凭原密码正常登录。</span>
+              <span className="mt-1 block text-[#2E7D5B]">启用后该学生可凭原密码正常登录。</span>
             </p>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setEnableTarget(null)} className={BTN_SECONDARY}>
@@ -957,15 +957,15 @@ export default function TeacherUsersPage() {
       {/* 批量启用 / 禁用二次确认 */}
       {batchConfirm !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8E4] bg-white p-6 shadow-xl">
-            <h2 className="mb-2 text-base font-semibold text-[#2F3A36]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-xl">
+            <h2 className="mb-2 text-base font-semibold text-[#2C3E50]">
               确认批量{batchConfirm ? "禁用" : "启用"}
             </h2>
-            <p className="mb-4 text-sm text-[#66736D]">
-              将对已选中的 <strong className="text-[#25584B]">{selectedIds.length}</strong> 名学生执行
+            <p className="mb-4 text-sm text-[#5B7496]">
+              将对已选中的 <strong className="text-[#2B527F]">{selectedIds.length}</strong> 名学生执行
               「{batchConfirm ? "禁用" : "启用"}」操作。
               {batchConfirm && (
-                <span className="mt-1 block font-medium text-[#B35448]">
+                <span className="mt-1 block font-medium text-[#C4463E]">
                   被禁用学生的登录态将立即吊销。
                 </span>
               )}
@@ -991,11 +991,11 @@ export default function TeacherUsersPage() {
       {/* 重置密码二次确认 */}
       {resetConfirmTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8E4] bg-white p-6 shadow-xl">
-            <h2 className="mb-2 text-base font-semibold text-[#2F3A36]">确认重置密码</h2>
-            <p className="mb-4 text-sm text-[#66736D]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-xl">
+            <h2 className="mb-2 text-base font-semibold text-[#2C3E50]">确认重置密码</h2>
+            <p className="mb-4 text-sm text-[#5B7496]">
               确定要重置「{resetConfirmTarget.username}」（{resetConfirmTarget.email}）的密码吗？
-              <span className="mt-1 block font-medium text-[#B35448]">
+              <span className="mt-1 block font-medium text-[#C4463E]">
                 重置后将生成新的临时密码，旧登录态立即失效。
               </span>
             </p>
@@ -1032,11 +1032,11 @@ export default function TeacherUsersPage() {
       {/* 批量导入弹窗 */}
       {showImport && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-[#E2E8E4] bg-white p-6 shadow-xl">
+          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-[#2F3A36]">批量导入学生</h2>
-                <p className="mt-0.5 text-xs text-[#95A09B]">
+                <h2 className="text-base font-semibold text-[#2C3E50]">批量导入学生</h2>
+                <p className="mt-0.5 text-xs text-[#6B7E96]">
                   下载 CSV 模板填写后上传，自动创建学生账号并分配班级
                 </p>
               </div>
@@ -1044,16 +1044,16 @@ export default function TeacherUsersPage() {
                 type="button"
                 title="关闭"
                 onClick={() => setShowImport(false)}
-                className="rounded-lg p-1 text-[#95A09B] hover:bg-[#F1F4EE]"
+                className="rounded-lg p-1 text-[#6B7E96] hover:bg-[#EDF3FA]"
               >
                 <X size={16} />
               </button>
             </div>
 
             <div className="space-y-4 overflow-y-auto">
-              <div className="rounded-xl border border-[#EEF1ED] bg-[#F7FAF8] p-4">
+              <div className="rounded-xl border border-[#EDF3FA] bg-[#F7FAFE] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-sm font-medium text-[#25584B]">
+                  <div className="flex items-center gap-2 text-sm font-medium text-[#2B527F]">
                     <FileSpreadsheet size={16} /> CSV 模板列说明
                   </div>
                   <button
@@ -1064,7 +1064,7 @@ export default function TeacherUsersPage() {
                     <Download size={14} /> 下载 CSV 模板
                   </button>
                 </div>
-                <ul className="mt-2.5 space-y-1 text-xs text-[#66736D]">
+                <ul className="mt-2.5 space-y-1 text-xs text-[#5B7496]">
                   <li>• 必填：邮箱（不可重复）、姓名；选填：初始密码、班级</li>
                   <li>• 初始密码留空时自动生成临时密码，导入成功后可一键复制账号密码清单</li>
                   <li>• 班级填写班级名称（可多个，用顿号「、」分隔），须为当前教师名下班级；留空则不分配班级</li>
@@ -1081,7 +1081,7 @@ export default function TeacherUsersPage() {
                     setImportFile(e.target.files?.[0] ?? null);
                     setImportResult(null);
                   }}
-                  className="flex-1 rounded-xl border border-[#E2E8E4] bg-white px-3 py-2 text-sm text-[#3E4B45] file:mr-3 file:rounded-lg file:border-0 file:bg-[#E7F3EE] file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#2F7D66]"
+                  className="flex-1 rounded-xl border border-[#E1EAF6] bg-white px-3 py-2 text-sm text-[#2C3E50] file:mr-3 file:rounded-lg file:border-0 file:bg-[#E4F5EC] file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#2E7D5B]"
                 />
                 <button
                   type="button"
@@ -1095,9 +1095,9 @@ export default function TeacherUsersPage() {
               </div>
 
               {importResult && (
-                <div className="space-y-3 rounded-xl border border-[#E2E8E4] p-4">
+                <div className="space-y-3 rounded-xl border border-[#E1EAF6] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm font-medium text-[#25584B]">
+                    <p className="text-sm font-medium text-[#2B527F]">
                       导入结果：成功 {importResult.created} 人，失败 {importResult.failed} 人
                     </p>
                     {importResult.items.length > 0 && (
@@ -1112,10 +1112,10 @@ export default function TeacherUsersPage() {
                     )}
                   </div>
                   {importResult.items.length > 0 && (
-                    <div className="max-h-44 overflow-auto rounded-lg border border-[#EEF1ED]">
+                    <div className="max-h-44 overflow-auto rounded-lg border border-[#EDF3FA]">
                       <table className="w-full text-xs">
                         <thead>
-                          <tr className="bg-[#F7FAF8] text-left text-[#66736D]">
+                          <tr className="bg-[#F7FAFE] text-left text-[#5B7496]">
                             <th className="px-3 py-2 font-medium">姓名</th>
                             <th className="px-3 py-2 font-medium">邮箱</th>
                             <th className="px-3 py-2 font-medium">临时密码</th>
@@ -1124,13 +1124,13 @@ export default function TeacherUsersPage() {
                         </thead>
                         <tbody>
                           {importResult.items.map((item) => (
-                            <tr key={item.email} className="border-t border-[#EEF1ED]">
-                              <td className="px-3 py-2 text-[#2F3A36]">{item.username}</td>
-                              <td className="px-3 py-2 text-[#66736D]">{item.email}</td>
-                              <td className="px-3 py-2 font-mono font-semibold text-[#2F7D66]">
+                            <tr key={item.email} className="border-t border-[#EDF3FA]">
+                              <td className="px-3 py-2 text-[#2C3E50]">{item.username}</td>
+                              <td className="px-3 py-2 text-[#5B7496]">{item.email}</td>
+                              <td className="px-3 py-2 font-mono font-semibold text-[#2E7D5B]">
                                 {item.temporary_password}
                               </td>
-                              <td className="px-3 py-2 text-[#66736D]">
+                              <td className="px-3 py-2 text-[#5B7496]">
                                 {item.class_names.join("、") || "—"}
                               </td>
                             </tr>
@@ -1140,7 +1140,7 @@ export default function TeacherUsersPage() {
                     </div>
                   )}
                   {importResult.errors.length > 0 && (
-                    <div className="rounded-lg border border-[#F3CFCA] bg-[#FDE8E0] p-3 text-xs text-[#B35448]">
+                    <div className="rounded-lg border border-[#F2D0CB] bg-[#FBECEA] p-3 text-xs text-[#C4463E]">
                       <p className="mb-1 font-medium">失败明细：</p>
                       <ul className="space-y-0.5">
                         {importResult.errors.map((err, idx) => (
@@ -1167,11 +1167,11 @@ export default function TeacherUsersPage() {
       {/* 操作日志弹窗 */}
       {showLogs && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="flex max-h-[80vh] w-full max-w-3xl flex-col rounded-2xl border border-[#E2E8E4] bg-white p-6 shadow-xl">
+          <div className="flex max-h-[80vh] w-full max-w-3xl flex-col rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-[#2F3A36]">操作日志</h2>
-                <p className="mt-0.5 text-xs text-[#95A09B]">
+                <h2 className="text-base font-semibold text-[#2C3E50]">操作日志</h2>
+                <p className="mt-0.5 text-xs text-[#6B7E96]">
                   共 {logsTotal} 条，已展示最新 {logs.length} 条
                 </p>
               </div>
@@ -1196,13 +1196,13 @@ export default function TeacherUsersPage() {
             </div>
             <div className="overflow-auto">
               {logsLoading ? (
-                <p className="py-8 text-center text-sm text-[#95A09B]">加载中…</p>
+                <p className="py-8 text-center text-sm text-[#6B7E96]">加载中…</p>
               ) : logs.length === 0 ? (
-                <p className="py-8 text-center text-sm text-[#95A09B]">暂无操作记录</p>
+                <p className="py-8 text-center text-sm text-[#6B7E96]">暂无操作记录</p>
               ) : (
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[#EEF1ED] bg-[#F7FAF8] text-left text-xs text-[#66736D]">
+                    <tr className="border-b border-[#EDF3FA] bg-[#F7FAFE] text-left text-xs text-[#5B7496]">
                       <th className="px-3 py-2 font-medium">时间</th>
                       <th className="px-3 py-2 font-medium">操作人</th>
                       <th className="px-3 py-2 font-medium">操作</th>
@@ -1212,16 +1212,16 @@ export default function TeacherUsersPage() {
                   </thead>
                   <tbody>
                     {logs.map((log) => (
-                      <tr key={log.id} className="border-b border-[#EEF1ED] last:border-0">
-                        <td className="whitespace-nowrap px-3 py-2 text-xs text-[#66736D]">
+                      <tr key={log.id} className="border-b border-[#EDF3FA] last:border-0">
+                        <td className="whitespace-nowrap px-3 py-2 text-xs text-[#5B7496]">
                           {new Date(log.created_at).toLocaleString()}
                         </td>
                         <td className="px-3 py-2 text-xs">{log.operator_username ?? "—"}</td>
                         <td className="px-3 py-2 text-xs">{ACTION_LABELS[log.action] ?? log.action}</td>
-                        <td className="px-3 py-2 text-xs text-[#95A09B]">
+                        <td className="px-3 py-2 text-xs text-[#6B7E96]">
                           {log.target_user_id.slice(0, 8)}
                         </td>
-                        <td className="px-3 py-2 text-xs text-[#95A09B]">
+                        <td className="px-3 py-2 text-xs text-[#6B7E96]">
                           {Object.entries(log.detail ?? {})
                             .map(([k, v]) => `${k}=${Array.isArray(v) ? v.join("/") : v}`)
                             .join("，") || "—"}
