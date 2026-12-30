@@ -52,12 +52,6 @@ export default function TeacherAnalyticsPage() {
   // 加载结果三态：无权限（403）/ 加载失败 / 正常（含暂无数据）
   const [weakError, setWeakError] = useState<"" | "forbidden" | "failed">("");
 
-  // 学生成绩分析 Excel 报表模块
-  const [reportStudentCount, setReportStudentCount] = useState(60);
-  const [reportSeed, setReportSeed] = useState(20261229);
-  const [useMemberNames, setUseMemberNames] = useState(true);
-  const [reportExporting, setReportExporting] = useState(false);
-  const [reportExportMessage, setReportExportMessage] = useState("");
 
   const loadClasses = useCallback(async () => {
     try {
@@ -229,40 +223,6 @@ export default function TeacherAnalyticsPage() {
   // 报告内的薄弱考点（来自报告 payload），与下方班级实时诊断的 weakPoints state 区分
   const reportWeakPoints = payload?.weak_points ?? [];
   const lowQuestions = (payload?.question_score_rates ?? []).slice(0, 10);
-
-  async function handleExportGradeReport() {
-    setError("");
-    setReportExportMessage("");
-    setReportExporting(true);
-    const studentCount = Math.min(100, Math.max(10, Math.round(reportStudentCount) || 60));
-    try {
-      const { blob, filename } = await analyticsApi.downloadGradeReport({
-        class_id: activeClassId || undefined,
-        student_count: studentCount,
-        seed: reportSeed,
-        use_member_names: useMemberNames && members.length > 0,
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      setReportExportMessage(
-        `已生成「${filename}」：${studentCount} 名学生 × 8 科 × 期中/期末，含 5 个联动工作表、${studentCount * 50 + 312} 个联动公式、47 条条件格式与 5 张图表。`,
-      );
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "导出成绩分析报表失败");
-    } finally {
-      setReportExporting(false);
-    }
-  }
-
-  const maxCount = Math.max(1, ...Object.values(distribution));
-  const activeClassName =
-    classes.find((c) => c.id === activeClassId)?.name ?? "高一(1)班（演示）";
 
   return (
     <div className="space-y-6">
@@ -808,104 +768,6 @@ export default function TeacherAnalyticsPage() {
             )}
           </div>
         )}
-      </section>
-
-      {/* 学生成绩分析 Excel 报表（教师端学情分析导出模块） */}
-      <section className="rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 className="text-base font-semibold text-[#2B527F]">学生成绩分析 Excel 报表</h2>
-            <p className="mt-0.5 text-xs text-[#5B7496]">
-              基于期中 / 期末 8 科成绩生成 5 个公式联动工作表，含条件格式、雷达图与班级对比；
-              成绩为可复现模拟数据，下载后可直接覆盖「成绩录入」D:S 列录入真实成绩。
-            </p>
-          </div>
-          <button
-            type="button"
-            disabled={reportExporting}
-            onClick={() => void handleExportGradeReport()}
-            className="shrink-0 rounded-xl bg-[#2B527F] px-4 py-2 text-sm font-medium text-white hover:bg-[#24476F] disabled:opacity-60"
-          >
-            {reportExporting ? "生成中…" : "生成并下载 Excel 报表"}
-          </button>
-        </div>
-
-        {reportExportMessage && (
-          <p className="mt-4 rounded-xl bg-[#EAF1FB] px-4 py-3 text-sm text-[#2B527F]">
-            {reportExportMessage}
-          </p>
-        )}
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl bg-[#F7FAFE] px-4 py-3">
-            <p className="text-xs text-[#5B7496]">当前班级</p>
-            <p className="mt-1 truncate text-sm font-medium text-[#2B527F]">{activeClassName}</p>
-          </div>
-          <label className="rounded-xl bg-[#F7FAFE] px-4 py-3">
-            <span className="text-xs text-[#5B7496]">学生人数（10–100）</span>
-            <input
-              type="number"
-              min={10}
-              max={100}
-              value={reportStudentCount}
-              onChange={(e) => setReportStudentCount(Number(e.target.value))}
-              className="mt-1 w-full bg-transparent text-sm font-medium text-[#2B527F] outline-none"
-            />
-          </label>
-          <div className="rounded-xl bg-[#F7FAFE] px-4 py-3">
-            <span className="text-xs text-[#5B7496]">模拟数据批次（种子）</span>
-            <div className="mt-1 flex items-center gap-2">
-              <input
-                type="number"
-                min={1}
-                value={reportSeed}
-                onChange={(e) => setReportSeed(Number(e.target.value))}
-                className="w-full bg-transparent text-sm font-medium text-[#2B527F] outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setReportSeed((prev) => prev + 1)}
-                className="shrink-0 rounded-lg border border-[#E1EAF6] px-2 py-0.5 text-xs text-[#2C3E50] hover:bg-[#EAF1FB]"
-              >
-                换一批
-              </button>
-            </div>
-          </div>
-          <label className="flex items-center gap-2 rounded-xl bg-[#F7FAFE] px-4 py-3 text-sm text-[#2C3E50]">
-            <input
-              type="checkbox"
-              checked={useMemberNames && members.length > 0}
-              disabled={members.length === 0}
-              onChange={(e) => setUseMemberNames(e.target.checked)}
-              className="accent-[#3E72BE]"
-            />
-            <span>
-              优先使用班级成员姓名
-              <span className="block text-xs text-[#5B7496]">
-                {members.length > 0 ? `已读取 ${members.length} 人` : "该班级暂无成员，将使用模拟姓名"}
-              </span>
-            </span>
-          </label>
-        </div>
-
-        <div className="mt-5 grid gap-3 md:grid-cols-5">
-          {[
-            ["Sheet 1 · 成绩录入", "60 人 × 8 科期中/期末成绩，SUM 联动总分与变化，分数 0–100 数据验证"],
-            ["Sheet 2 · 排名表", "期末总分与 8 科单科排名，期中名次对比给出进退步，偏离均分辅助区"],
-            ["Sheet 3 · 统计分析", "均分、中位数、标准差、最高/最低分、及格率、优秀率与不及格人数"],
-            ["Sheet 4 · 学生画像", "排名、优劣势各 2 科、A–D 综合等级、文字评价与八科雷达图数据"],
-            ["Sheet 5 · 班级对比", "与同年级 2/3/4 班及年级均分、达标率对比，成绩四档分布"],
-          ].map(([title, desc]) => (
-            <div key={title} className="rounded-xl border border-[#E1EAF6] bg-[#FBFDFF] p-3">
-              <p className="text-xs font-semibold text-[#2B527F]">{title}</p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#5B7496]">{desc}</p>
-            </div>
-          ))}
-        </div>
-
-        <p className="mt-4 text-xs text-[#5B7496]">
-          格式：教育绿配色 · 成绩 ≥90 / &lt;60 与名次进退条件格式 · 首行首列冻结 + 自动筛选 · 5 张内置图表 · 全部指标公式联动
-        </p>
       </section>
 
       {view === "classroom" && (

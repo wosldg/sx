@@ -23,7 +23,6 @@ export const moduleNavItems: ModuleNavItem[] = [
   { label: "教案生成", path: "/teacher/lesson-plans", icon: "MessageSquareText", roles: ["teacher"] },
   { label: "学情分析", path: "/teacher/analytics", icon: "Award", roles: ["teacher"] },
   { label: "绩效校准", path: "/teacher/calibration", icon: "Scale", roles: ["teacher"] },
-  { label: "用户管理", path: "/teacher/users", icon: "Users", roles: ["teacher"] },
   // 学生端
   { label: "我的试卷", path: "/student/papers", icon: "FolderCheck", roles: ["student"] },
   { label: "错题本", path: "/student/notebook", icon: "Notebook", roles: ["student"] },
@@ -33,6 +32,7 @@ export const moduleNavItems: ModuleNavItem[] = [
   { label: "智能辅导", path: "/knowledge", icon: "MessageSquareText", roles: ["student", "admin"] },
   // 管理端
   { label: "知识库管理", path: "/admin/knowledge", icon: "Settings", roles: ["admin"] },
+  { label: "用户管理", path: "/admin/users", icon: "Users", roles: ["admin"] },
 ];
 
 export function isModuleVisibleForUser(

@@ -1,28 +1,38 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
   Menu,
   X,
   LogOut,
+  Users,
 } from "lucide-react";
 import { clsx } from "clsx";
 
 import { AuthGate } from "@/components/auth/AuthGate";
-import { useAuthStore } from "@/stores/auth-store";
+import { homeRouteFor, useAuthStore } from "@/stores/auth-store";
 
 const adminNavItems = [
   { label: "知识库管理", path: "/admin/knowledge", icon: <BookOpen size={20} /> },
+  { label: "用户管理", path: "/admin/users", icon: <Users size={20} /> },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  // 管理端仅管理员可进入，其他角色回到各自首页
+  useEffect(() => {
+    if (user && user.role !== "admin") {
+      router.replace(homeRouteFor(user));
+    }
+  }, [router, user]);
 
   const activePath = adminNavItems.find(
     (item) => pathname === item.path || pathname.startsWith(`${item.path}/`)
@@ -33,8 +43,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.replace("/login");
   };
 
+  const isAdmin = user?.role === "admin";
+
   return (
     <AuthGate>
+      {!isAdmin ? (
+        <div className="min-h-screen bg-[var(--color-bg)]" />
+      ) : (
       <div className="forge-admin-shell flex min-h-screen">
         {/* Sidebar */}
         <aside
@@ -112,7 +127,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <h1 className="text-lg font-bold text-[var(--color-text)]">管理后台</h1>
                 </div>
               </div>
-              <p className="text-sm text-[var(--color-text-secondary)]">高中数学知识库管理</p>
+              <p className="text-sm text-[var(--color-text-secondary)]">知识库与用户管理</p>
             </div>
             {/* Gradient accent bar */}
             <div className="h-[2px] w-full bg-gradient-to-r from-[#3E72BE] via-[#A9C8E8] to-[#3E72BE]" />
@@ -121,6 +136,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <main className="p-6">{children}</main>
         </div>
       </div>
+      )}
     </AuthGate>
   );
 }

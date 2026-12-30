@@ -10,7 +10,6 @@ import type {
   WorkbenchReport,
   WorkbenchSetting,
 } from "@/lib/api/analyticsWorkbench";
-import { DEMO_DATA } from "@/lib/analyticsDemoData";
 
 import {
   allPeriods,
@@ -289,17 +288,13 @@ function DataImportTab({ data, setting, curPeriod, mutate, notify, busy }: Share
 
       <Card
         title={`在线记录（${rows.length} / ${data.records.length}）`}
-        subtitle="所有修改即时写回线上表；清空演示数据仅删除标记为「演示」的记录，不动真实数据"
+        subtitle="所有修改即时写回线上表；仅展示本人录入 / 导入的真实数据"
         right={
           <div className="flex flex-wrap items-center gap-2">
             <Select value={filterPeriod} onChange={setFilterPeriod} options={periods.map((p) => ({ value: p, label: p }))} />
             <Select value={filterType} onChange={setFilterType} options={["全部", "成绩", "作业"].map((v) => ({ value: v, label: v }))} />
             <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="搜索学生 / 知识点"
               className="w-40 rounded-xl border border-[#E1EAF6] px-3 py-2 text-sm outline-none focus:border-[#3E72BE]" />
-            <button type="button" disabled={busy} onClick={() => void mutate(() => wbApi.purgeDemoData(), "已清空演示数据，真实数据保持不变")}
-              className="rounded-xl border border-[#D98B5F] px-3 py-2 text-xs text-[#C4463E] hover:bg-[#FBECEA] disabled:opacity-60">
-              清空演示数据
-            </button>
           </div>
         }
       >
@@ -324,7 +319,7 @@ function DataImportTab({ data, setting, curPeriod, mutate, notify, busy }: Share
                   <td className="px-3 py-2 text-[#2B527F]">{r.student_name}</td>
                   <td className="px-3 py-2 text-[#2C3E50]">{r.knowledge_name || "—"}</td>
                   <td className="px-3 py-2 text-[#2C3E50]">{r.score_rate === null ? "—" : `${fmt(r.score_rate, 0)}%`}</td>
-                  <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-xs ${r.source === "演示" ? "bg-[#F5E7D3] text-[#A66A12]" : "bg-[#EAF1FB] text-[#2B527F]"}`}>{r.source}</span></td>
+                  <td className="px-3 py-2"><span className="rounded-full bg-[#EAF1FB] px-2 py-0.5 text-xs text-[#2B527F]">{r.source}</span></td>
                   <td className="px-3 py-2">
                     <div className="flex gap-2 text-xs">
                       <button type="button" onClick={() => loadEdit(r)} className="text-[#3E72BE] hover:underline">编辑</button>
@@ -355,8 +350,13 @@ function MasteryTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: Shar
   const watch = rows.filter((r) => r.mastery >= setting.weak_line && r.mastery < setting.watch_line);
 
   async function saveThreshold(field: "weak_line" | "watch_line", value: number) {
-    if (!data.settings[0]) return;
-    await mutate(() => wbApi.updateWorkbenchItem("settings", data.settings[0].id, { [field]: value }), "阈值已保存并同步");
+    const patch = { [field]: value };
+    await mutate(
+      () => (data.settings[0]
+        ? wbApi.updateWorkbenchItem("settings", data.settings[0].id, patch)
+        : wbApi.createWorkbenchItems("settings", { ...setting, ...patch })),
+      "阈值已保存并同步",
+    );
   }
 
   return (
@@ -377,11 +377,11 @@ function MasteryTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: Shar
         right={
           <div className="flex flex-wrap items-center gap-3 text-xs text-[#5B7496]">
             <label>薄弱线 <input type="range" min={30} max={85} value={setting.weak_line}
-              disabled={busy || !data.settings[0]}
+              disabled={busy}
               onChange={(e) => void saveThreshold("weak_line", Number(e.target.value))} className="w-24 accent-[#3E72BE]" />
               <b className="text-[#2B527F]">{setting.weak_line}%</b></label>
             <label>关注线 <input type="range" min={45} max={95} value={setting.watch_line}
-              disabled={busy || !data.settings[0]}
+              disabled={busy}
               onChange={(e) => void saveThreshold("watch_line", Number(e.target.value))} className="w-24 accent-[#3E72BE]" />
               <b className="text-[#2B527F]">{setting.watch_line}%</b></label>
           </div>
@@ -475,8 +475,13 @@ function TierRemedyTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: S
   ];
 
   async function saveThreshold(field: "extend_line" | "basic_line", value: number) {
-    if (!data.settings[0]) return;
-    await mutate(() => wbApi.updateWorkbenchItem("settings", data.settings[0].id, { [field]: value }), "分层线已保存并同步");
+    const patch = { [field]: value };
+    await mutate(
+      () => (data.settings[0]
+        ? wbApi.updateWorkbenchItem("settings", data.settings[0].id, patch)
+        : wbApi.createWorkbenchItems("settings", { ...setting, ...patch })),
+      "分层线已保存并同步",
+    );
   }
 
   async function saveRemedy(stat: KnowledgeStat | undefined, row: (typeof rows)[number]) {
@@ -515,10 +520,10 @@ function TierRemedyTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: S
         subtitle="分层线可调，调整即时写回个人设置并重新分层"
         right={
           <div className="flex flex-wrap items-center gap-3 text-xs text-[#5B7496]">
-            <label>拓展线 <input type="range" min={70} max={98} value={setting.extend_line} disabled={busy || !data.settings[0]}
+            <label>拓展线 <input type="range" min={70} max={98} value={setting.extend_line} disabled={busy}
               onChange={(e) => void saveThreshold("extend_line", Number(e.target.value))} className="w-24 accent-[#3E72BE]" />
               <b className="text-[#2B527F]">{setting.extend_line}%</b></label>
-            <label>基础线 <input type="range" min={30} max={80} value={setting.basic_line} disabled={busy || !data.settings[0]}
+            <label>基础线 <input type="range" min={30} max={80} value={setting.basic_line} disabled={busy}
               onChange={(e) => void saveThreshold("basic_line", Number(e.target.value))} className="w-24 accent-[#3E72BE]" />
               <b className="text-[#2B527F]">{setting.basic_line}%</b></label>
           </div>
@@ -771,8 +776,12 @@ function SettingsTab({ data, setting, mutate, busy }: SharedProps) {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!data.settings[0]) return;
-    await mutate(() => wbApi.updateWorkbenchItem("settings", data.settings[0].id, draft), "个人设置已保存并同步");
+    await mutate(
+      () => (data.settings[0]
+        ? wbApi.updateWorkbenchItem("settings", data.settings[0].id, draft)
+        : wbApi.createWorkbenchItems("settings", draft)),
+      "个人设置已保存并同步",
+    );
   }
 
   return (
@@ -840,47 +849,6 @@ export default function AnalyticsWorkbench() {
   const load = useCallback(async () => {
     try {
       const fresh = await wbApi.bootstrapWorkbench();
-      if (fresh.settings.length === 0) {
-        // 演示数据同样去掉考点编码与出勤率，保证首次打开即为当前字段口径
-        const cleanDemo = {
-          ...DEMO_DATA,
-          records: DEMO_DATA.records
-            .filter((r) => r.data_type !== "出勤")
-            .map((r) => ({
-              period: r.period,
-              data_type: r.data_type,
-              student_name: r.student_name,
-              class_name: r.class_name,
-              knowledge_name: r.knowledge_name,
-              theme: r.theme,
-              score_rate: r.score_rate,
-              note: r.note,
-              source: r.source,
-              recorded_at: r.recorded_at,
-            })),
-          knowledge: DEMO_DATA.knowledge
-            .map((r) => ({
-              period: r.period,
-              knowledge_name: r.knowledge_name,
-              theme: r.theme,
-              mastery: r.mastery,
-              prev_mastery: r.prev_mastery,
-              delta: r.delta,
-              weak_level: r.weak_level,
-              remedy_advice: r.remedy_advice,
-              remedy_status: r.remedy_status,
-              source: r.source,
-              updated_label: r.updated_label,
-            })),
-        };
-        const seeded = await wbApi.seedDemoData(cleanDemo);
-        if (seeded.seeded) {
-          const again = await wbApi.bootstrapWorkbench();
-          setData(again);
-          setSyncState("ok");
-          return again;
-        }
-      }
       setData(fresh);
       setSyncState("ok");
       return fresh;
