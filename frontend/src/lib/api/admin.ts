@@ -245,9 +245,9 @@ export interface KnowledgeDetail {
   job_id: string;
   job_name: string;
   version: string;
-  skills_data: any[];
-  levels_data: Record<string, any>;
-  meta_data: Record<string, any>;
+  skills_data: unknown[];
+  levels_data: Record<string, unknown>;
+  meta_data: Record<string, unknown>;
   status: string;
   created_by: string | null;
   created_at: string;

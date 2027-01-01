@@ -59,9 +59,11 @@ LESSON_TYPE_GUIDES: dict[str, dict[str, Any]] = {
 
 
 # 内置教案模板库目录（同仓库 lesson_plan_templates/），可通过环境变量覆盖
+from app.core.paths import project_root
+
 _TEMPLATE_DIR = Path(
     os.environ.get("LESSON_PLAN_TEMPLATE_DIR")
-    or (Path(__file__).resolve().parents[3] / "lesson_plan_templates")
+    or (project_root() / "lesson_plan_templates")
 )
 # 允许上传的模板格式与大小上限
 _UPLOADABLE_FORMATS = {"docx", "md", "txt"}

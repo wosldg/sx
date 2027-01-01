@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Check, FileText } from "lucide-react";
 
 import * as lessonPlanApi from "@/lib/api/lessonPlan";
 import type { LessonPlan, LessonPlanTemplate } from "@/lib/api/lessonPlan";
@@ -79,7 +80,7 @@ function AssistantAvatar({ size = 30 }: { size?: number }) {
   return (
     <div
       style={{ width: size, height: size }}
-      className="flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5a9e8e] to-[#3d7a6c] text-white shadow-sm"
+      className="flex shrink-0 items-center justify-center rounded-full bg-[#3E72BE] text-white"
       aria-hidden
     >
       <svg
@@ -101,7 +102,7 @@ function AssistantAvatar({ size = 30 }: { size?: number }) {
 
 function CheckIcon() {
   return (
-    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#5a9e8e] text-white">
+    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#3E72BE] text-white">
       <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
         <polyline points="20 6 9 17 4 12" />
       </svg>
@@ -132,12 +133,12 @@ function ProgressRing({ current, total, done }: { current: number; total: number
   const c = 2 * Math.PI * r;
   const percent = Math.min(100, Math.max(0, Math.round((current / total) * 100)));
   const offset = c * (1 - percent / 100);
-  const color = done ? "#38a169" : "#5a9e8e";
+  const color = done ? "#2E7D5B" : "#3E72BE";
   return (
     <div className="group relative flex shrink-0 flex-col items-center">
       <div className="relative h-12 w-12 sm:h-14 sm:w-14">
         <svg width="100%" height="100%" viewBox="0 0 44 44" className="-rotate-90">
-          <circle cx="22" cy="22" r={r} fill="none" stroke="#e1ede7" strokeWidth={stroke} />
+          <circle cx="22" cy="22" r={r} fill="none" stroke="#E1EAF6" strokeWidth={stroke} />
           <circle
             cx="22"
             cy="22"
@@ -152,44 +153,44 @@ function ProgressRing({ current, total, done }: { current: number; total: number
           />
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center leading-none">
-          <span className="text-[10px] font-semibold tabular-nums text-[#25584B] sm:text-[11px]">
+          <span className="text-xs font-semibold tabular-nums text-[#2B527F] sm:text-xs">
             {current}/{total}
           </span>
-          <span className={`mt-0.5 text-[9px] font-semibold tabular-nums ${done ? "text-[#38a169]" : "text-[#5a9e8e]"}`}>
+          <span className={`mt-0.5 text-xs font-semibold tabular-nums ${done ? "text-[#2E7D5B]" : "text-[#3E72BE]"}`}>
             {percent}%
           </span>
         </div>
       </div>
       {done ? (
-        <span className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-[10px] font-medium text-[#38a169]">
+        <span className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium text-[#2E7D5B]">
           <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round">
             <polyline points="20 6 9 17 4 12" />
           </svg>
           已完成
         </span>
       ) : (
-        <span className="mt-1 whitespace-nowrap text-[10px] text-[#7A9A92]">
+        <span className="mt-1 whitespace-nowrap text-xs text-[#5B7496]">
           信息采集完成度
         </span>
       )}
       {/* 悬停浮层：四项状态 */}
-      <div className="pointer-events-none absolute right-0 top-full z-30 mt-2 w-44 rounded-xl bg-white/95 p-2.5 opacity-0 shadow-[0_8px_24px_rgba(37,88,75,0.14)] backdrop-blur transition-opacity duration-150 group-hover:opacity-100">
+      <div className="pointer-events-none absolute right-0 top-full z-30 mt-2 w-44 rounded-xl bg-white/95 p-2.5 opacity-0 shadow-[0_8px_24px_rgba(43,82,127,0.14)] backdrop-blur transition-opacity duration-150 group-hover:opacity-100">
         <ul className="space-y-1.5">
           {STEPS.map((k, i) => {
             const ok = done || i < current;
             return (
-              <li key={k} className="flex items-center gap-1.5 text-[11px]">
+              <li key={k} className="flex items-center gap-1.5 text-xs">
                 {ok ? (
-                  <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#38a169] text-white">
+                  <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#2E7D5B] text-white">
                     <svg width={9} height={9} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                   </span>
                 ) : (
-                  <span className="ml-[4px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#cfd9d4]" />
+                  <span className="ml-[4px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#D7E5F7]" />
                 )}
-                <span className={ok ? "text-[#25584B]" : "text-[#8fa9a1]"}>{RING_LABELS[k]}</span>
-                <span className={`ml-auto ${ok ? "font-medium text-[#38a169]" : "text-[#9bb3ac]"}`}>
+                <span className={ok ? "text-[#2B527F]" : "text-[#6B7E96]"}>{RING_LABELS[k]}</span>
+                <span className={`ml-auto ${ok ? "font-medium text-[#2E7D5B]" : "text-[#8AA0BC]"}`}>
                   {ok ? "已完成" : "待确认"}
                 </span>
               </li>
@@ -229,10 +230,10 @@ function AnswerCard({
     valueText = answers.template_name || "默认结构（未选模板）";
   }
   return (
-    <div className="ml-[36px] flex w-fit max-w-[calc(100%-36px)] flex-wrap items-center gap-1.5 rounded-full bg-[#e9f5f0] px-2.5 py-1 text-xs shadow-[0_1px_6px_rgba(37,88,75,0.06)]">
+    <div className="ml-[36px] flex w-fit max-w-[calc(100%-36px)] flex-wrap items-center gap-1.5 rounded-full bg-[#EAF1FB] px-2.5 py-1 text-xs shadow-[0_1px_6px_rgba(43,82,127,0.06)]">
       <CheckIcon />
-      <span className="shrink-0 font-medium text-[#4a8e7e]">{stepLabel(step)}</span>
-      <span className="min-w-0 max-w-full truncate text-[#25584B]" title={valueText}>
+      <span className="shrink-0 font-medium text-[#335FA3]">{stepLabel(step)}</span>
+      <span className="min-w-0 max-w-full truncate text-[#2B527F]" title={valueText}>
         {valueText}
       </span>
       <button
@@ -240,7 +241,7 @@ function AnswerCard({
         onClick={onEdit}
         title={`修改${stepLabel(step)}`}
         aria-label={`修改${stepLabel(step)}`}
-        className="ml-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#5a9e8e] transition hover:bg-white/80 hover:text-[#25584B]"
+        className="ml-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#3E72BE] transition hover:bg-white/80 hover:text-[#2B527F]"
       >
         <PencilIcon />
       </button>
@@ -261,15 +262,15 @@ function SummaryRow({
   editLabel?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-[#edf4f0] py-2 last:border-b-0">
-      <dt className="shrink-0 text-xs text-[#7A9A92]">{label}</dt>
+    <div className="flex items-start justify-between gap-3 border-b border-[#EDF3FA] py-2 last:border-b-0">
+      <dt className="shrink-0 text-xs text-[#5B7496]">{label}</dt>
       <dd className="flex min-w-0 items-center justify-end gap-2 text-right">
-        <span className="truncate text-sm text-[#25584B]">{value}</span>
+        <span className="truncate text-sm text-[#2B527F]">{value}</span>
         {onEdit && (
           <button
             type="button"
             onClick={onEdit}
-            className="shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium text-[#5a9e8e] transition hover:bg-[#e8f5f1]"
+            className="shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium text-[#3E72BE] transition hover:bg-[#EAF1FB]"
           >
             {editLabel}
           </button>
@@ -695,16 +696,16 @@ export default function TeacherLessonPlansPage() {
   const chipClass = (active: boolean) =>
     `rounded-full px-3 py-1 text-xs transition ${
       active
-        ? "bg-[#d8efe6] font-medium text-[#25584B] shadow-[0_1px_5px_rgba(37,88,75,0.08)]"
-        : "bg-white/90 text-[#3A6B5E] shadow-[0_1px_4px_rgba(37,88,75,0.06)] hover:bg-[#e8f5f1]"
+        ? "bg-[#DCE8F8] font-medium text-[#2B527F] shadow-[0_1px_5px_rgba(43,82,127,0.08)]"
+        : "bg-white/90 text-[#2C3E50] shadow-[0_1px_4px_rgba(43,82,127,0.06)] hover:bg-[#EAF1FB]"
     }`;
 
   const fieldClass =
-    "min-w-0 rounded-xl bg-white/95 px-3 py-2 text-sm outline-none ring-1 ring-[#e1ede7] transition focus:ring-2 focus:ring-[#5a9e8e]/40";
+    "min-w-0 rounded-xl bg-white/95 px-3 py-2 text-sm outline-none ring-1 ring-[#E1EAF6] transition focus:ring-2 focus:ring-[#3E72BE]/40";
   const primaryBtnClass =
-    "rounded-xl bg-[#5a9e8e] px-4 py-2 text-sm font-medium text-white shadow-[0_2px_8px_rgba(90,158,142,0.25)] transition hover:bg-[#4a8e7e] active:scale-[0.98]";
+    "rounded-xl bg-[#3E72BE] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#335FA3] active:scale-[0.98]";
   const softBtnClass =
-    "rounded-xl bg-white/90 px-4 py-2 text-sm text-[#3A6B5E] shadow-[0_1px_4px_rgba(37,88,75,0.06)] transition hover:bg-[#e8f5f1]";
+    "rounded-xl bg-white/90 px-4 py-2 text-sm text-[#2C3E50] shadow-[0_1px_4px_rgba(43,82,127,0.06)] transition hover:bg-[#EAF1FB]";
 
   // 当前步的快捷输入区（紧跟在助手提问气泡之后，嵌在聊天流内）
   const renderStepInput = () => {
@@ -713,7 +714,7 @@ export default function TeacherLessonPlansPage() {
     const step = STEPS[idx];
 
     const wrapper = (children: React.ReactNode) => (
-      <div className="ml-[36px] w-[calc(100%-36px)] min-w-0 rounded-2xl rounded-tl-sm bg-white/90 p-3.5 shadow-[0_2px_10px_rgba(37,88,75,0.06)]">
+      <div className="ml-[36px] w-[calc(100%-36px)] min-w-0 rounded-2xl rounded-tl-sm bg-white/90 p-3.5 shadow-[0_2px_10px_rgba(43,82,127,0.06)]">
         {children}
       </div>
     );
@@ -764,7 +765,7 @@ export default function TeacherLessonPlansPage() {
     if (step === "knowledge") {
       return wrapper(
         <div className="space-y-3">
-          <p className="text-[11px] text-[#7A9A92]">
+          <p className="text-xs text-[#5B7496]">
             {topic.trim()
               ? `以下可选项围绕授课课题「${topic.trim()}」推荐，可在下方自定义补充`
               : "请先在上方填写授课课题，系统将据此推荐相关知识点"}
@@ -777,7 +778,7 @@ export default function TeacherLessonPlansPage() {
                 onClick={() => toggleKp(k)}
                 className={chipClass(kpSelected.includes(k))}
               >
-                {kpSelected.includes(k) ? "✓ " : ""}
+                {kpSelected.includes(k) && <Check size={12} className="mr-1 inline" aria-hidden="true" />}
                 {k}
               </button>
             ))}
@@ -787,13 +788,13 @@ export default function TeacherLessonPlansPage() {
               {kpSelected.map((k) => (
                 <span
                   key={k}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#e8f5f1] px-2.5 py-0.5 text-xs text-[#25584B]"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#EAF1FB] px-2.5 py-0.5 text-xs text-[#2B527F]"
                 >
                   {k}
                   <button
                     type="button"
                     onClick={() => toggleKp(k)}
-                    className="text-[#7A9A92] hover:text-[#C0563E]"
+                    className="text-[#5B7496] hover:text-[#C4463E]"
                     aria-label={`移除 ${k}`}
                   >
                     ×
@@ -828,7 +829,7 @@ export default function TeacherLessonPlansPage() {
               <button
                 type="button"
                 onClick={() => editStep(stepIndex - 1)}
-                className="text-xs text-[#7A9A92] underline-offset-2 hover:text-[#3A6B5E] hover:underline"
+                className="text-xs text-[#5B7496] underline-offset-2 hover:text-[#2C3E50] hover:underline"
               >
                 ← 上一步
               </button>
@@ -868,7 +869,7 @@ export default function TeacherLessonPlansPage() {
             onChange={(e) => setClassLevelDraft(e.target.value)}
           />
           <div>
-            <span className="mb-1 block text-xs text-[#7A9A92]">
+            <span className="mb-1 block text-xs text-[#5B7496]">
               关联真实班级（可选，注入学情）
             </span>
             <select
@@ -889,7 +890,7 @@ export default function TeacherLessonPlansPage() {
               <button
                 type="button"
                 onClick={() => editStep(stepIndex - 1)}
-                className="text-xs text-[#7A9A92] underline-offset-2 hover:text-[#3A6B5E] hover:underline"
+                className="text-xs text-[#5B7496] underline-offset-2 hover:text-[#2C3E50] hover:underline"
               >
                 ← 上一步
               </button>
@@ -914,11 +915,11 @@ export default function TeacherLessonPlansPage() {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="rounded-xl bg-[#d8efe6] px-4 py-2 text-sm font-medium text-[#25584B] shadow-[0_1px_5px_rgba(37,88,75,0.08)] transition hover:bg-[#c9e8dd] disabled:opacity-60"
+            className="rounded-xl bg-[#DCE8F8] px-4 py-2 text-sm font-medium text-[#2B527F] shadow-[0_1px_5px_rgba(43,82,127,0.08)] transition hover:bg-[#CFE0F5] disabled:opacity-60"
           >
             {uploading ? "上传中…" : "上传学校模板"}
           </button>
-          <span className="text-xs text-[#7A9A92]">支持 .docx / .md / .txt</span>
+          <span className="text-xs text-[#5B7496]">支持 .docx / .md / .txt</span>
           <input
             ref={fileInputRef}
             type="file"
@@ -938,7 +939,7 @@ export default function TeacherLessonPlansPage() {
           </button>
         </div>
         {templatesLoading ? (
-          <p className="text-sm text-[#7A9A92]">加载模板库…</p>
+          <p className="text-sm text-[#5B7496]">加载模板库…</p>
         ) : (
           <div className="grid max-h-64 gap-2 overflow-auto pr-1 sm:grid-cols-2">
             {templates.map((t) => (
@@ -948,26 +949,26 @@ export default function TeacherLessonPlansPage() {
                 onClick={() => pickTemplate(t)}
                 className={`rounded-xl p-3 text-left transition ${
                   answers.template_id === t.id
-                    ? "bg-[#e1f2eb] shadow-[0_1px_6px_rgba(37,88,75,0.1)]"
-                    : "bg-white/90 shadow-[0_1px_4px_rgba(37,88,75,0.06)] hover:bg-[#eef7f3]"
+                    ? "bg-[#EAF1FB] shadow-[0_1px_6px_rgba(43,82,127,0.1)]"
+                    : "bg-white/90 shadow-[0_1px_4px_rgba(43,82,127,0.06)] hover:bg-[#F2F7FD]"
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <span className="truncate font-medium text-[#25584B]">{t.name}</span>
+                  <span className="truncate font-medium text-[#2B527F]">{t.name}</span>
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
                       t.is_builtin
-                        ? "bg-[#eef4f1] text-[#7A9A92]"
-                        : "bg-[#fff4e6] text-[#b07a2e]"
+                        ? "bg-[#EDF3FA] text-[#5B7496]"
+                        : "bg-[#FBF3DF] text-[#A66A12]"
                     }`}
                   >
                     {t.is_builtin ? "内置" : "上传"}
                   </span>
                 </div>
                 {t.description && (
-                  <p className="mt-1 line-clamp-2 text-xs text-[#7A9A92]">{t.description}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-[#5B7496]">{t.description}</p>
                 )}
-                <p className="mt-1 text-[11px] text-[#7A9A92]">
+                <p className="mt-1 text-xs text-[#5B7496]">
                   {t.chapters.length > 0
                     ? `${t.chapters.length} 章：${t.chapters
                         .slice(0, 3)
@@ -984,7 +985,7 @@ export default function TeacherLessonPlansPage() {
             <button
               type="button"
               onClick={() => editStep(stepIndex - 1)}
-              className="text-xs text-[#7A9A92] underline-offset-2 hover:text-[#3A6B5E] hover:underline"
+              className="text-xs text-[#5B7496] underline-offset-2 hover:text-[#2C3E50] hover:underline"
             >
               ← 上一步
             </button>
@@ -1005,10 +1006,10 @@ export default function TeacherLessonPlansPage() {
         >
           {m.role === "assistant" && <AssistantAvatar size={28} />}
           <div
-            className={`max-w-[70%] min-w-0 break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-[0_1px_6px_rgba(37,88,75,0.06)] ${
+            className={`max-w-[70%] min-w-0 break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-[0_1px_6px_rgba(43,82,127,0.06)] ${
               m.role === "user"
-                ? "rounded-tr-sm bg-[#5a9e8e] text-white"
-                : "rounded-tl-sm bg-white/95 text-[#25584B]"
+                ? "rounded-tr-sm bg-[#3E72BE] text-white"
+                : "rounded-tl-sm bg-white/95 text-[#2B527F]"
             }`}
           >
             {m.text}
@@ -1039,14 +1040,14 @@ export default function TeacherLessonPlansPage() {
       <style>{PREVIEW_CSS}</style>
       <style>{MOBILE_SHELL_CSS}</style>
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold text-[#25584B]">教案生成</h1>
-        <p className="mt-1 text-sm text-[#7A9A92]">
+        <h1 className="text-2xl font-bold text-[#2B527F]">教案生成</h1>
+        <p className="mt-1 text-sm text-[#5B7496]">
           通过对话依次确认课时、知识点、班级层次与模板，汇总后一键生成结构化教案。
         </p>
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-[#FDE8E0] px-4 py-3 text-sm text-[#C0563E]">
+        <p role="alert" className="rounded-xl bg-[#FBECEA] px-4 py-3 text-sm text-[#C4463E]">
           {error}
         </p>
       )}
@@ -1054,12 +1055,12 @@ export default function TeacherLessonPlansPage() {
       {/* 基础信息：始终可编辑 */}
       <div
         ref={topRef}
-        className="min-w-0 rounded-2xl bg-[#f2f8f5] p-4 shadow-[0_2px_12px_rgba(37,88,75,0.05)] sm:p-5"
+        className="min-w-0 rounded-2xl bg-[#F2F7FD] p-4 shadow-[0_2px_12px_rgba(43,82,127,0.05)] sm:p-5"
       >
         <div className="space-y-2.5">
           <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
             <label className="min-w-0">
-              <span className="mb-1 block text-xs font-medium text-[#3A6B5E]">授课课题</span>
+              <span className="mb-1 block text-xs font-medium text-[#2C3E50]">授课课题</span>
               <input
                 required
                 className={`w-full ${fieldClass}`}
@@ -1068,7 +1069,7 @@ export default function TeacherLessonPlansPage() {
               />
             </label>
             <label className="min-w-0">
-              <span className="mb-1 block text-xs font-medium text-[#3A6B5E]">课型</span>
+              <span className="mb-1 block text-xs font-medium text-[#2C3E50]">课型</span>
               <select
                 className={`w-full ${fieldClass}`}
                 value={lessonType}
@@ -1088,15 +1089,15 @@ export default function TeacherLessonPlansPage() {
       </div>
 
       {/* 对话式确认面板：居中限宽 860px */}
-      <div className="mx-auto flex w-full max-w-[860px] min-w-0 flex-col overflow-hidden rounded-2xl bg-[#f2f8f5] shadow-[0_4px_20px_rgba(37,88,75,0.06)]">
+      <div className="mx-auto flex w-full max-w-[860px] min-w-0 flex-col overflow-hidden rounded-2xl bg-[#F2F7FD] shadow-[0_4px_20px_rgba(43,82,127,0.06)]">
         {/* 顶部：头像 + 标题 + 进度条 */}
-        <div className="shrink-0 bg-[#e9f4ef]/80 px-4 py-3 shadow-[0_1px_0_rgba(37,88,75,0.06)] sm:px-6">
+        <div className="shrink-0 bg-[#EDF3FA]/80 px-4 py-3 shadow-[0_1px_0_rgba(43,82,127,0.06)] sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <AssistantAvatar size={38} />
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-semibold text-[#25584B]">教案生成助手</h2>
-                <p className="truncate text-[11px] text-[#7A9A92]">
+                <h2 className="truncate text-sm font-semibold text-[#2B527F]">教案生成助手</h2>
+                <p className="truncate text-xs text-[#5B7496]">
                   引导式确认 · {done ? "已完成全部信息确认" : `第 ${stepIndex + 1} / ${STEPS.length} 步`}
                 </p>
               </div>
@@ -1106,7 +1107,7 @@ export default function TeacherLessonPlansPage() {
               <button
                 type="button"
                 onClick={restartConversation}
-                className="shrink-0 rounded-lg bg-white/85 px-3 py-1.5 text-xs text-[#3A6B5E] shadow-[0_1px_4px_rgba(37,88,75,0.06)] transition hover:bg-white hover:text-[#25584B]"
+                className="shrink-0 rounded-lg bg-white/85 px-3 py-1.5 text-xs text-[#2C3E50] shadow-[0_1px_4px_rgba(43,82,127,0.06)] transition hover:bg-white hover:text-[#2B527F]"
               >
                 重新对话
               </button>
@@ -1117,7 +1118,7 @@ export default function TeacherLessonPlansPage() {
         {/* 聊天流：底部留白，避免固定操作栏遮住汇总卡最后一行 */}
         <div
           ref={chatRef}
-          className="flex-1 overflow-y-auto overflow-x-hidden bg-[#f7fbf9] px-4 pb-10 pt-4 sm:px-6"
+          className="flex-1 overflow-y-auto overflow-x-hidden bg-[#F7FAFE] px-4 pb-10 pt-4 sm:px-6"
           style={{ maxHeight: "56vh", minHeight: "320px" }}
         >
           <div className="mx-auto w-full max-w-[780px] space-y-3">
@@ -1125,16 +1126,16 @@ export default function TeacherLessonPlansPage() {
             {!done && renderStepInput()}
 
             {done && (
-              <div className="ml-[36px] w-[calc(100%-36px)] min-w-0 rounded-2xl bg-white/95 p-4 shadow-[0_2px_12px_rgba(37,88,75,0.07)]">
+              <div className="ml-[36px] w-[calc(100%-36px)] min-w-0 rounded-2xl bg-white/95 p-4 shadow-[0_2px_12px_rgba(43,82,127,0.07)]">
                 <div className="mb-1 flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#5a9e8e] text-white">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#3E72BE] text-white">
                     <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                   </span>
-                  <h3 className="text-sm font-semibold text-[#25584B]">信息汇总 · 请确认</h3>
+                  <h3 className="text-sm font-semibold text-[#2B527F]">信息汇总 · 请确认</h3>
                 </div>
-                <p className="mb-2 text-[11px] text-[#7A9A92]">
+                <p className="mb-2 text-xs text-[#5B7496]">
                   核对无误后点底部「确认生成」，任意一项都可单独修改。
                 </p>
                 <dl>
@@ -1187,16 +1188,16 @@ export default function TeacherLessonPlansPage() {
 
         {/* 底部固定操作栏：仅四步完成后显示确认生成 */}
         {done && (
-          <div className="sticky bottom-0 shrink-0 bg-[#e9f4ef]/95 px-4 py-3 shadow-[0_-2px_10px_rgba(37,88,75,0.06)] backdrop-blur sm:px-6">
+          <div className="sticky bottom-0 shrink-0 bg-[#EDF3FA]/95 px-4 py-3 shadow-[0_-2px_10px_rgba(43,82,127,0.06)] backdrop-blur sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-[#7A9A92]">
+              <span className="text-xs text-[#5B7496]">
                 共 {STEPS.length} 步已确认 · 点击后才会调用生成接口
               </span>
               <button
                 type="button"
                 onClick={() => void handleGenerate()}
                 disabled={loading}
-                className="shrink-0 rounded-xl bg-[#5a9e8e] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_2px_10px_rgba(90,158,142,0.28)] transition hover:bg-[#4a8e7e] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                className="shrink-0 rounded-xl bg-[#3E72BE] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_2px_10px_rgba(62,114,190,0.28)] transition hover:bg-[#335FA3] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? "生成中…" : "确认生成"}
               </button>
@@ -1207,10 +1208,10 @@ export default function TeacherLessonPlansPage() {
 
       {/* 历史 + 预览/导出 */}
       <div className="grid min-w-0 gap-5 lg:grid-cols-3">
-        <section className="min-w-0 rounded-2xl bg-[#f2f8f5] p-5 shadow-[0_2px_12px_rgba(37,88,75,0.05)]">
+        <section className="min-w-0 rounded-2xl bg-[#F2F7FD] p-5 shadow-[0_2px_12px_rgba(43,82,127,0.05)]">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-[#25584B]">历史教案</h2>
-            <span className="text-xs text-[#7A9A92]">{filteredPlans.length} 份</span>
+            <h2 className="type-section text-[#2B527F]">历史教案</h2>
+            <span className="text-xs text-[#5B7496]">{filteredPlans.length} 份</span>
           </div>
           <input
             className={`mb-3 w-full ${fieldClass}`}
@@ -1219,7 +1220,7 @@ export default function TeacherLessonPlansPage() {
             onChange={(e) => setPlanSearch(e.target.value)}
           />
           {filteredPlans.length === 0 ? (
-            <p className="text-sm text-[#7A9A92]">
+            <p className="text-sm text-[#5B7496]">
               {plans.length === 0 ? "暂无教案。" : "未找到匹配的教案。"}
             </p>
           ) : (
@@ -1234,8 +1235,8 @@ export default function TeacherLessonPlansPage() {
                 return (
                   <li
                     key={plan.id}
-                    className={`rounded-xl px-3 py-2 shadow-[0_1px_4px_rgba(37,88,75,0.05)] transition ${
-                      isActive ? "bg-[#e1f2eb]" : "bg-white/85 hover:bg-[#eef7f3]"
+                    className={`rounded-xl px-3 py-2 shadow-[0_1px_4px_rgba(43,82,127,0.05)] transition ${
+                      isActive ? "bg-[#EAF1FB]" : "bg-white/85 hover:bg-[#F2F7FD]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -1245,14 +1246,14 @@ export default function TeacherLessonPlansPage() {
                         className="min-w-0 flex-1 text-left"
                       >
                         <div className="flex items-center gap-2">
-                          <span className="truncate font-medium text-[#25584B]">
+                          <span className="truncate font-medium text-[#2B527F]">
                             {plan.topic}
                           </span>
-                          <span className="shrink-0 text-xs text-[#7A9A92]">
+                          <span className="shrink-0 text-xs text-[#5B7496]">
                             {plan.lesson_type}
                           </span>
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#7A9A92]">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5B7496]">
                           <span>{formatDateTime(plan.created_at)}</span>
                           {hours && <span>· {hours} 课时</span>}
                           {level && <span>· {level}</span>}
@@ -1264,7 +1265,7 @@ export default function TeacherLessonPlansPage() {
                         onClick={() => void handleDeletePlan(plan.id)}
                         disabled={isDeleting}
                         title="删除教案"
-                        className="shrink-0 rounded-md px-1.5 py-0.5 text-xs text-[#b07070] transition hover:bg-[#fbeaea] disabled:opacity-50"
+                        className="shrink-0 rounded-md px-1.5 py-0.5 text-xs text-[#C4463E] transition hover:bg-[#FBECEA] disabled:opacity-50"
                       >
                         {isDeleting ? "…" : "删除"}
                       </button>
@@ -1276,21 +1277,21 @@ export default function TeacherLessonPlansPage() {
           )}
         </section>
 
-        <section className="no-print min-w-0 rounded-2xl bg-[#f2f8f5] p-5 shadow-[0_2px_12px_rgba(37,88,75,0.05)] lg:col-span-2">
+        <section className="no-print min-w-0 rounded-2xl bg-[#F2F7FD] p-5 shadow-[0_2px_12px_rgba(43,82,127,0.05)] lg:col-span-2">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-base font-semibold text-[#25584B]">教案预览</h2>
+              <h2 className="type-section text-[#2B527F]">教案预览</h2>
               {selected && (
-                <div className="flex rounded-lg bg-white/85 p-0.5 shadow-[0_1px_4px_rgba(37,88,75,0.06)]">
+                <div className="flex rounded-xl bg-[#EDF3FA] p-1">
                   {(["doc", "md"] as const).map((v) => (
                     <button
                       key={v}
                       type="button"
                       onClick={() => setView(v)}
-                      className={`rounded-md px-3 py-1 text-xs font-medium transition ${
+                      className={`rounded-lg px-3 py-1 text-xs transition-colors ${
                         view === v
-                          ? "bg-[#5a9e8e] text-white"
-                          : "text-[#3A6B5E] hover:bg-[#e8f5f1]"
+                          ? "bg-white font-semibold text-[#2B527F] shadow-[var(--shadow-card)]"
+                          : "text-[#5B7496] hover:text-[#2B527F]"
                       }`}
                     >
                       {v === "doc" ? "教案文档版" : "Markdown 版"}
@@ -1304,7 +1305,7 @@ export default function TeacherLessonPlansPage() {
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="rounded-xl bg-white/90 px-4 py-1.5 text-sm text-[#3A6B5E] shadow-[0_1px_4px_rgba(37,88,75,0.06)] transition hover:bg-[#e8f5f1]"
+                  className="rounded-xl bg-white/90 px-4 py-1.5 text-sm text-[#2C3E50] shadow-[0_1px_4px_rgba(43,82,127,0.06)] transition hover:bg-[#EAF1FB]"
                 >
                   打印 / 导出 PDF
                 </button>
@@ -1312,7 +1313,7 @@ export default function TeacherLessonPlansPage() {
                   type="button"
                   disabled={exporting}
                   onClick={() => void handleExport()}
-                  className="rounded-xl bg-white/90 px-4 py-1.5 text-sm text-[#3A6B5E] shadow-[0_1px_4px_rgba(37,88,75,0.06)] transition hover:bg-[#e8f5f1] disabled:opacity-60"
+                  className="rounded-xl bg-white/90 px-4 py-1.5 text-sm text-[#2C3E50] shadow-[0_1px_4px_rgba(43,82,127,0.06)] transition hover:bg-[#EAF1FB] disabled:opacity-60"
                 >
                   {exporting ? "导出中…" : "导出 Markdown"}
                 </button>
@@ -1324,7 +1325,7 @@ export default function TeacherLessonPlansPage() {
               <div className="overflow-auto">
                 {classContext && (
                   <p className="mb-3">
-                    <span className="inline-flex items-center rounded-full bg-[#e8f5f1] px-3 py-1 text-xs font-medium text-[#25584B]">
+                    <span className="inline-flex items-center rounded-full bg-[#EAF1FB] px-3 py-1 text-xs font-medium text-[#2B527F]">
                       学情依据：{classContext.class_name || "未知班级"}
                       （{classContext.has_data ? "有数据" : "暂无可用学情数据"}）
                     </span>
@@ -1333,14 +1334,43 @@ export default function TeacherLessonPlansPage() {
                 <LessonPlanDocument plan={selected} />
               </div>
             ) : (
-              <div className="md-preview max-h-[640px] overflow-auto rounded-xl bg-white/95 p-6 shadow-[0_1px_6px_rgba(37,88,75,0.06)]">
+              <div className="md-preview max-h-[640px] overflow-auto rounded-xl bg-white/95 p-6 shadow-[0_1px_6px_rgba(43,82,127,0.06)]">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {selected.full_text || ""}
                 </ReactMarkdown>
               </div>
             )
           ) : (
-            <p className="text-sm text-[#7A9A92]">选择左侧教案或生成新教案后预览。</p>
+            <div className="blueprint-dots rounded-xl px-6 py-6 md:px-8">
+              <div className="flex items-start gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#335FA3] shadow-[var(--shadow-card)]" aria-hidden="true">
+                  <FileText size={19} />
+                </span>
+                <div>
+                  <h3 className="type-section text-[#2B527F]">生成后，这里是一份可以直接打印的教案</h3>
+                  <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#5B7496]">
+                    完成上方四步并点击「确认生成」，右侧会按下面的结构输出完整教案；也可以从左侧历史教案里选一份查看。此区域只是产品结构说明，不是示例数据。
+                  </p>
+                </div>
+              </div>
+              <ol className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {["基本信息与课时", "学情分析", "教学目标", "教学重难点", "教学过程", "板书与分层作业"].map((label, i) => (
+                  <li key={label} className="flex items-center gap-2.5 rounded-xl bg-white/80 px-4 py-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EAF1FB] text-xs font-semibold tabular-nums text-[#335FA3]" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span className="text-sm text-[#2B527F]">{label}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-4 flex flex-wrap gap-2 text-xs text-[#8AA0BC]">
+                <span>输出格式：教案文档版（A4 打印）</span>
+                <span aria-hidden="true">·</span>
+                <span>Markdown 版</span>
+                <span aria-hidden="true">·</span>
+                <span>可导出 Markdown / 打印为 PDF</span>
+              </div>
+            </div>
           )}
         </section>
       </div>
@@ -1360,40 +1390,40 @@ const MOBILE_SHELL_CSS = `
 const PREVIEW_CSS = `
 .a4-print {
   font-family: "Songti SC", "SimSun", "Microsoft YaHei", serif;
-  color: #1f2d27;
+  color: #1E3A5F;
 }
 .a4-print h1 { font-size: 1.6rem; font-weight: 700; }
 .a4-print .info-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
 .a4-print .info-table th, .a4-print .info-table td {
-  border: 1px solid #cbd5cf; padding: 7px 10px; white-space: nowrap;
+  border: 1px solid #D7E5F7; padding: 7px 10px; white-space: nowrap;
 }
 .a4-print .info-table td.wrap { white-space: normal; word-break: break-word; }
 .a4-print .info-table th {
-  background: #f5faf8; width: 70px; text-align: left;
-  font-weight: 600; color: #3A6B5E;
+  background: #F7FAFE; width: 70px; text-align: left;
+  font-weight: 600; color: #2C3E50;
 }
 .a4-print .process-table { border-collapse: collapse; table-layout: fixed; width: 100%; font-size: 0.85rem; }
 .a4-print .process-table th, .a4-print .process-table td {
-  border: 1px solid #cbd5cf; padding: 7px 8px; vertical-align: top; word-break: break-word;
+  border: 1px solid #D7E5F7; padding: 7px 8px; vertical-align: top; word-break: break-word;
 }
 .a4-print .process-table .nowrap { white-space: nowrap; }
-.a4-print .process-table th { background: #f5faf8; color: #3A6B5E; font-weight: 600; }
+.a4-print .process-table th { background: #F7FAFE; color: #2C3E50; font-weight: 600; }
 .a4-print .doc-list { list-style: disc; padding-left: 22px; margin: 0; }
 .a4-print .doc-list li { margin: 2px 0; }
 .a4-print .doc-pre { white-space: pre-wrap; font-family: inherit; margin: 0; }
-.md-preview { color: #1f2d27; line-height: 1.75; }
-.md-preview h1 { font-size: 1.5rem; font-weight: 700; margin: 0.6em 0 0.4em; color: #25584B; }
-.md-preview h2 { font-size: 1.2rem; font-weight: 600; margin: 0.9em 0 0.35em; color: #25584B; border-left: 3px solid #5a9e8e; padding-left: 8px; }
-.md-preview h3 { font-size: 1.02rem; font-weight: 600; margin: 0.7em 0 0.25em; color: #3A6B5E; }
+.md-preview { color: #1E3A5F; line-height: 1.75; }
+.md-preview h1 { font-size: 1.5rem; font-weight: 700; margin: 0.6em 0 0.4em; color: #2B527F; }
+.md-preview h2 { font-size: 1.2rem; font-weight: 600; margin: 0.9em 0 0.35em; color: #2B527F; border-left: 3px solid #3E72BE; padding-left: 8px; }
+.md-preview h3 { font-size: 1.02rem; font-weight: 600; margin: 0.7em 0 0.25em; color: #2C3E50; }
 .md-preview p { margin: 0.45em 0; }
 .md-preview ul { list-style: disc !important; padding-left: 24px !important; margin: 0.45em 0; }
 .md-preview ol { list-style: decimal !important; padding-left: 24px !important; margin: 0.45em 0; }
 .md-preview li { display: list-item !important; margin: 2px 0; }
 .md-preview table { border-collapse: collapse; width: 100%; margin: 0.6em 0; font-size: 0.88rem; }
-.md-preview th, .md-preview td { border: 1px solid #cbd5cf; padding: 6px 8px; vertical-align: top; }
-.md-preview th { background: #f5faf8; color: #3A6B5E; }
-.md-preview code { background: #f0f5f2; padding: 1px 4px; border-radius: 4px; font-size: 0.85em; }
-.md-preview blockquote { border-left: 3px solid #cfe3dc; color: #55706a; padding-left: 10px; margin: 0.5em 0; }
+.md-preview th, .md-preview td { border: 1px solid #D7E5F7; padding: 6px 8px; vertical-align: top; }
+.md-preview th { background: #F7FAFE; color: #2C3E50; }
+.md-preview code { background: #EDF3FA; padding: 1px 4px; border-radius: 4px; font-size: 0.85em; }
+.md-preview blockquote { border-left: 3px solid #CFE0F5; color: #5B7496; padding-left: 10px; margin: 0.5em 0; }
 @media print {
   @page { size: A4; margin: 12mm; }
   body * { visibility: hidden; }
@@ -1405,7 +1435,7 @@ const PREVIEW_CSS = `
   .a4-print table { width: 100%; }
   .a4-print tr { break-inside: avoid; }
   .no-print { display: none !important; }
-  html, body { background: #fff; }
+  html, body { background: #FFFFFF; }
 }
 `;
 
@@ -1428,10 +1458,10 @@ function formatDateTime(v: unknown): string {
 function DocSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-5">
-      <h2 className="mb-1.5 border-l-4 border-[#5a9e8e] pl-2 text-base font-bold text-[#25584B]">
+      <h2 className="mb-1.5 border-l-4 border-[#3E72BE] pl-2 text-base font-bold text-[#2B527F]">
         {title}
       </h2>
-      <div className="text-sm leading-relaxed text-[#1f2d27]">{children}</div>
+      <div className="text-sm leading-relaxed text-[#1E3A5F]">{children}</div>
     </section>
   );
 }
@@ -1504,7 +1534,7 @@ function LessonPlanDocument({ plan }: { plan: LessonPlan }) {
           <tbody>
             {process.length === 0 ? (
               <tr>
-                <td colSpan={5} className="text-center text-[#7A9A92]">
+                <td colSpan={5} className="text-center text-[#5B7496]">
                   （待补充）
                 </td>
               </tr>

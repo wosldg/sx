@@ -8,18 +8,8 @@ import * as classroomApi from "@/lib/api/classroom";
 import type { SchoolClass } from "@/lib/api/classroom";
 import MathText from "@/components/common/MathText";
 import StructureCheckCard from "@/components/teacher/StructureCheckCard";
-
-function formatTime(value?: string | null): string {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString("zh-CN", {
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+import { AlertBar } from "@/components/common/ui-kit";
+import { formatTime } from "@/lib/format";
 
 export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: string | null }) {
   const [papers, setPapers] = useState<PaperOut[]>([]);
@@ -295,57 +285,56 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
 
   return (
     <div className="space-y-6">
-      {error && (
-        <p role="alert" className="rounded-xl bg-[#FDE8E0] px-4 py-3 text-sm text-[#C0563E]">
-          {error}
-        </p>
-      )}
-      {message && (
-        <p className="rounded-xl bg-[#e8f5f1] px-4 py-3 text-sm text-[#25584B]">{message}</p>
-      )}
+      {error && <AlertBar tone="error">{error}</AlertBar>}
+      {message && <AlertBar tone="success">{message}</AlertBar>}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-sm">
+        <section className="panel p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[#25584B]">试卷列表（{papers.length}）</h2>
+            <h2 className="text-base font-semibold text-[#2B527F]">试卷列表（{papers.length}）</h2>
             <button
               type="button"
-              className="rounded-lg border border-[#d9e5e0] px-3 py-1.5 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3]"
+              className="field px-3 py-1.5 text-xs text-[#335FA3] transition-colors hover:bg-[#F7FAFE]"
               onClick={() => void loadPapers(selectedIdRef.current)}
             >
               刷新
             </button>
           </div>
           {loading ? (
-            <p className="text-sm text-[#7A9A92]">加载中…</p>
+            <div role="status" aria-live="polite" className="space-y-2">
+              <div className="h-16 animate-pulse rounded-xl bg-[var(--color-card-secondary)]" />
+              <div className="h-16 animate-pulse rounded-xl bg-[var(--color-card-secondary)]" />
+              <span className="sr-only">正在加载试卷列表</span>
+            </div>
           ) : papers.length === 0 ? (
-            <p className="text-sm text-[#7A9A92]">暂无试卷，请先在「组卷」中生成。</p>
+            <p className="text-sm text-[#5B7496]">暂无试卷，请先在「组卷」中生成。</p>
           ) : (
             <ul className="space-y-2">
               {papers.map((paper) => (
                 <li key={paper.id}>
                   <button
                     type="button"
+                    aria-pressed={selected?.id === paper.id}
                     onClick={() => selectPaper(paper)}
                     className={`w-full rounded-xl border px-4 py-3 text-left text-sm transition-colors ${
                       selected?.id === paper.id
-                        ? "border-[#5a9e8e] bg-[#e8f5f1]"
-                        : "border-[#eef4f1] hover:bg-[#f5f7f3]"
+                        ? "border-[#3E72BE] bg-[#EAF1FB]"
+                        : "border-[#EDF3FA] hover:bg-[#F7FAFE]"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium text-[#25584B]">{paper.title}</span>
+                      <span className="font-medium text-[#2B527F]">{paper.title}</span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs ${
                           paper.status === "published"
-                            ? "bg-[#e8f5f1] text-[#4a8e7e]"
-                            : "bg-[#f5f7f3] text-[#7A9A92]"
+                            ? "bg-[#EAF1FB] text-[#335FA3]"
+                            : "bg-[#F7FAFE] text-[#5B7496]"
                         }`}
                       >
                         {paper.status === "published" ? "已发布" : "草稿"}
                       </span>
                     </div>
-                    <div className="mt-1 text-xs text-[#7A9A92]">
+                    <div className="mt-1 text-xs text-[#5B7496]">
                       {paper.items.length} 题 · {paper.total_score} 分
                       {paper.scene ? ` · ${paper.scene}` : ""}
                       {paper.created_at ? ` · ${formatTime(paper.created_at)}` : ""}
@@ -357,20 +346,21 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
           )}
         </section>
 
-        <section className="rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-base font-semibold text-[#25584B]">试卷详情</h2>
+        <section className="panel p-6">
+          <h2 className="mb-4 text-base font-semibold text-[#2B527F]">试卷详情</h2>
           {selected ? (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <input
-                  className="min-w-[200px] flex-1 rounded-xl border border-[#d9e5e0] px-3 py-1.5 text-sm outline-none focus:border-[#5a9e8e]"
+                  aria-label="试卷标题"
+                  className="min-w-[200px] flex-1 field px-3 py-1.5 text-sm"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                 />
                 <button
                   type="button"
                   disabled={busy}
-                  className="rounded-lg border border-[#d9e5e0] px-3 py-1.5 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3] disabled:opacity-60"
+                  className="field px-3 py-1.5 text-xs text-[#335FA3] transition-colors hover:bg-[#F7FAFE] disabled:opacity-60"
                   onClick={handleRename}
                 >
                   保存名称
@@ -381,7 +371,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                 <button
                   type="button"
                   disabled={busy || pendingCount > 0}
-                  className="rounded-lg bg-[#5a9e8e] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#4a8e7e] disabled:opacity-50"
+                  className="rounded-lg bg-[#3E72BE] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#335FA3] disabled:opacity-50"
                   onClick={() => void openPublishDialog()}
                   title={pendingCount > 0 ? "存在待审核 AI 题，请先审核" : undefined}
                 >
@@ -390,7 +380,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                 <button
                   type="button"
                   disabled={busy}
-                  className="rounded-lg border border-[#5a9e8e] bg-white px-3 py-1.5 text-xs text-[#25584B] hover:bg-[#e8f5f1] disabled:opacity-60"
+                  className="rounded-lg border border-[#3E72BE] bg-white px-3 py-1.5 text-xs text-[#2B527F] hover:bg-[#EAF1FB] disabled:opacity-60"
                   onClick={handleExportDocx}
                 >
                   导出 Word
@@ -398,7 +388,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                 <button
                   type="button"
                   disabled={busy}
-                  className="rounded-lg border border-[#d9e5e0] px-3 py-1.5 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3] disabled:opacity-60"
+                  className="field px-3 py-1.5 text-xs text-[#335FA3] transition-colors hover:bg-[#F7FAFE] disabled:opacity-60"
                   onClick={handleExport}
                 >
                   导出 Markdown
@@ -406,14 +396,14 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                 <button
                   type="button"
                   disabled={busy}
-                  className="rounded-lg border border-[#f0c4b8] px-3 py-1.5 text-xs text-[#C0563E] hover:bg-[#FDE8E0] disabled:opacity-60"
+                  className="rounded-lg border border-[#F3D0C8] px-3 py-1.5 text-xs text-[#C4463E] hover:bg-[#FBECEA] disabled:opacity-60"
                   onClick={handleDelete}
                 >
                   删除试卷
                 </button>
               </div>
 
-              <div className="flex flex-wrap gap-3 text-xs text-[#7A9A92]">
+              <div className="flex flex-wrap gap-3 text-xs text-[#5B7496]">
                 <span>{selected.items.length} 题</span>
                 <span>{selected.total_score} 分</span>
                 {selected.scene && <span>{selected.scene}</span>}
@@ -423,21 +413,21 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                   </span>
                 )}
                 {pendingCount > 0 && (
-                  <span className="text-[#C0563E]">含 {pendingCount} 道待审核 AI 题</span>
+                  <span className="text-[#C4463E]">含 {pendingCount} 道待审核 AI 题</span>
                 )}
               </div>
 
               {selected.items.some((i) => i.source === "ai_generated") && (
-                <div className="rounded-xl border border-[#eef4f1] bg-[#fbfdfc] p-3">
+                <div className="rounded-xl border border-[#EDF3FA] bg-[#F7FAFE] p-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-[#3A6B5E]">
+                    <span className="text-xs font-medium text-[#335FA3]">
                       题目质检（大模型一审 → 人工抽检）：
                     </span>
                     {unreviewedAiCount > 0 && (
                       <button
                         type="button"
                         disabled={busy}
-                        className="rounded-lg border border-[#5a9e8e] bg-white px-3 py-1.5 text-xs text-[#25584B] hover:bg-[#e8f5f1] disabled:opacity-60"
+                        className="rounded-lg border border-[#3E72BE] bg-white px-3 py-1.5 text-xs text-[#2B527F] hover:bg-[#EAF1FB] disabled:opacity-60"
                         onClick={handleLlmReview}
                       >
                         ① 大模型一审（{unreviewedAiCount} 题）
@@ -447,21 +437,21 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                       <button
                         type="button"
                         disabled={busy}
-                        className="rounded-lg border border-[#5a9e8e] bg-white px-3 py-1.5 text-xs text-[#25584B] hover:bg-[#e8f5f1] disabled:opacity-60"
+                        className="rounded-lg border border-[#3E72BE] bg-white px-3 py-1.5 text-xs text-[#2B527F] hover:bg-[#EAF1FB] disabled:opacity-60"
                         onClick={() => void openSpotCheck()}
                       >
                         ② 人工抽检（抽 3 题核验）
                       </button>
                     )}
                     {pendingCount === 0 && (
-                      <span className="text-xs text-[#4a8e7e]">全部题目已通过审核</span>
+                      <span className="text-xs text-[#335FA3]">全部题目已通过审核</span>
                     )}
                   </div>
                 </div>
               )}
 
               {selected.status === "published" && (
-                <div className="rounded-xl bg-[#f5f7f3] px-3 py-2 text-xs text-[#3A6B5E]">
+                <div className="rounded-xl bg-[#F7FAFE] px-3 py-2 text-xs text-[#335FA3]">
                   {selected.assigned_classes && selected.assigned_classes.length > 0
                     ? `已发放班级：${selected.assigned_classes.map((c) => c.class_name).join("、")}`
                     : "尚未发放给任何班级，学生端不可见"}
@@ -469,7 +459,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
               )}
 
               {shortfalls.length > 0 && (
-                <div className="rounded-xl bg-[#FFF3E0] px-3 py-2 text-xs text-[#B26A00]">
+                <div className="rounded-xl bg-[#FBF3DF] px-3 py-2 text-xs text-[#A66A12]">
                   细目表缺口：
                   {shortfalls
                     .map((r) => `${r.point_code} ${r.difficulty} ${r.question_type} 缺 ${r.missing} 题`)
@@ -488,7 +478,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                 <button
                   type="button"
                   disabled={busy}
-                  className="self-start rounded-lg border border-[#5a9e8e] bg-white px-3 py-1.5 text-xs text-[#25584B] hover:bg-[#e8f5f1] disabled:opacity-60"
+                  className="self-start rounded-lg border border-[#3E72BE] bg-white px-3 py-1.5 text-xs text-[#2B527F] hover:bg-[#EAF1FB] disabled:opacity-60"
                   onClick={handleStructureCheck}
                 >
                   校验试卷结构
@@ -502,49 +492,49 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                     <li
                       key={`${item.question_id}-${item.order_index}`}
                       className={`rounded-xl border p-3 ${
-                        isPending ? "border-[#f0c4b8] bg-[#fffaf8]" : "border-[#eef4f1]"
+                        isPending ? "border-[#F3D0C8] bg-[#FBECEA]" : "border-[#EDF3FA]"
                       }`}
                     >
-                      <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-[#7A9A92]">
+                      <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-[#5B7496]">
                         <span>第 {item.order_index} 题</span>
-                        <span className="rounded-full bg-[#e8f5f1] px-2 py-0.5 text-[#4a8e7e]">
+                        <span className="rounded-full bg-[#EAF1FB] px-2 py-0.5 text-[#335FA3]">
                           {item.question_type}
                         </span>
-                        <span className="rounded-full bg-[#f5f7f3] px-2 py-0.5">{item.difficulty}</span>
+                        <span className="rounded-full bg-[#F7FAFE] px-2 py-0.5">{item.difficulty}</span>
                         <span>{item.score} 分</span>
                         {item.point_code && <span>{item.point_code}</span>}
                         {item.source === "ai_generated" && (
-                          <span className="rounded-full bg-[#FFF3E0] px-2 py-0.5 text-[#B26A00]">
+                          <span className="rounded-full bg-[#FBF3DF] px-2 py-0.5 text-[#A66A12]">
                             AI 生成
                           </span>
                         )}
                         {item.llm_review_status === "ok" && (
-                          <span className="rounded-full bg-[#e8f5f1] px-2 py-0.5 text-[#4a8e7e]">
+                          <span className="rounded-full bg-[#EAF1FB] px-2 py-0.5 text-[#335FA3]">
                             大模型通过
                           </span>
                         )}
                         {item.llm_review_status === "needs_review" && (
-                          <span className="rounded-full bg-[#FFF3E0] px-2 py-0.5 text-[#B26A00]">
+                          <span className="rounded-full bg-[#FBF3DF] px-2 py-0.5 text-[#A66A12]">
                             大模型标记
                           </span>
                         )}
                         {item.llm_review_status === "failed" && (
-                          <span className="rounded-full bg-[#f5f7f3] px-2 py-0.5 text-[#7A9A92]">
+                          <span className="rounded-full bg-[#F7FAFE] px-2 py-0.5 text-[#5B7496]">
                             待复核
                           </span>
                         )}
                         {isPending && (
-                          <span className="rounded-full bg-[#FDE8E0] px-2 py-0.5 text-[#C0563E]">
+                          <span className="rounded-full bg-[#FBECEA] px-2 py-0.5 text-[#C4463E]">
                             {item.review_status === "rejected" ? "已弃用" : "待审核"}
                           </span>
                         )}
                       </div>
                       <MathText
-                        className="whitespace-pre-wrap text-sm text-[#25584B]"
+                        className="whitespace-pre-wrap text-sm text-[#2B527F]"
                         text={item.stem}
                       />
                       {item.llm_review_comment && (
-                        <p className="mt-1 text-xs text-[#B26A00]">
+                        <p className="mt-1 text-xs text-[#A66A12]">
                           大模型审核意见：{item.llm_review_comment}
                         </p>
                       )}
@@ -553,7 +543,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                           <button
                             type="button"
                             disabled={busy}
-                            className="rounded-lg bg-[#5a9e8e] px-3 py-1 text-xs font-medium text-white hover:bg-[#4a8e7e] disabled:opacity-60"
+                            className="rounded-lg bg-[#3E72BE] px-3 py-1 text-xs font-medium text-white hover:bg-[#335FA3] disabled:opacity-60"
                             onClick={() => handleApprove(item.question_id)}
                           >
                             通过
@@ -561,7 +551,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                           <button
                             type="button"
                             disabled={busy}
-                            className="rounded-lg border border-[#d9e5e0] px-3 py-1 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3] disabled:opacity-60"
+                            className="field px-3 py-1 text-xs text-[#335FA3] hover:bg-[#F7FAFE] disabled:opacity-60"
                             onClick={() => handleDiscard(item.question_id)}
                           >
                             弃用
@@ -569,16 +559,16 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                         </div>
                       )}
                       {(item.answer || item.solution) && (
-                        <details className="mt-2 text-xs text-[#7A9A92]">
+                        <details className="mt-2 text-xs text-[#5B7496]">
                           <summary className="cursor-pointer select-none">查看答案与解析</summary>
                           {item.answer && (
-                            <p className="mt-1 text-[#3A6B5E]">
+                            <p className="mt-1 text-[#335FA3]">
                               答案：<MathText text={item.answer} />
                             </p>
                           )}
                           {item.solution && (
                             <MathText
-                              className="mt-1 block whitespace-pre-wrap text-[#3A6B5E]"
+                              className="mt-1 block whitespace-pre-wrap text-[#335FA3]"
                               text={item.solution}
                             />
                           )}
@@ -590,30 +580,33 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
               </ol>
             </div>
           ) : (
-            <p className="text-sm text-[#7A9A92]">选择左侧试卷查看详情。</p>
+            <p className="text-sm text-[#5B7496]">选择左侧试卷查看详情。</p>
           )}
         </section>
       </div>
 
       {publishOpen && selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-lg">
-            <h3 className="text-base font-semibold text-[#25584B]">发布试卷并选择接收班级</h3>
-            <p className="mt-1 text-xs text-[#7A9A92]">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4"
+          onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) setPublishOpen(false); }}
+        >
+          <div role="dialog" aria-modal="true" aria-label="发布试卷并选择接收班级" className="w-full max-w-md panel p-6 shadow-lg">
+            <h3 className="text-base font-semibold text-[#2B527F]">发布试卷并选择接收班级</h3>
+            <p className="mt-1 text-xs text-[#5B7496]">
               「{selected.title}」发布后，所选班级的学生可在「我的试卷」中查看。
             </p>
             <div className="mt-4 max-h-60 space-y-2 overflow-y-auto">
               {classLoading ? (
-                <p className="text-sm text-[#7A9A92]">加载班级中…</p>
+                <p className="text-sm text-[#5B7496]">加载班级中…</p>
               ) : classes.length === 0 ? (
-                <p className="rounded-xl bg-[#FFF3E0] px-3 py-2 text-xs text-[#B26A00]">
+                <p className="rounded-xl bg-[#FBF3DF] px-3 py-2 text-xs text-[#A66A12]">
                   还没有班级，请先创建班级并添加学生成员；也可以不选班级直接发布，但学生端不会显示。
                 </p>
               ) : (
                 classes.map((cls) => (
                   <label
                     key={cls.id}
-                    className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#eef4f1] px-3 py-2 text-sm text-[#25584B] hover:bg-[#f5f7f3]"
+                    className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#EDF3FA] px-3 py-2 text-sm text-[#2B527F] hover:bg-[#F7FAFE]"
                   >
                     <input
                       type="checkbox"
@@ -622,23 +615,23 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
                     />
                     <span>{cls.name}</span>
                     {cls.description && (
-                      <span className="text-xs text-[#7A9A92]">{cls.description}</span>
+                      <span className="text-xs text-[#5B7496]">{cls.description}</span>
                     )}
                   </label>
                 ))
               )}
             </div>
             <div className="mt-4">
-              <label className="block text-sm font-medium text-[#3A6B5E]">
+              <label className="block text-sm font-medium text-[#335FA3]">
                 作答截止时间（可选）
               </label>
               <input
                 type="datetime-local"
-                className="mt-1 w-full rounded-lg border border-[#d9e5e0] bg-white px-3 py-2 text-sm text-[#25584B] outline-none"
+                className="mt-1 w-full field bg-white px-3 py-2 text-sm text-[#2B527F] outline-none"
                 value={deadlineInput}
                 onChange={(e) => setDeadlineInput(e.target.value)}
               />
-              <p className="mt-1 text-xs text-[#7A9A92]">
+              <p className="mt-1 text-xs text-[#5B7496]">
                 留空 = 不限时间；填写后，超过该时间学生端将看不到这张试卷。
               </p>
             </div>
@@ -646,7 +639,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
               <button
                 type="button"
                 disabled={busy}
-                className="rounded-lg border border-[#d9e5e0] px-3 py-1.5 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3] disabled:opacity-60"
+                className="field px-3 py-1.5 text-xs text-[#335FA3] transition-colors hover:bg-[#F7FAFE] disabled:opacity-60"
                 onClick={() => setPublishOpen(false)}
               >
                 取消
@@ -654,7 +647,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
               <button
                 type="button"
                 disabled={busy}
-                className="rounded-lg bg-[#5a9e8e] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#4a8e7e] disabled:opacity-60"
+                className="rounded-lg bg-[#3E72BE] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#335FA3] disabled:opacity-60"
                 onClick={confirmPublish}
               >
                 确认发布
@@ -666,42 +659,42 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
 
       {spotCheckItems && selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#e6ede8] bg-white p-6 shadow-lg">
-            <h3 className="text-base font-semibold text-[#25584B]">
+          <div role="dialog" aria-modal="true" aria-label="人工抽检" className="max-h-[85vh] w-full max-w-2xl overflow-y-auto panel p-6 shadow-lg">
+            <h3 className="text-base font-semibold text-[#2B527F]">
               人工抽检（抽到 {spotCheckItems.length} 题）
             </h3>
-            <p className="mt-1 text-xs text-[#7A9A92]">
+            <p className="mt-1 text-xs text-[#5B7496]">
               请核验以下抽样题的答案与解析是否正确。确认无误后，其余 {spotPendingCount}{" "}
               道待审核题将批量放行，无需逐题检查。
             </p>
             <ol className="mt-4 space-y-3">
               {spotCheckItems.map((item, idx) => (
-                <li key={item.question_id} className="rounded-xl border border-[#eef4f1] p-3">
-                  <div className="mb-1 flex flex-wrap gap-2 text-xs text-[#7A9A92]">
-                    <span className="font-medium text-[#25584B]">样本 {idx + 1}</span>
+                <li key={item.question_id} className="rounded-xl border border-[#EDF3FA] p-3">
+                  <div className="mb-1 flex flex-wrap gap-2 text-xs text-[#5B7496]">
+                    <span className="font-medium text-[#2B527F]">样本 {idx + 1}</span>
                     <span>{item.question_type}</span>
                     <span>{item.difficulty}</span>
                     {item.llm_review_status === "needs_review" && (
-                      <span className="text-[#B26A00]">大模型标记</span>
+                      <span className="text-[#A66A12]">大模型标记</span>
                     )}
                   </div>
                   {item.llm_review_comment && (
-                    <p className="mb-1 text-xs text-[#B26A00]">
+                    <p className="mb-1 text-xs text-[#A66A12]">
                       大模型意见：{item.llm_review_comment}
                     </p>
                   )}
                   <MathText
-                    className="whitespace-pre-wrap text-sm text-[#25584B]"
+                    className="whitespace-pre-wrap text-sm text-[#2B527F]"
                     text={item.stem ?? ""}
                   />
                   {item.answer && (
-                    <p className="mt-2 text-xs text-[#3A6B5E]">
+                    <p className="mt-2 text-xs text-[#335FA3]">
                       答案：<MathText text={item.answer} />
                     </p>
                   )}
                   {item.solution && (
                     <MathText
-                      className="mt-1 block whitespace-pre-wrap text-xs text-[#7A9A92]"
+                      className="mt-1 block whitespace-pre-wrap text-xs text-[#5B7496]"
                       text={item.solution}
                     />
                   )}
@@ -712,7 +705,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
               <button
                 type="button"
                 disabled={busy}
-                className="rounded-lg border border-[#d9e5e0] px-3 py-1.5 text-xs text-[#3A6B5E] hover:bg-[#f5f7f3] disabled:opacity-60"
+                className="field px-3 py-1.5 text-xs text-[#335FA3] transition-colors hover:bg-[#F7FAFE] disabled:opacity-60"
                 onClick={() => setSpotCheckItems(null)}
               >
                 关闭
@@ -720,7 +713,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
               <button
                 type="button"
                 disabled={busy}
-                className="rounded-lg border border-[#f0c4b8] px-3 py-1.5 text-xs text-[#C0563E] hover:bg-[#FDE8E0] disabled:opacity-60"
+                className="rounded-lg border border-[#F3D0C8] px-3 py-1.5 text-xs text-[#C4463E] hover:bg-[#FBECEA] disabled:opacity-60"
                 onClick={() => confirmSpotCheck(false)}
               >
                 抽检不通过，逐题审核
@@ -728,7 +721,7 @@ export default function PaperManagePanel({ focusPaperId }: { focusPaperId?: stri
               <button
                 type="button"
                 disabled={busy}
-                className="rounded-lg bg-[#5a9e8e] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#4a8e7e] disabled:opacity-60"
+                className="rounded-lg bg-[#3E72BE] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#335FA3] disabled:opacity-60"
                 onClick={() => confirmSpotCheck(true)}
               >
                 抽检通过，批量放行

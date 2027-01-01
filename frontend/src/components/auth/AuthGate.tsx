@@ -37,14 +37,14 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     return (
       <main
         aria-label="加载失败"
-        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[--color-background] px-6 text-center"
+        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-6 text-center"
         role="alert"
       >
-        <p className="text-sm text-[--color-text-secondary]">
+        <p className="text-sm text-[var(--color-text-secondary)]">
           登录状态加载失败，请重试。
         </p>
         <button
-          className="rounded-xl bg-[--color-primary] px-4 py-2 text-sm font-medium text-white"
+          className="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white"
           onClick={() => {
             setHydrationFailed(false);
             void hydrate().catch(() => setHydrationFailed(true));

@@ -879,7 +879,9 @@ def _load_difficulty_bundle() -> Any | None:
     if _DIFFICULTY_BUNDLE_CHECKED:
         return _DIFFICULTY_BUNDLE
     _DIFFICULTY_BUNDLE_CHECKED = True
-    weight_path = Path(__file__).resolve().parents[3] / "ml" / "weights" / "difficulty_baseline.joblib"
+    from app.core.paths import project_root
+
+    weight_path = project_root() / "ml" / "weights" / "difficulty_baseline.joblib"
     if not weight_path.exists():
         return None
     try:

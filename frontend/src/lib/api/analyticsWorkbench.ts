@@ -23,6 +23,7 @@ export interface RawRecord {
 export interface KnowledgeStat {
   id: string;
   period: string;
+  class_name: string;
   point_code: string;
   knowledge_name: string;
   theme: string;
@@ -78,13 +79,6 @@ export interface WorkbenchBootstrap {
   settings: WorkbenchSetting[];
 }
 
-export interface WorkbenchSeedPayload {
-  settings: Partial<WorkbenchSetting>;
-  records: Array<Partial<RawRecord>>;
-  knowledge: Array<Partial<KnowledgeStat>>;
-  reports: Array<Partial<WorkbenchReport>>;
-}
-
 const BASE = "/analytics/workbench";
 
 export function bootstrapWorkbench(): Promise<WorkbenchBootstrap> {
@@ -117,18 +111,4 @@ export function deleteWorkbenchItem(
   id: string,
 ): Promise<{ deleted: number }> {
   return apiFetch(`${BASE}/${entity}/${id}`, { method: "DELETE" });
-}
-
-export function purgeDemoData(): Promise<{ deleted: number }> {
-  return apiFetch(`${BASE}/demo/purge`, { method: "DELETE" });
-}
-
-export function seedDemoData(payload: WorkbenchSeedPayload): Promise<{
-  seeded: boolean;
-  counts: Record<string, number>;
-}> {
-  return apiFetch(`${BASE}/seed`, {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
 }

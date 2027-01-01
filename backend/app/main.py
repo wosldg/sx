@@ -26,7 +26,6 @@ from app.api.v1.ocr import router as ocr_router
 from app.api.v1.question import papers_router, router as question_router
 from app.api.v1.rag import router as rag_router
 from app.api.v1.student import router as student_router
-from app.api.v1.teacher_calibration import router as teacher_calibration_router
 from app.api.v1.tutor import router as tutor_router
 from app.api.v1.users import router as user_admin_router
 from app.api.v1.weak_points import router as weak_points_router
@@ -128,10 +127,11 @@ app.include_router(grading_router, prefix="/api/v1")
 # 用户与权限管理 + 薄弱考点定位（新增模块）
 app.include_router(user_admin_router, prefix="/api/v1")
 app.include_router(weak_points_router, prefix="/api/v1")
-app.include_router(teacher_calibration_router, prefix="/api/v1")
 
-# 学生手写答案图片静态目录（/uploads/<rel_path>，与 student.py 上传目录一致：backend/storage/uploads）
-_UPLOAD_ROOT = Path(__file__).resolve().parent.parent / "storage" / "uploads"
+# 学生手写答案图片静态目录（/uploads/<rel_path>，与 student.py 上传目录一致：storage/uploads）
+from app.core.paths import frontend_dist, storage_dir
+
+_UPLOAD_ROOT = storage_dir() / "uploads"
 _UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=str(_UPLOAD_ROOT)), name="uploads")
 
@@ -139,3 +139,35 @@ app.mount("/uploads", StaticFiles(directory=str(_UPLOAD_ROOT)), name="uploads")
 @app.get("/api/v1/health")
 async def health() -> dict[str, str]:
     return {"status": "ok", "service": settings.app_name}
+
+
+# ── 前端静态页面托管（打包 exe / 单端口部署时启用，源码 dev 模式不受影响）──
+_FRONTEND_DIST = frontend_dist()
+if _FRONTEND_DIST and (_FRONTEND_DIST / "index.html").exists():
+    from fastapi import HTTPException
+    from fastapi.responses import FileResponse
+
+    _FRONTEND_ROOT = _FRONTEND_DIST.resolve()
+    _NEXT_DIR = _FRONTEND_ROOT / "_next"
+    if _NEXT_DIR.is_dir():
+        app.mount("/_next", StaticFiles(directory=str(_NEXT_DIR)), name="next-assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa_fallback(full_path: str) -> FileResponse:
+        if full_path.startswith(("api/", "uploads/")):
+            raise HTTPException(status_code=404)
+        target = (_FRONTEND_ROOT / full_path).resolve()
+        try:
+            target.relative_to(_FRONTEND_ROOT)
+        except ValueError:
+            raise HTTPException(status_code=404)
+        if target.is_file():
+            return FileResponse(target)
+        for alt in (
+            target / "index.html",
+            _FRONTEND_ROOT / f"{full_path}.html",
+            _FRONTEND_ROOT / "index.html",
+        ):
+            if alt.is_file():
+                return FileResponse(alt)
+        raise HTTPException(status_code=404)

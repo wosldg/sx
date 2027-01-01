@@ -1,7 +1,11 @@
-"""M2 手写识别服务（粗版：保存图片 + 结构化占位，TODO 接入自训练公式识别模型）。"""
+"""M2 手写识别服务：保存图片 + 解题步骤结构化。
+
+优先使用 text_hint；未提供时视觉 LLM 整图转写手写解题过程（每行一步）。
+"""
 
 from __future__ import annotations
 
+import re
 import uuid
 from pathlib import Path
 from typing import Optional
@@ -11,7 +15,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import HandwrittenSubmission
 
-UPLOAD_DIR = Path(__file__).resolve().parent.parent.parent / "storage" / "uploads"
+from app.core.paths import uploads_dir
+
+UPLOAD_DIR = uploads_dir()
+
+# 行首「第N步：」前缀（前端按 index 统一编号，避免重复显示）
+_STEP_PREFIX_RE = re.compile(r"^第\s*[0-9一二三四五六七八九十百]+\s*步\s*[、:：.．]?\s*")
+
+
+def _to_steps(text: str) -> list[dict]:
+    steps: list[dict] = []
+    for index, line in enumerate([ln.strip() for ln in text.splitlines() if ln.strip()], start=1):
+        steps.append({"index": index, "content": _STEP_PREFIX_RE.sub("", line).strip()})
+    return steps
 
 
 async def recognize(
@@ -23,21 +39,19 @@ async def recognize(
     class_id: UUID | None = None,
     text_hint: str | None = None,
 ) -> HandwrittenSubmission:
-    """保存上传图片并生成结构化步骤占位。
-
-    TODO(M2/M7): 调用 ml/training/train_formula_recognition.py 训练出的模型识别 LaTeX，
-    再用 LLM 将 LaTeX + 题干结构化为解题步骤。
-    """
+    """保存上传图片并生成结构化解题步骤（text_hint 优先，否则视觉 LLM 转写）。"""
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     suffix = Path(filename or "upload.png").suffix or ".png"
     saved_path = UPLOAD_DIR / f"{uuid.uuid4().hex}{suffix}"
     saved_path.write_bytes(data)
 
     text = (text_hint or "").strip()
-    steps: list[dict] = []
-    if text:
-        for index, line in enumerate([ln.strip() for ln in text.splitlines() if ln.strip()], start=1):
-            steps.append({"index": index, "content": line})
+    if not text:
+        # 纯图片上传：视觉 LLM 转写手写解题过程为文本步骤
+        from app.services import formula_recognition_service as frs
+
+        text = await frs.transcribe_solution_steps(str(saved_path)) or ""
+    steps = _to_steps(text) if text else []
 
     submission = HandwrittenSubmission(
         user_id=user_id,

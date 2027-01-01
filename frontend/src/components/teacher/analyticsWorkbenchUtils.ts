@@ -66,6 +66,30 @@ export function allPeriods(data: WorkbenchBootstrap, setting: Omit<WorkbenchSett
   return Array.from(set);
 }
 
+/** 按班级筛选工作台四类数据；className 为空时返回原数据。 */
+export function scopeDataForClass(data: WorkbenchBootstrap, className: string): WorkbenchBootstrap {
+  const name = (className || "").trim();
+  if (!name) return data;
+  return {
+    records: data.records.filter((r) => r.class_name === name),
+    knowledge: data.knowledge.filter((r) => r.class_name === name),
+    reports: data.reports.filter((r) => r.class_name === name),
+    settings: data.settings.filter((r) => r.class_name === name),
+  };
+}
+
+/** 当前班级的设置：优先取该班设置，没有则沿用教师默认参数并覆盖班级名称。 */
+export function settingForClass(
+  data: WorkbenchBootstrap,
+  className: string,
+): Omit<WorkbenchSetting, "id"> {
+  const base = getSetting(data);
+  const name = (className || "").trim();
+  if (!name) return base;
+  const matched = data.settings.find((s) => s.class_name === name);
+  return { ...base, ...(matched ?? {}), class_name: name };
+}
+
 export function levelOf(v: number, setting: Omit<WorkbenchSetting, "id">): KnowledgeRow["level"] {
   if (v < setting.weak_line) return "薄弱";
   if (v < setting.watch_line) return "关注";

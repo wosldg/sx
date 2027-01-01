@@ -1,8 +1,8 @@
-"""用户与权限管理 API（教师与管理员可访问，教师仅可管理学生账号）。
+"""用户管理 API（仅管理员可访问，位于管理端 /admin/users）。
 
-覆盖：学生账号管理（列表/创建/编辑）、权限校验（TeacherUser 依赖，
-teacher 或 admin 通过；管理员为历史兼容保留）、禁用启用与重置密码
-（吊销 refresh token）、班级归属维护（班级数据隔离）、管理操作留痕查询。
+覆盖：学生账号管理（列表/创建/编辑）、权限校验（AdminUser 依赖，仅 admin 通过）、
+禁用启用与重置密码（吊销 refresh token）、班级归属维护（班级数据隔离）、
+管理操作留痕查询。
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from uuid import UUID
 from fastapi import APIRouter, File, Query, UploadFile
 from fastapi.responses import Response
 
-from app.api.admin_deps import TeacherUser
+from app.api.admin_deps import AdminUser
 from app.api.dependencies import SessionDependency
 from app.core.errors import ConflictError
 from app.schemas.user_admin import (
@@ -33,7 +33,7 @@ from app.schemas.user_admin import (
 )
 from app.services import classroom_service, user_admin_service
 
-router = APIRouter(prefix="/teacher/users", tags=["teacher-users"])
+router = APIRouter(prefix="/admin/users", tags=["admin-users"])
 
 
 def _student_only(operator) -> bool:
@@ -44,7 +44,7 @@ def _student_only(operator) -> bool:
 @router.get("/stats", response_model=UserStatsOut)
 async def get_stats(
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
 ) -> UserStatsOut:
     """学生统计卡数据（总数 / 正常 / 已禁用 / 班级数）。"""
     return UserStatsOut(**await user_admin_service.get_user_stats(session, operator))
@@ -53,7 +53,7 @@ async def get_stats(
 @router.get("/classes", response_model=list[ClassOptionOut])
 async def list_class_options(
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
 ) -> list[ClassOptionOut]:
     """教师可选的班级列表（用于筛选与批量导入分配班级）。"""
     rows = await user_admin_service.list_class_options(session, operator)
@@ -63,7 +63,7 @@ async def list_class_options(
 @router.get("/import/template")
 async def download_import_template(
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
 ) -> Response:
     """下载学生批量导入 CSV 模板（UTF-8 BOM）。"""
     csv_text = await user_admin_service.export_student_import_template(session, operator)
@@ -78,7 +78,7 @@ async def download_import_template(
 @router.post("/import", response_model=UserImportOut)
 async def import_students(
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
     file: UploadFile = File(...),
 ) -> UserImportOut:
     """上传 CSV 批量创建学生账号并分配班级（逐行校验，返回成功与失败明细）。"""
@@ -94,7 +94,7 @@ async def import_students(
 async def batch_set_status(
     payload: UserBatchStatusRequest,
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
 ) -> UserBatchStatusOut:
     """批量启用或禁用学生账号（教师视角仅作用于学生）。"""
     result = await user_admin_service.batch_set_disabled(
@@ -106,7 +106,7 @@ async def batch_set_status(
 @router.get("", response_model=UserAdminListResponse)
 async def list_users(
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
     keyword: Optional[str] = Query(default=None, max_length=100),
     role: Optional[str] = Query(default=None),
     disabled: Optional[bool] = Query(default=None),
@@ -140,7 +140,7 @@ async def list_users(
 async def create_user(
     payload: UserCreateRequest,
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
 ) -> UserAdminOut:
     data = await user_admin_service.create_user(session, payload.model_dump(), operator)
     return UserAdminOut(**data)
@@ -149,7 +149,7 @@ async def create_user(
 @router.get("/operation-logs", response_model=UserOperationLogListResponse)
 async def list_operation_logs(
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
     target_user_id: Optional[UUID] = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
 ) -> UserOperationLogListResponse:
@@ -167,7 +167,7 @@ async def list_operation_logs(
 @router.get("/operation-logs/export")
 async def export_operation_logs(
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
     target_user_id: Optional[UUID] = Query(default=None),
 ) -> Response:
     """服务端全量导出操作日志（CSV，UTF-8 BOM，字段转义，防公式注入）。
@@ -191,7 +191,7 @@ async def export_operation_logs(
 async def get_user(
     user_id: UUID,
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
 ) -> UserAdminOut:
     data = await user_admin_service.get_user_out(session, user_id, operator)
     return UserAdminOut(**data)
@@ -202,7 +202,7 @@ async def update_user(
     user_id: UUID,
     payload: UserUpdateRequest,
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
 ) -> UserAdminOut:
     data = await user_admin_service.update_user(session, user_id, payload.model_dump(), operator)
     return UserAdminOut(**data)
@@ -212,7 +212,7 @@ async def update_user(
 async def disable_user(
     user_id: UUID,
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
 ) -> UserAdminOut:
     data = await user_admin_service.set_disabled(session, user_id, True, operator)
     return UserAdminOut(**data)
@@ -222,7 +222,7 @@ async def disable_user(
 async def enable_user(
     user_id: UUID,
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
 ) -> UserAdminOut:
     data = await user_admin_service.set_disabled(session, user_id, False, operator)
     return UserAdminOut(**data)
@@ -233,7 +233,7 @@ async def reset_password(
     user_id: UUID,
     payload: UserResetPasswordRequest,
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
 ) -> dict[str, str]:
     password = await user_admin_service.reset_password(
         session, user_id, payload.new_password, operator
@@ -248,7 +248,7 @@ async def reset_password(
 async def list_user_operation_logs(
     user_id: UUID,
     session: SessionDependency,
-    operator: TeacherUser,
+    operator: AdminUser,
     limit: int = Query(default=50, ge=1, le=200),
 ) -> UserOperationLogListResponse:
     if _student_only(operator):

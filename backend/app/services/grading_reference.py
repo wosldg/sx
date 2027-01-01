@@ -15,8 +15,9 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-BACKEND_DIR = Path(__file__).resolve().parents[2]  # .../backend
-REFERENCE_FILE = BACKEND_DIR.parents[2] / "data" / "1" / "评分要点.md"
+from app.core.paths import workspace_root
+
+REFERENCE_FILE = workspace_root() / "data" / "1" / "评分要点.md"
 
 # 单题特征词（题干里出现即视为命中该题评分要点；保守匹配，宁缺毋滥）
 _QUESTION_HINTS: list[tuple[str, tuple[str, ...]]] = [

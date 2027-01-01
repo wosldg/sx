@@ -1,28 +1,39 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
   Menu,
+  Sigma,
   X,
   LogOut,
+  Users,
 } from "lucide-react";
 import { clsx } from "clsx";
 
 import { AuthGate } from "@/components/auth/AuthGate";
-import { useAuthStore } from "@/stores/auth-store";
+import { homeRouteFor, useAuthStore } from "@/stores/auth-store";
 
 const adminNavItems = [
   { label: "知识库管理", path: "/admin/knowledge", icon: <BookOpen size={20} /> },
+  { label: "用户管理", path: "/admin/users", icon: <Users size={20} /> },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  // 管理端仅管理员可进入，其他角色回到各自首页
+  useEffect(() => {
+    if (user && user.role !== "admin") {
+      router.replace(homeRouteFor(user));
+    }
+  }, [router, user]);
 
   const activePath = adminNavItems.find(
     (item) => pathname === item.path || pathname.startsWith(`${item.path}/`)
@@ -33,27 +44,32 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.replace("/login");
   };
 
+  const isAdmin = user?.role === "admin";
+
   return (
     <AuthGate>
+      {!isAdmin ? (
+        <div className="min-h-screen bg-[var(--color-bg)]" />
+      ) : (
       <div className="forge-admin-shell flex min-h-screen">
         {/* Sidebar */}
         <aside
           className={clsx(
-            "fixed left-0 top-0 z-30 flex h-full flex-col border-r border-[--color-border-light] bg-white transition-all duration-300",
+            "fixed left-0 top-0 z-30 flex h-full flex-col border-r border-[var(--color-border-light)] bg-white transition-all duration-300",
             sidebarCollapsed ? "w-16" : "w-60",
           )}
         >
           {/* Logo */}
           <div
             className={clsx(
-              "flex h-16 items-center border-b border-[--color-border-light] px-4",
+              "flex h-16 items-center border-b border-[var(--color-border-light)] px-4",
               sidebarCollapsed ? "justify-center" : "gap-3",
             )}
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6FAF9A] to-[#5A9A85] text-sm font-bold text-white shadow-[0_4px_12px_rgba(111,175,154,0.3)]">
-              ∑
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#3E72BE] text-white">
+              <Sigma size={18} />
             </div>
-            {!sidebarCollapsed && <span className="text-base font-bold text-[--color-text]">数学教学助手</span>}
+            {!sidebarCollapsed && <span className="text-base font-bold text-[var(--color-text)]">数学教学助手</span>}
           </div>
 
           {/* Nav */}
@@ -67,8 +83,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     "flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-all",
                     sidebarCollapsed && "justify-center",
                     isActive
-                      ? "bg-[--color-primary-light] font-semibold text-[--color-primary-dark] shadow-sm"
-                      : "text-[--color-text-secondary] hover:bg-[--color-card-secondary] hover:text-[--color-text]",
+                      ? "bg-[var(--color-primary-light)] font-semibold text-[var(--color-primary-dark)] shadow-sm"
+                      : "text-[var(--color-text-secondary)] hover:bg-[var(--color-card-secondary)] hover:text-[var(--color-text)]",
                   )}
                   onClick={() => router.push(item.path)}
                   type="button"
@@ -81,9 +97,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </nav>
 
           {/* Footer */}
-          <div className="border-t border-[--color-border-light] px-3 py-3">
+          <div className="border-t border-[var(--color-border-light)] px-3 py-3">
             <button
-              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm text-[--color-text-secondary] transition-colors hover:bg-[--color-card-secondary]"
+              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-card-secondary)]"
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               type="button"
             >
@@ -91,7 +107,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {!sidebarCollapsed && <span>{sidebarCollapsed ? "展开" : "收起"}</span>}
             </button>
             <button
-              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm text-[--color-text-secondary] transition-colors hover:bg-[--color-error-light] hover:text-[--color-error]"
+              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-error-light)] hover:text-[var(--color-error)]"
               onClick={handleLogout}
               type="button"
             >
@@ -103,24 +119,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Main Content */}
         <div className={clsx("flex-1 transition-all duration-300", sidebarCollapsed ? "ml-16" : "ml-60")}>
-          {/* Top header with gradient */}
-          <header className="sticky top-0 z-20 border-b border-[--color-border-light] bg-white/90 backdrop-blur-md">
+          <header className="sticky top-0 z-20 border-b border-[var(--color-border-light)] bg-white">
             <div className="flex h-16 items-center justify-between px-6">
-              <div className="flex items-center gap-4">
-                <div className="h-5 w-1 rounded-full bg-gradient-to-b from-[#6FAF9A] to-[#5A9A85]" />
-                <div>
-                  <h1 className="text-lg font-bold text-[--color-text]">管理后台</h1>
-                </div>
-              </div>
-              <p className="text-sm text-[--color-text-secondary]">高中数学知识库管理</p>
+              <h1 className="type-title text-[var(--color-text)]">管理后台</h1>
+              <p className="text-sm text-[var(--color-text-secondary)]">管理端工作台</p>
             </div>
-            {/* Gradient accent bar */}
-            <div className="h-[2px] w-full bg-gradient-to-r from-[#6FAF9A] via-[#A8E6CF] to-[#6FAF9A]" />
           </header>
 
           <main className="p-6">{children}</main>
         </div>
       </div>
+      )}
     </AuthGate>
   );
 }

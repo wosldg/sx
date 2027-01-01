@@ -20,10 +20,10 @@ export default function LoadingSteps({ steps, className }: LoadingStepsProps) {
         <div key={index} className="flex items-center gap-3">
           <div className={clsx(
             'w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-all duration-300',
-            step.status === 'completed' && 'bg-[--color-primary-light] text-[--color-primary-dark]',
-            step.status === 'running' && 'bg-[--color-primary-light] text-[--color-primary] animate-pulse-glow',
-            step.status === 'pending' && 'bg-[--color-card-secondary] text-[--color-text-tertiary]',
-            step.status === 'failed' && 'bg-[#FDE8E0] text-[#C0563E]',
+            step.status === 'completed' && 'bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]',
+            step.status === 'running' && 'bg-[var(--color-primary-light)] text-[var(--color-primary)] animate-pulse-glow',
+            step.status === 'pending' && 'bg-[var(--color-card-secondary)] text-[var(--color-text-tertiary)]',
+            step.status === 'failed' && 'bg-[#FBECEA] text-[#C4463E]',
           )}>
             {step.status === 'completed' && <Check size={14} />}
             {step.status === 'running' && <Loader2 size={14} className="animate-spin" />}
@@ -32,10 +32,10 @@ export default function LoadingSteps({ steps, className }: LoadingStepsProps) {
           </div>
           <span className={clsx(
             'text-sm',
-            step.status === 'pending' && 'text-[--color-text-tertiary]',
-            step.status === 'running' && 'text-[--color-text] font-medium',
-            step.status === 'completed' && 'text-[--color-text-secondary]',
-            step.status === 'failed' && 'text-[#C0563E]',
+            step.status === 'pending' && 'text-[var(--color-text-tertiary)]',
+            step.status === 'running' && 'text-[var(--color-text)] font-medium',
+            step.status === 'completed' && 'text-[var(--color-text-secondary)]',
+            step.status === 'failed' && 'text-[#C4463E]',
           )}>
             {step.label}
           </span>

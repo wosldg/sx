@@ -1,12 +1,14 @@
 "use client";
 
-import { Download, Trash2, X } from "lucide-react";
+import { useEffect, useId } from "react";
+import { CheckCircle2, Download, Trash2, X } from "lucide-react";
 
 interface ErrorItem {
   id?: string | number;
   topic: string;
   question?: string;
   created_at?: string;
+  mastered?: boolean;
 }
 
 interface ErrorBookPanelProps {
@@ -41,51 +43,70 @@ interface ErrorBookPanelProps {
 export default function ErrorBookPanel({
   open, onClose, errors, filteredErrors, errorFilter, onFilterChange, errorTopics, onExport, onExplain, onRedo, onDelete,
 }: ErrorBookPanelProps) {
+  const titleId = useId();
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
       <div
-        className="flex max-h-[80vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
-        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="flex max-h-[80vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_-20px_rgba(43,82,127,0.45)]"
       >
-        <div className="flex items-center justify-between border-b border-[#f0f4ef] px-5 py-3">
-          <span className="text-sm font-bold text-[#25584B]">我的错题本（{filteredErrors.length} 题）</span>
-          <button onClick={onClose} className="cursor-pointer border-none bg-none text-[#9db8b0] hover:text-[#25584B]"><X size={16} /></button>
+        <div className="flex items-center justify-between border-b border-[#E1EAF6] px-5 py-3">
+          <span id={titleId} className="text-sm font-bold text-[#2B527F]">我的错题本（{filteredErrors.length} 题）</span>
+          <button type="button" onClick={onClose} aria-label="关闭错题本" className="rounded-lg p-1 text-[#6B7E96] transition-colors hover:bg-[#EAF1FB] hover:text-[#2B527F]"><X size={16} /></button>
         </div>
         <div className="flex flex-wrap items-center gap-2 px-5 pb-2 pt-3">
-          <span className="text-xs text-[#5a7a72]">按知识点筛选</span>
+          <label htmlFor="errorbook-topic-filter" className="text-xs text-[#5B7496]">按知识点筛选</label>
           <select
+            id="errorbook-topic-filter"
             value={errorFilter}
             onChange={(e) => onFilterChange(e.target.value)}
-            className="w-[200px] rounded-lg border border-[#e0ebe6] bg-white px-2 py-1 text-xs text-[#25584B] outline-none"
+            className="w-[200px] field px-2 py-1 text-xs"
           >
             <option value="">全部知识点</option>
             {errorTopics.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
           <button
+            type="button"
             onClick={onExport}
-            className="flex cursor-pointer items-center gap-1 rounded-lg border border-[#5a9e8e] bg-white px-2.5 py-1 text-xs text-[#5a9e8e]"
+            className="flex cursor-pointer items-center gap-1 rounded-lg border border-[#3E72BE] bg-white px-2.5 py-1 text-xs text-[#335FA3] transition-colors hover:bg-[#EAF1FB]"
           >
             <Download size={12} /> 导出错题
           </button>
         </div>
         <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto px-5 pb-5 pt-1">
           {filteredErrors.length === 0 && (
-            <div className="py-6 text-center text-[13px] text-[#9db8b0]">
+            <div className="py-6 text-center text-sm text-[#6B7E96]">
               {errors.length === 0 ? "错题本还是空的，继续加油！" : "当前筛选下没有错题"}
             </div>
           )}
           {filteredErrors.map((e) => (
-            <div key={String(e.id ?? e.topic)} className="rounded-[10px] border border-[#f0f4ef] bg-[#f5f7f3] p-3">
-              <div className="mb-1 flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-[#5a9e8e]">{e.topic}</span>
-                <span className="text-[10px] text-[#9db8b0]">{String(e.created_at || "").slice(0, 10) || "—"}</span>
+            <div key={String(e.id ?? e.topic)} className="rounded-[10px] border border-[#E1EAF6] bg-[#F7FAFE] p-3">
+              <div className="mb-1 flex items-center gap-2">
+                <span className="text-sm font-semibold text-[#335FA3]">{e.topic}</span>
+                {e.mastered && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E4F5EC] px-1.5 py-0.5 text-xs font-medium text-[#2E7D5B]">
+                    <CheckCircle2 size={11} aria-hidden="true" /> 已掌握
+                  </span>
+                )}
+                <span className="ml-auto text-xs text-[#6B7E96]">{String(e.created_at || "").slice(0, 10) || "—"}</span>
               </div>
-              <div className="mb-2 whitespace-pre-wrap rounded-lg bg-white px-2 py-1.5 text-xs text-[#5a7a72]">{e.question || "（未记录原题）"}</div>
+              <div className="mb-2 whitespace-pre-wrap rounded-lg bg-white px-2 py-1.5 text-xs text-[#5B7496]">{e.question || "（未记录原题）"}</div>
               <div className="flex gap-2">
-                <button onClick={() => onExplain(e)} className="cursor-pointer rounded-xl border border-[#5a9e8e] bg-white px-2.5 py-1 text-xs text-[#5a9e8e]">重讲</button>
-                <button onClick={() => onRedo(e)} className="cursor-pointer rounded-xl border border-[#2e7d32] bg-white px-2.5 py-1 text-xs text-[#2e7d32]">重做本题</button>
-                <button onClick={() => onDelete(e)} className="ml-auto flex cursor-pointer items-center gap-1 rounded-xl border border-[#ffd6d6] bg-white px-2.5 py-1 text-xs text-[#d46b5a]">
+                <button type="button" onClick={() => onExplain(e)} className="cursor-pointer rounded-xl border border-[#3E72BE] bg-white px-2.5 py-1 text-xs text-[#335FA3] transition-colors hover:bg-[#EAF1FB]">重讲</button>
+                <button type="button" onClick={() => onRedo(e)} className="cursor-pointer rounded-xl border border-[#2E7D5B] bg-white px-2.5 py-1 text-xs text-[#2E7D5B] transition-colors hover:bg-[#E4F5EC]">重做本题</button>
+                <button type="button" onClick={() => onDelete(e)} className="ml-auto flex cursor-pointer items-center gap-1 rounded-xl border border-[#F2D0CB] bg-white px-2.5 py-1 text-xs text-[#C4463E] transition-colors hover:bg-[#FBECEA]">
                   <Trash2 size={12} /> 删除
                 </button>
               </div>

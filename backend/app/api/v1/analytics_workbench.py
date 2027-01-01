@@ -13,7 +13,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import CurrentUser, SessionDependency
@@ -45,7 +45,7 @@ ENTITY_FIELDS: dict[EntityKey, tuple[str, ...]] = {
         "source", "recorded_at",
     ),
     "knowledge": (
-        "period", "point_code", "knowledge_name", "theme", "mastery",
+        "period", "class_name", "point_code", "knowledge_name", "theme", "mastery",
         "prev_mastery", "delta", "weak_level", "remedy_advice", "remedy_status",
         "source", "updated_label",
     ),
@@ -85,13 +85,6 @@ ALIASES: dict[str, str] = {
     "拓展线": "extend_line", "基础线": "basic_line", "出勤预警线": "attendance_warn_line",
     "个人备注": "note", "演示状态": "demo_state",
 }
-
-
-class SeedPayload(BaseModel):
-    settings: dict[str, Any] = Field(default_factory=dict)
-    records: list[dict[str, Any]] = Field(default_factory=list)
-    knowledge: list[dict[str, Any]] = Field(default_factory=list)
-    reports: list[dict[str, Any]] = Field(default_factory=list)
 
 
 def _now_label() -> str:
@@ -170,56 +163,6 @@ async def bootstrap(
         "reports": await _fetch_entity(session, "reports", owner),
         "settings": await _fetch_entity(session, "settings", owner),
     }
-
-
-@router.delete("/demo/purge")
-async def purge_demo(
-    session: SessionDependency,
-    current_user: CurrentUser,
-) -> dict[str, Any]:
-    """仅清空标记为「演示」的数据，不动真实录入/导入记录。"""
-    owner = _owner(current_user)
-    total = 0
-    for key, model in ENTITY_MODELS.items():
-        if key == "settings":
-            continue
-        res = await session.execute(
-            delete(model).where(model.owner_id == owner, model.source == "演示")
-        )
-        total += res.rowcount or 0
-    await session.commit()
-    return {"deleted": total}
-
-
-@router.post("/seed")
-async def seed_demo(
-    payload: SeedPayload,
-    session: SessionDependency,
-    current_user: CurrentUser,
-) -> dict[str, Any]:
-    """首次打开且无任何设置时写入演示数据；已有数据时幂等跳过。"""
-    owner = _owner(current_user)
-    exists = await session.execute(
-        select(AnalyticsWorkbenchSetting.id).where(
-            AnalyticsWorkbenchSetting.owner_id == owner
-        ).limit(1)
-    )
-    if exists.scalar_one_or_none() is not None:
-        return {"seeded": False, "counts": {}}
-
-    counts: dict[str, int] = {}
-    for key, rows in (
-        ("settings", [payload.settings] if payload.settings else []),
-        ("records", payload.records),
-        ("knowledge", payload.knowledge),
-        ("reports", payload.reports),
-    ):
-        model = ENTITY_MODELS[key]
-        objs = [model(owner_id=owner, **_normalize(key, r)) for r in rows[:MAX_BATCH]]
-        session.add_all(objs)
-        counts[key] = len(objs)
-    await session.commit()
-    return {"seeded": True, "counts": counts}
 
 
 @router.get("/{entity}")

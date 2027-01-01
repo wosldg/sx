@@ -19,10 +19,12 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-ML_DIR = Path(__file__).resolve().parents[3] / "ml"
+from app.core.paths import project_root, uploads_dir
+
+ML_DIR = project_root() / "ml"
 DETECTOR_PATH = ML_DIR / "weights" / "hmer_detection" / "best.pt"
 RECOGNIZER_DIR = ML_DIR / "weights" / "trocr_formula"
-UPLOAD_ROOT = Path(__file__).resolve().parents[2] / "storage" / "uploads"
+UPLOAD_ROOT = uploads_dir()
 CONFIDENCE_THRESHOLD = 0.7
 
 
@@ -164,6 +166,45 @@ async def recognize_with_visual_llm(image_path: str) -> str | None:
         return (out or "").strip() or None
     except Exception as exc:
         logger.warning("视觉 LLM 识别失败: %s", type(exc).__name__)
+        return None
+
+
+async def transcribe_solution_steps(image_path: str) -> str | None:
+    """整图转写手写解题过程为文本步骤（每行一步），供单题诊断使用。
+
+    HMER 模型面向单公式识别，整过程转写用视觉 LLM。失败返回 None。
+    """
+    if not await visual_llm_available():
+        return None
+    try:
+        from app.ai.client import ProfileAIClient
+
+        data = Path(resolve_image_path(image_path)).read_bytes()
+        b64 = base64.b64encode(data).decode()
+        client = ProfileAIClient()
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": (
+                            "请将图中手写的数学解题过程转写为文本，按步骤分行，每行以「第一步：」"
+                            "「第二步：」…开头。保留原有内容（含公式与算式），不要纠错、不要补充、"
+                            "不要解释，只输出转写内容。"
+                        ),
+                    },
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:image/png;base64,{b64}"},
+                    },
+                ],
+            }
+        ]
+        out = await client._complete(messages, max_tokens=1024)
+        return (out or "").strip() or None
+    except Exception as exc:
+        logger.warning("解题过程转写失败: %s", type(exc).__name__)
         return None
 
 

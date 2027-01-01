@@ -11,6 +11,8 @@ import asyncio
 from pathlib import Path
 from typing import Any
 
+from app.core.paths import model_cache_dir
+
 
 class BGELargeEmbeddingService:
     """
@@ -31,7 +33,7 @@ class BGELargeEmbeddingService:
     """
 
     MODEL_ID: str = "BAAI/bge-large-zh-v1.5"
-    CACHE_DIR: Path = Path.home() / ".cache" / "skillforge" / "models"
+    CACHE_DIR: Path = model_cache_dir()
     QUERY_PREFIX: str = "为这个句子生成表示以用于检索相关文章："
 
     def __init__(self, model_name: str | None = None) -> None:
@@ -64,9 +66,31 @@ class BGELargeEmbeddingService:
         )
         return self._model
 
+    def _find_local_model(self) -> str | None:
+        """优先使用本地缓存/内置的模型快照，避免离线环境下访问 ModelScope。"""
+        snapshots = (
+            self.CACHE_DIR
+            / "models"
+            / self.MODEL_ID.replace("/", "--")
+            / "snapshots"
+        )
+        if snapshots.is_dir():
+            for candidate in sorted(snapshots.iterdir(), reverse=True):
+                if (candidate / "config.json").is_file() and (
+                    (candidate / "pytorch_model.bin").is_file()
+                    or (candidate / "model.safetensors").is_file()
+                ):
+                    return str(candidate)
+        return None
+
     async def _download_model(self) -> str:
         """通过 ModelScope 下载模型到本地缓存目录。"""
         if self._model_path and Path(self._model_path).exists():
+            return self._model_path
+
+        local = self._find_local_model()
+        if local is not None:
+            self._model_path = local
             return self._model_path
 
         from modelscope import snapshot_download

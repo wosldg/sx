@@ -113,7 +113,7 @@ export const useAgentStore = create<AgentState>((set, get) => ({
         status: 'completed',
         progress: 100,
         summary: '路径审核通过，难度合理，覆盖所有核心能力。',
-        result: '审核结果: 通过 ✓',
+        result: '审核结果：通过',
         completedAt: new Date().toISOString(),
       });
       set({ simulationTimers: [] });

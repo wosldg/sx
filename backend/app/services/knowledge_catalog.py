@@ -13,8 +13,10 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
+from app.core.paths import project_root
+
 _KNOWLEDGE_JSONL = (
-    Path(__file__).resolve().parents[3] / "newdata" / "chunks" / "knowledge.jsonl"
+    project_root() / "newdata" / "chunks" / "knowledge.jsonl"
 )
 
 

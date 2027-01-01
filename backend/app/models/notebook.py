@@ -30,3 +30,13 @@ class ErrorNotebook(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     error_type: Mapped[Union[str, None]] = mapped_column(String(40), nullable=True, index=True)
     diagnosis: Mapped[dict] = mapped_column(json_type, nullable=False, default=dict)
     tutoring_summary: Mapped[Union[str, None]] = mapped_column(Text(), nullable=True)
+
+    @property
+    def mastered(self) -> bool:
+        """是否已通过「去做错题」答对并标记为已掌握（存储于 diagnosis JSON，兼容旧库无需改表）。"""
+        return bool((self.diagnosis or {}).get("mastered"))
+
+    @property
+    def mastered_at(self) -> Union[str, None]:
+        value = (self.diagnosis or {}).get("mastered_at")
+        return str(value) if value else None

@@ -52,7 +52,7 @@ export function StarParticles() {
       {particles.map((p, i) => (
         <div
           key={`particle-${i}`}
-          className={`absolute ${p.size} rounded-full bg-[#5a9e8e]/60 animate-star-twinkle pointer-events-none`}
+          className={`absolute ${p.size} rounded-full bg-[#3E72BE]/60 animate-star-twinkle pointer-events-none`}
           style={{ top: p.top, left: p.left, animationDelay: `${(i * 0.12).toFixed(2)}s` }}
         />
       ))}
@@ -63,22 +63,22 @@ export function StarParticles() {
 // ─── Gradient Orbs (16) ────────────────────────────────────────────
 export function GradientOrbs() {
   const orbs = [
-    { top: "0%", left: "0%", size: "w-[256px] h-[256px]", bg: "from-[#5a9e8e]/25 to-transparent" },
-    { top: "10%", right: "5%", size: "w-[320px] h-[320px]", bg: "from-[#7ECFBF]/20 to-transparent" },
-    { top: "30%", left: "5%", size: "w-[384px] h-[384px]", bg: "from-[#D4F0EA]/30 to-transparent" },
-    { top: "50%", right: "10%", size: "w-[320px] h-[320px]", bg: "from-[#DDEBF7]/20 to-transparent" },
-    { top: "70%", left: "15%", size: "w-[256px] h-[256px]", bg: "from-[#5a9e8e]/25 to-transparent" },
-    { top: "80%", right: "20%", size: "w-[288px] h-[288px]", bg: "from-[#7ECFBF]/20 to-transparent" },
-    { top: "20%", left: "40%", size: "w-[352px] h-[352px]", bg: "from-[#D4F0EA]/25 to-transparent" },
-    { top: "60%", left: "60%", size: "w-[256px] h-[256px]", bg: "from-[#DDEBF7]/20 to-transparent" },
-    { top: "40%", left: "20%", size: "w-[320px] h-[320px]", bg: "from-[#5a9e8e]/20 to-transparent" },
-    { top: "90%", left: "40%", size: "w-[288px] h-[288px]", bg: "from-[#7ECFBF]/25 to-transparent" },
-    { top: "15%", left: "70%", size: "w-[256px] h-[256px]", bg: "from-[#D4F0EA]/20 to-transparent" },
-    { top: "45%", left: "85%", size: "w-[320px] h-[320px]", bg: "from-[#5a9e8e]/20 to-transparent" },
-    { top: "85%", left: "20%", size: "w-[384px] h-[384px]", bg: "from-[#DDEBF7]/25 to-transparent" },
-    { top: "5%", left: "50%", size: "w-[288px] h-[288px]", bg: "from-[#D4F0EA]/20 to-transparent" },
-    { top: "65%", left: "5%", size: "w-[256px] h-[256px]", bg: "from-[#5a9e8e]/20 to-transparent" },
-    { top: "35%", left: "80%", size: "w-[320px] h-[320px]", bg: "from-[#7ECFBF]/25 to-transparent" },
+    { top: "0%", left: "0%", size: "w-[256px] h-[256px]", bg: "from-[#3E72BE]/25 to-transparent" },
+    { top: "10%", right: "5%", size: "w-[320px] h-[320px]", bg: "from-[#86AEDB]/20 to-transparent" },
+    { top: "30%", left: "5%", size: "w-[384px] h-[384px]", bg: "from-[#EAF1FB]/30 to-transparent" },
+    { top: "50%", right: "10%", size: "w-[320px] h-[320px]", bg: "from-[#EAF1FB]/20 to-transparent" },
+    { top: "70%", left: "15%", size: "w-[256px] h-[256px]", bg: "from-[#3E72BE]/25 to-transparent" },
+    { top: "80%", right: "20%", size: "w-[288px] h-[288px]", bg: "from-[#86AEDB]/20 to-transparent" },
+    { top: "20%", left: "40%", size: "w-[352px] h-[352px]", bg: "from-[#EAF1FB]/25 to-transparent" },
+    { top: "60%", left: "60%", size: "w-[256px] h-[256px]", bg: "from-[#EAF1FB]/20 to-transparent" },
+    { top: "40%", left: "20%", size: "w-[320px] h-[320px]", bg: "from-[#3E72BE]/20 to-transparent" },
+    { top: "90%", left: "40%", size: "w-[288px] h-[288px]", bg: "from-[#86AEDB]/25 to-transparent" },
+    { top: "15%", left: "70%", size: "w-[256px] h-[256px]", bg: "from-[#EAF1FB]/20 to-transparent" },
+    { top: "45%", left: "85%", size: "w-[320px] h-[320px]", bg: "from-[#3E72BE]/20 to-transparent" },
+    { top: "85%", left: "20%", size: "w-[384px] h-[384px]", bg: "from-[#EAF1FB]/25 to-transparent" },
+    { top: "5%", left: "50%", size: "w-[288px] h-[288px]", bg: "from-[#EAF1FB]/20 to-transparent" },
+    { top: "65%", left: "5%", size: "w-[256px] h-[256px]", bg: "from-[#3E72BE]/20 to-transparent" },
+    { top: "35%", left: "80%", size: "w-[320px] h-[320px]", bg: "from-[#86AEDB]/25 to-transparent" },
   ];
 
   return (
@@ -97,22 +97,22 @@ export function GradientOrbs() {
 // ─── Floating Leaves (22) ──────────────────────────────────────────
 export function FloatingLeaves() {
   const leaves = [
-    { top: "8%", left: "12%", size: 26, color: "text-[#5a9e8e]/40", delay: "0s" },
-    { top: "15%", left: "30%", size: 22, color: "text-[#7ECFBF]/35", delay: "0.5s" },
-    { top: "22%", left: "50%", size: 24, color: "text-[#8cbfb0]/30", delay: "1s" },
-    { top: "30%", left: "70%", size: 20, color: "text-[#5a9e8e]/35", delay: "1.5s" },
-    { top: "38%", left: "85%", size: 28, color: "text-[#7ECFBF]/40", delay: "2s" },
-    { top: "45%", left: "15%", size: 22, color: "text-[#8cbfb0]/30", delay: "0.3s" },
-    { top: "52%", left: "35%", size: 26, color: "text-[#5a9e8e]/35", delay: "0.8s" },
-    { top: "60%", left: "55%", size: 20, color: "text-[#7ECFBF]/40", delay: "1.3s" },
-    { top: "68%", left: "75%", size: 24, color: "text-[#8cbfb0]/30", delay: "1.8s" },
-    { top: "75%", left: "90%", size: 22, color: "text-[#5a9e8e]/35", delay: "2.3s" },
-    { top: "82%", left: "10%", size: 28, color: "text-[#7ECFBF]/30", delay: "0.6s" },
-    { top: "88%", left: "30%", size: 20, color: "text-[#8cbfb0]/35", delay: "1.1s" },
-    { top: "92%", left: "50%", size: 26, color: "text-[#5a9e8e]/40", delay: "1.6s" },
-    { top: "12%", left: "65%", size: 24, color: "text-[#7ECFBF]/35", delay: "2.1s" },
-    { top: "25%", left: "80%", size: 22, color: "text-[#8cbfb0]/30", delay: "2.6s" },
-    { top: "42%", left: "5%", size: 28, color: "text-[#5a9e8e]/35", delay: "0.9s" },
+    { top: "8%", left: "12%", size: 26, color: "text-[#3E72BE]/40", delay: "0s" },
+    { top: "15%", left: "30%", size: 22, color: "text-[#86AEDB]/35", delay: "0.5s" },
+    { top: "22%", left: "50%", size: 24, color: "text-[#A9C8E8]/30", delay: "1s" },
+    { top: "30%", left: "70%", size: 20, color: "text-[#3E72BE]/35", delay: "1.5s" },
+    { top: "38%", left: "85%", size: 28, color: "text-[#86AEDB]/40", delay: "2s" },
+    { top: "45%", left: "15%", size: 22, color: "text-[#A9C8E8]/30", delay: "0.3s" },
+    { top: "52%", left: "35%", size: 26, color: "text-[#3E72BE]/35", delay: "0.8s" },
+    { top: "60%", left: "55%", size: 20, color: "text-[#86AEDB]/40", delay: "1.3s" },
+    { top: "68%", left: "75%", size: 24, color: "text-[#A9C8E8]/30", delay: "1.8s" },
+    { top: "75%", left: "90%", size: 22, color: "text-[#3E72BE]/35", delay: "2.3s" },
+    { top: "82%", left: "10%", size: 28, color: "text-[#86AEDB]/30", delay: "0.6s" },
+    { top: "88%", left: "30%", size: 20, color: "text-[#A9C8E8]/35", delay: "1.1s" },
+    { top: "92%", left: "50%", size: 26, color: "text-[#3E72BE]/40", delay: "1.6s" },
+    { top: "12%", left: "65%", size: 24, color: "text-[#86AEDB]/35", delay: "2.1s" },
+    { top: "25%", left: "80%", size: 22, color: "text-[#A9C8E8]/30", delay: "2.6s" },
+    { top: "42%", left: "5%", size: 28, color: "text-[#3E72BE]/35", delay: "0.9s" },
   ];
 
   return (
@@ -133,30 +133,30 @@ export function FloatingLeaves() {
 // ─── Decorative Stars (24) ─────────────────────────────────────────
 export function DecorativeStars() {
   const stars = [
-    { top: "10%", left: "20%", size: 14, color: "text-[#5a9e8e]/55", delay: "0s" },
-    { top: "18%", right: "15%", size: 10, color: "text-[#7ECFBF]/45", delay: "0.4s" },
-    { top: "25%", left: "45%", size: 12, color: "text-[#D4F0EA]/50", delay: "0.8s" },
-    { top: "35%", right: "25%", size: 16, color: "text-[#5a9e8e]/40", delay: "1.2s" },
-    { top: "42%", left: "15%", size: 10, color: "text-[#7ECFBF]/55", delay: "0.6s" },
-    { top: "50%", right: "10%", size: 14, color: "text-[#D4F0EA]/45", delay: "1s" },
-    { top: "58%", left: "35%", size: 12, color: "text-[#5a9e8e]/50", delay: "1.4s" },
-    { top: "65%", right: "30%", size: 10, color: "text-[#7ECFBF]/40", delay: "0.2s" },
-    { top: "72%", left: "25%", size: 16, color: "text-[#D4F0EA]/55", delay: "0.9s" },
-    { top: "80%", right: "20%", size: 14, color: "text-[#5a9e8e]/45", delay: "1.6s" },
-    { top: "88%", left: "40%", size: 12, color: "text-[#7ECFBF]/50", delay: "0.3s" },
-    { top: "15%", right: "35%", size: 10, color: "text-[#D4F0EA]/40", delay: "1.8s" },
-    { top: "30%", left: "70%", size: 14, color: "text-[#5a9e8e]/55", delay: "0.5s" },
-    { top: "45%", left: "85%", size: 10, color: "text-[#7ECFBF]/45", delay: "1.3s" },
-    { top: "60%", left: "55%", size: 12, color: "text-[#D4F0EA]/50", delay: "0.7s" },
-    { top: "75%", right: "40%", size: 16, color: "text-[#5a9e8e]/40", delay: "1.5s" },
-    { top: "20%", left: "90%", size: 10, color: "text-[#7ECFBF]/55", delay: "0.1s" },
-    { top: "55%", left: "5%", size: 14, color: "text-[#D4F0EA]/45", delay: "1.1s" },
-    { top: "90%", right: "45%", size: 12, color: "text-[#5a9e8e]/50", delay: "0.8s" },
-    { top: "8%", left: "60%", size: 10, color: "text-[#7ECFBF]/40", delay: "1.7s" },
-    { top: "38%", right: "5%", size: 14, color: "text-[#D4F0EA]/55", delay: "0.4s" },
-    { top: "70%", left: "10%", size: 12, color: "text-[#5a9e8e]/45", delay: "1.9s" },
-    { top: "85%", left: "75%", size: 10, color: "text-[#7ECFBF]/50", delay: "0.2s" },
-    { top: "5%", right: "50%", size: 16, color: "text-[#D4F0EA]/40", delay: "1.2s" },
+    { top: "10%", left: "20%", size: 14, color: "text-[#3E72BE]/55", delay: "0s" },
+    { top: "18%", right: "15%", size: 10, color: "text-[#86AEDB]/45", delay: "0.4s" },
+    { top: "25%", left: "45%", size: 12, color: "text-[#EAF1FB]/50", delay: "0.8s" },
+    { top: "35%", right: "25%", size: 16, color: "text-[#3E72BE]/40", delay: "1.2s" },
+    { top: "42%", left: "15%", size: 10, color: "text-[#86AEDB]/55", delay: "0.6s" },
+    { top: "50%", right: "10%", size: 14, color: "text-[#EAF1FB]/45", delay: "1s" },
+    { top: "58%", left: "35%", size: 12, color: "text-[#3E72BE]/50", delay: "1.4s" },
+    { top: "65%", right: "30%", size: 10, color: "text-[#86AEDB]/40", delay: "0.2s" },
+    { top: "72%", left: "25%", size: 16, color: "text-[#EAF1FB]/55", delay: "0.9s" },
+    { top: "80%", right: "20%", size: 14, color: "text-[#3E72BE]/45", delay: "1.6s" },
+    { top: "88%", left: "40%", size: 12, color: "text-[#86AEDB]/50", delay: "0.3s" },
+    { top: "15%", right: "35%", size: 10, color: "text-[#EAF1FB]/40", delay: "1.8s" },
+    { top: "30%", left: "70%", size: 14, color: "text-[#3E72BE]/55", delay: "0.5s" },
+    { top: "45%", left: "85%", size: 10, color: "text-[#86AEDB]/45", delay: "1.3s" },
+    { top: "60%", left: "55%", size: 12, color: "text-[#EAF1FB]/50", delay: "0.7s" },
+    { top: "75%", right: "40%", size: 16, color: "text-[#3E72BE]/40", delay: "1.5s" },
+    { top: "20%", left: "90%", size: 10, color: "text-[#86AEDB]/55", delay: "0.1s" },
+    { top: "55%", left: "5%", size: 14, color: "text-[#EAF1FB]/45", delay: "1.1s" },
+    { top: "90%", right: "45%", size: 12, color: "text-[#3E72BE]/50", delay: "0.8s" },
+    { top: "8%", left: "60%", size: 10, color: "text-[#86AEDB]/40", delay: "1.7s" },
+    { top: "38%", right: "5%", size: 14, color: "text-[#EAF1FB]/55", delay: "0.4s" },
+    { top: "70%", left: "10%", size: 12, color: "text-[#3E72BE]/45", delay: "1.9s" },
+    { top: "85%", left: "75%", size: 10, color: "text-[#86AEDB]/50", delay: "0.2s" },
+    { top: "5%", right: "50%", size: 16, color: "text-[#EAF1FB]/40", delay: "1.2s" },
   ];
 
   return (
@@ -177,26 +177,26 @@ export function DecorativeStars() {
 // ─── Floating Feature Icons (20) ───────────────────────────────────
 export function FloatingFeatureIcons() {
   const icons = [
-    { top: "12%", left: "25%", Icon: Target, size: 20, color: "text-[#5a9e8e]/28", delay: "0s" },
-    { top: "20%", right: "20%", Icon: BookOpen, size: 22, color: "text-[#7ECFBF]/25", delay: "0.5s" },
-    { top: "28%", left: "50%", Icon: Compass, size: 18, color: "text-[#8cbfb0]/28", delay: "1s" },
-    { top: "35%", right: "15%", Icon: Zap, size: 20, color: "text-[#5a9e8e]/25", delay: "1.5s" },
-    { top: "42%", left: "15%", Icon: Rocket, size: 18, color: "text-[#7ECFBF]/28", delay: "0.3s" },
-    { top: "50%", right: "30%", Icon: MessageCircle, size: 22, color: "text-[#8cbfb0]/25", delay: "0.8s" },
-    { top: "58%", left: "35%", Icon: Lightbulb, size: 20, color: "text-[#5a9e8e]/28", delay: "1.3s" },
-    { top: "65%", right: "25%", Icon: Briefcase, size: 18, color: "text-[#7ECFBF]/25", delay: "1.8s" },
-    { top: "72%", left: "20%", Icon: GraduationCap, size: 22, color: "text-[#8cbfb0]/28", delay: "0.6s" },
-    { top: "80%", right: "15%", Icon: Globe, size: 20, color: "text-[#5a9e8e]/25", delay: "1.1s" },
-    { top: "88%", left: "45%", Icon: Award, size: 18, color: "text-[#7ECFBF]/28", delay: "1.6s" },
-    { top: "15%", right: "40%", Icon: Brain, size: 20, color: "text-[#8cbfb0]/25", delay: "0.4s" },
-    { top: "32%", left: "80%", Icon: Wrench, size: 18, color: "text-[#5a9e8e]/28", delay: "0.9s" },
-    { top: "48%", left: "55%", Icon: CircleDot, size: 22, color: "text-[#7ECFBF]/25", delay: "1.4s" },
-    { top: "62%", right: "5%", Icon: Target, size: 20, color: "text-[#8cbfb0]/28", delay: "0.2s" },
-    { top: "75%", left: "65%", Icon: BookOpen, size: 18, color: "text-[#5a9e8e]/25", delay: "1.7s" },
-    { top: "90%", right: "35%", Icon: Compass, size: 20, color: "text-[#7ECFBF]/28", delay: "0.7s" },
-    { top: "5%", left: "40%", Icon: Zap, size: 18, color: "text-[#8cbfb0]/25", delay: "1.2s" },
-    { top: "55%", right: "45%", Icon: Rocket, size: 22, color: "text-[#5a9e8e]/28", delay: "0.5s" },
-    { top: "95%", left: "30%", Icon: MessageCircle, size: 20, color: "text-[#7ECFBF]/25", delay: "1.9s" },
+    { top: "12%", left: "25%", Icon: Target, size: 20, color: "text-[#3E72BE]/28", delay: "0s" },
+    { top: "20%", right: "20%", Icon: BookOpen, size: 22, color: "text-[#86AEDB]/25", delay: "0.5s" },
+    { top: "28%", left: "50%", Icon: Compass, size: 18, color: "text-[#A9C8E8]/28", delay: "1s" },
+    { top: "35%", right: "15%", Icon: Zap, size: 20, color: "text-[#3E72BE]/25", delay: "1.5s" },
+    { top: "42%", left: "15%", Icon: Rocket, size: 18, color: "text-[#86AEDB]/28", delay: "0.3s" },
+    { top: "50%", right: "30%", Icon: MessageCircle, size: 22, color: "text-[#A9C8E8]/25", delay: "0.8s" },
+    { top: "58%", left: "35%", Icon: Lightbulb, size: 20, color: "text-[#3E72BE]/28", delay: "1.3s" },
+    { top: "65%", right: "25%", Icon: Briefcase, size: 18, color: "text-[#86AEDB]/25", delay: "1.8s" },
+    { top: "72%", left: "20%", Icon: GraduationCap, size: 22, color: "text-[#A9C8E8]/28", delay: "0.6s" },
+    { top: "80%", right: "15%", Icon: Globe, size: 20, color: "text-[#3E72BE]/25", delay: "1.1s" },
+    { top: "88%", left: "45%", Icon: Award, size: 18, color: "text-[#86AEDB]/28", delay: "1.6s" },
+    { top: "15%", right: "40%", Icon: Brain, size: 20, color: "text-[#A9C8E8]/25", delay: "0.4s" },
+    { top: "32%", left: "80%", Icon: Wrench, size: 18, color: "text-[#3E72BE]/28", delay: "0.9s" },
+    { top: "48%", left: "55%", Icon: CircleDot, size: 22, color: "text-[#86AEDB]/25", delay: "1.4s" },
+    { top: "62%", right: "5%", Icon: Target, size: 20, color: "text-[#A9C8E8]/28", delay: "0.2s" },
+    { top: "75%", left: "65%", Icon: BookOpen, size: 18, color: "text-[#3E72BE]/25", delay: "1.7s" },
+    { top: "90%", right: "35%", Icon: Compass, size: 20, color: "text-[#86AEDB]/28", delay: "0.7s" },
+    { top: "5%", left: "40%", Icon: Zap, size: 18, color: "text-[#A9C8E8]/25", delay: "1.2s" },
+    { top: "55%", right: "45%", Icon: Rocket, size: 22, color: "text-[#3E72BE]/28", delay: "0.5s" },
+    { top: "95%", left: "30%", Icon: MessageCircle, size: 20, color: "text-[#86AEDB]/25", delay: "1.9s" },
   ];
 
   return (
