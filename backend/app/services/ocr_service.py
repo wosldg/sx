@@ -15,7 +15,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import HandwrittenSubmission
 
-UPLOAD_DIR = Path(__file__).resolve().parent.parent.parent / "storage" / "uploads"
+from app.core.paths import uploads_dir
+
+UPLOAD_DIR = uploads_dir()
 
 # 行首「第N步：」前缀（前端按 index 统一编号，避免重复显示）
 _STEP_PREFIX_RE = re.compile(r"^第\s*[0-9一二三四五六七八九十百]+\s*步\s*[、:：.．]?\s*")

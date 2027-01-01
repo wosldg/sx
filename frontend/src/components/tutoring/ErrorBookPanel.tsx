@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId } from "react";
-import { Download, Trash2, X } from "lucide-react";
+import { CheckCircle2, Download, Trash2, X } from "lucide-react";
 
 interface ErrorItem {
   id?: string | number;
@@ -87,20 +87,20 @@ export default function ErrorBookPanel({
         </div>
         <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto px-5 pb-5 pt-1">
           {filteredErrors.length === 0 && (
-            <div className="py-6 text-center text-[13px] text-[#6B7E96]">
+            <div className="py-6 text-center text-sm text-[#6B7E96]">
               {errors.length === 0 ? "错题本还是空的，继续加油！" : "当前筛选下没有错题"}
             </div>
           )}
           {filteredErrors.map((e) => (
             <div key={String(e.id ?? e.topic)} className="rounded-[10px] border border-[#E1EAF6] bg-[#F7FAFE] p-3">
               <div className="mb-1 flex items-center gap-2">
-                <span className="text-[13px] font-semibold text-[#335FA3]">{e.topic}</span>
+                <span className="text-sm font-semibold text-[#335FA3]">{e.topic}</span>
                 {e.mastered && (
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#E4F5EC] px-1.5 py-0.5 text-[10px] font-medium text-[#2E7D5B]">
-                    ✓ 已掌握
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E4F5EC] px-1.5 py-0.5 text-xs font-medium text-[#2E7D5B]">
+                    <CheckCircle2 size={11} aria-hidden="true" /> 已掌握
                   </span>
                 )}
-                <span className="ml-auto text-[10px] text-[#6B7E96]">{String(e.created_at || "").slice(0, 10) || "—"}</span>
+                <span className="ml-auto text-xs text-[#6B7E96]">{String(e.created_at || "").slice(0, 10) || "—"}</span>
               </div>
               <div className="mb-2 whitespace-pre-wrap rounded-lg bg-white px-2 py-1.5 text-xs text-[#5B7496]">{e.question || "（未记录原题）"}</div>
               <div className="flex gap-2">

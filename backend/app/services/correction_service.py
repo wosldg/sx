@@ -28,7 +28,9 @@ from app.models import (
     HandwrittenSubmission,
     MathKnowledgePoint,
     MathMethod,
+    PaperSubmission,
     Question,
+    SubmissionQuestionGrade,
     TutoringMessage,
     TutoringSession,
 )
@@ -133,6 +135,9 @@ async def diagnose(
             "概念偏差(E1)/公式误用(E2)/运算失误(E3)/逻辑漏洞(E4)/审题遗漏(E5)/方法选错(E6)/书写规范(E7)。"
             '仅输出 JSON：{"errors":[{"step_index":1,"error_type":"...","location":"...","reason":"..."}],'
             '"weak_points":["..."],"summary":"..."}'
+            "\n若学生只提供了最终答案/所选选项或批改反馈，没有演算步骤，"
+            "请结合题目、标准解法/考点参考推断最可能的错因（不要仅因缺少过程就判定无法诊断）；"
+            "此时 step_index 可省略，location 写「最终答案」，reason 说明错因与正确思路。"
         )
         general_ref = grading_reference.general_reference()
         rubric_ref = grading_reference.rubric_for(payload.get("question_text"))
@@ -200,15 +205,33 @@ async def diagnose(
             submission.point_code = point_code
 
     if user_id is not None:
-        notebook = ErrorNotebook(
-            user_id=user_id,
-            submission_id=submission.id if submission is not None else None,
-            question_text=payload.get("question_text"),
-            point_code=point_code,
-            error_type=errors[0].get("error_type") if errors else "待确认",
-            diagnosis=diagnosis,
-        )
-        session.add(notebook)
+        # 同一份提交重复诊断时更新已有错题记录，避免错题本堆积重复条目
+        notebook = None
+        if submission is not None:
+            notebook = await session.scalar(
+                select(ErrorNotebook).where(
+                    ErrorNotebook.user_id == user_id,
+                    ErrorNotebook.submission_id == submission.id,
+                )
+            )
+        if notebook is not None:
+            if payload.get("question_text"):
+                notebook.question_text = payload.get("question_text")
+            if point_code:
+                notebook.point_code = point_code
+            if errors:
+                notebook.error_type = errors[0].get("error_type")
+            notebook.diagnosis = diagnosis
+        else:
+            notebook = ErrorNotebook(
+                user_id=user_id,
+                submission_id=submission.id if submission is not None else None,
+                question_text=payload.get("question_text"),
+                point_code=point_code,
+                error_type=errors[0].get("error_type") if errors else "待确认",
+                diagnosis=diagnosis,
+            )
+            session.add(notebook)
         await session.flush()
         notebook_id = notebook.id
 
@@ -317,6 +340,58 @@ async def resolve_notebook_question_meta(
             # 缺少题型元数据时，含选项的题目按选择题展示
             question_type = "单选"
         result[row.id] = (question_type, options)
+    return result
+
+
+async def resolve_notebook_student_answers(
+    session: AsyncSession, user_id: UUID, rows: list[ErrorNotebook]
+) -> dict[UUID, str]:
+    """批量解析错题本条目对应的「学生当时作答」，返回 {notebook_id: 作答文本}。
+
+    - 作业批改收录（question_id）：取该生最近一次提交中该题的逐题作答 `answer`；
+    - 图片诊断收录（submission_id）：取识别出的 `recognized_text`。
+    没有记录的条目不出现在结果里，前端据此决定导入后能否直接诊断。
+    """
+    result: dict[UUID, str] = {}
+
+    question_ids = {row.question_id for row in rows if row.question_id}
+    if question_ids:
+        grade_rows = (
+            await session.execute(
+                select(SubmissionQuestionGrade.question_id, SubmissionQuestionGrade.answer)
+                .join(PaperSubmission, PaperSubmission.id == SubmissionQuestionGrade.submission_id)
+                .where(
+                    PaperSubmission.student_id == user_id,
+                    SubmissionQuestionGrade.question_id.in_(question_ids),
+                )
+                .order_by(SubmissionQuestionGrade.created_at.desc())
+            )
+        ).all()
+        by_question: dict[UUID, str] = {}
+        for question_id, answer in grade_rows:
+            if question_id in by_question:
+                continue
+            text = (answer or "").strip()
+            if text:
+                by_question[question_id] = text
+        for row in rows:
+            if row.question_id and row.question_id in by_question:
+                result[row.id] = by_question[row.question_id]
+
+    submission_ids = {row.submission_id for row in rows if row.submission_id and row.id not in result}
+    if submission_ids:
+        subs = (
+            await session.scalars(
+                select(HandwrittenSubmission).where(HandwrittenSubmission.id.in_(submission_ids))
+            )
+        ).all()
+        sub_map = {s.id: (s.recognized_text or "").strip() for s in subs}
+        for row in rows:
+            if row.id in result or not row.submission_id:
+                continue
+            text = sub_map.get(row.submission_id, "")
+            if text:
+                result[row.id] = text
     return result
 
 

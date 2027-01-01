@@ -15,6 +15,10 @@ export interface StudyNotebookItem {
   /** 选择题选项 */
   options?: string[];
   error_type?: string;
+  /** 诊断收录来源的原始提交记录 ID（有则可直接复用该提交做逐步诊断） */
+  submission_id?: string;
+  /** 学生当时的作答内容（作业批改取逐题作答，诊断收录取识别文本） */
+  student_answer?: string;
   created_at?: string;
   mastered: boolean;
 }
@@ -47,6 +51,8 @@ export async function listStudyNotebookItems(): Promise<StudyNotebookItem[]> {
         question_type: item.question_type || undefined,
         options: item.options && item.options.length > 0 ? item.options : undefined,
         error_type: item.error_type || undefined,
+        submission_id: item.submission_id || undefined,
+        student_answer: item.student_answer?.trim() || undefined,
         created_at: item.created_at,
         mastered: Boolean(item.mastered),
       });
@@ -62,6 +68,7 @@ export async function listStudyNotebookItems(): Promise<StudyNotebookItem[]> {
         topic: item.topic || "未标注考点",
         question: item.question || "",
         error_type: item.error_type,
+        student_answer: item.student_answer?.trim() || undefined,
         created_at: item.created_at,
         mastered: Boolean(item.mastered),
       });

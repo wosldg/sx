@@ -50,15 +50,19 @@ def _init_once():
                 logger.info("PostgreSQL tables exist (%d tables)", len(tables))
         else:
             # SQLite path - simplified
-            from pathlib import Path
-            p = Path(__file__).resolve().parent.parent.parent / "storage"
-            p.mkdir(parents=True, exist_ok=True)
+            from app.core.paths import storage_dir
+
+            storage_dir().mkdir(parents=True, exist_ok=True)
 
             # 确保使用正确的异步驱动
             if "+aiosqlite" not in db_url:
                 db_url = db_url.replace("sqlite:///", "sqlite+aiosqlite:///", 1)
-            
-            _sync_engine = create_engine("sqlite:///./storage/app.db", pool_pre_ping=True, connect_args={"check_same_thread": False})
+
+            _sync_engine = create_engine(
+                db_url.replace("+aiosqlite", ""),
+                pool_pre_ping=True,
+                connect_args={"check_same_thread": False},
+            )
             _async_engine = create_async_engine(db_url, pool_pre_ping=True)
             _async_session = async_sessionmaker(_async_engine, expire_on_commit=False)
 

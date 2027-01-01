@@ -15,7 +15,9 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-WEIGHTS_DIR = Path(__file__).resolve().parents[3] / "ml" / "weights" / "error_classifier"
+from app.core.paths import project_root
+
+WEIGHTS_DIR = project_root() / "ml" / "weights" / "error_classifier"
 
 _lock = threading.Lock()
 _cache: dict[str, Any] = {}

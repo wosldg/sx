@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Check, FileText } from "lucide-react";
 
 import * as lessonPlanApi from "@/lib/api/lessonPlan";
 import type { LessonPlan, LessonPlanTemplate } from "@/lib/api/lessonPlan";
@@ -79,7 +80,7 @@ function AssistantAvatar({ size = 30 }: { size?: number }) {
   return (
     <div
       style={{ width: size, height: size }}
-      className="flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#3E72BE] to-[#335FA3] text-white shadow-sm"
+      className="flex shrink-0 items-center justify-center rounded-full bg-[#3E72BE] text-white"
       aria-hidden
     >
       <svg
@@ -152,23 +153,23 @@ function ProgressRing({ current, total, done }: { current: number; total: number
           />
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center leading-none">
-          <span className="text-[10px] font-semibold tabular-nums text-[#2B527F] sm:text-[11px]">
+          <span className="text-xs font-semibold tabular-nums text-[#2B527F] sm:text-xs">
             {current}/{total}
           </span>
-          <span className={`mt-0.5 text-[9px] font-semibold tabular-nums ${done ? "text-[#2E7D5B]" : "text-[#3E72BE]"}`}>
+          <span className={`mt-0.5 text-xs font-semibold tabular-nums ${done ? "text-[#2E7D5B]" : "text-[#3E72BE]"}`}>
             {percent}%
           </span>
         </div>
       </div>
       {done ? (
-        <span className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-[10px] font-medium text-[#2E7D5B]">
+        <span className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium text-[#2E7D5B]">
           <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round">
             <polyline points="20 6 9 17 4 12" />
           </svg>
           已完成
         </span>
       ) : (
-        <span className="mt-1 whitespace-nowrap text-[10px] text-[#5B7496]">
+        <span className="mt-1 whitespace-nowrap text-xs text-[#5B7496]">
           信息采集完成度
         </span>
       )}
@@ -178,7 +179,7 @@ function ProgressRing({ current, total, done }: { current: number; total: number
           {STEPS.map((k, i) => {
             const ok = done || i < current;
             return (
-              <li key={k} className="flex items-center gap-1.5 text-[11px]">
+              <li key={k} className="flex items-center gap-1.5 text-xs">
                 {ok ? (
                   <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#2E7D5B] text-white">
                     <svg width={9} height={9} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
@@ -702,7 +703,7 @@ export default function TeacherLessonPlansPage() {
   const fieldClass =
     "min-w-0 rounded-xl bg-white/95 px-3 py-2 text-sm outline-none ring-1 ring-[#E1EAF6] transition focus:ring-2 focus:ring-[#3E72BE]/40";
   const primaryBtnClass =
-    "rounded-xl bg-[#3E72BE] px-4 py-2 text-sm font-medium text-white shadow-[0_2px_8px_rgba(62,114,190,0.25)] transition hover:bg-[#335FA3] active:scale-[0.98]";
+    "rounded-xl bg-[#3E72BE] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#335FA3] active:scale-[0.98]";
   const softBtnClass =
     "rounded-xl bg-white/90 px-4 py-2 text-sm text-[#2C3E50] shadow-[0_1px_4px_rgba(43,82,127,0.06)] transition hover:bg-[#EAF1FB]";
 
@@ -764,7 +765,7 @@ export default function TeacherLessonPlansPage() {
     if (step === "knowledge") {
       return wrapper(
         <div className="space-y-3">
-          <p className="text-[11px] text-[#5B7496]">
+          <p className="text-xs text-[#5B7496]">
             {topic.trim()
               ? `以下可选项围绕授课课题「${topic.trim()}」推荐，可在下方自定义补充`
               : "请先在上方填写授课课题，系统将据此推荐相关知识点"}
@@ -777,7 +778,7 @@ export default function TeacherLessonPlansPage() {
                 onClick={() => toggleKp(k)}
                 className={chipClass(kpSelected.includes(k))}
               >
-                {kpSelected.includes(k) ? "✓ " : ""}
+                {kpSelected.includes(k) && <Check size={12} className="mr-1 inline" aria-hidden="true" />}
                 {k}
               </button>
             ))}
@@ -955,7 +956,7 @@ export default function TeacherLessonPlansPage() {
                 <div className="flex items-center gap-2">
                   <span className="truncate font-medium text-[#2B527F]">{t.name}</span>
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
                       t.is_builtin
                         ? "bg-[#EDF3FA] text-[#5B7496]"
                         : "bg-[#FBF3DF] text-[#A66A12]"
@@ -967,7 +968,7 @@ export default function TeacherLessonPlansPage() {
                 {t.description && (
                   <p className="mt-1 line-clamp-2 text-xs text-[#5B7496]">{t.description}</p>
                 )}
-                <p className="mt-1 text-[11px] text-[#5B7496]">
+                <p className="mt-1 text-xs text-[#5B7496]">
                   {t.chapters.length > 0
                     ? `${t.chapters.length} 章：${t.chapters
                         .slice(0, 3)
@@ -1096,7 +1097,7 @@ export default function TeacherLessonPlansPage() {
               <AssistantAvatar size={38} />
               <div className="min-w-0">
                 <h2 className="truncate text-sm font-semibold text-[#2B527F]">教案生成助手</h2>
-                <p className="truncate text-[11px] text-[#5B7496]">
+                <p className="truncate text-xs text-[#5B7496]">
                   引导式确认 · {done ? "已完成全部信息确认" : `第 ${stepIndex + 1} / ${STEPS.length} 步`}
                 </p>
               </div>
@@ -1134,7 +1135,7 @@ export default function TeacherLessonPlansPage() {
                   </span>
                   <h3 className="text-sm font-semibold text-[#2B527F]">信息汇总 · 请确认</h3>
                 </div>
-                <p className="mb-2 text-[11px] text-[#5B7496]">
+                <p className="mb-2 text-xs text-[#5B7496]">
                   核对无误后点底部「确认生成」，任意一项都可单独修改。
                 </p>
                 <dl>
@@ -1209,7 +1210,7 @@ export default function TeacherLessonPlansPage() {
       <div className="grid min-w-0 gap-5 lg:grid-cols-3">
         <section className="min-w-0 rounded-2xl bg-[#F2F7FD] p-5 shadow-[0_2px_12px_rgba(43,82,127,0.05)]">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-[#2B527F]">历史教案</h2>
+            <h2 className="type-section text-[#2B527F]">历史教案</h2>
             <span className="text-xs text-[#5B7496]">{filteredPlans.length} 份</span>
           </div>
           <input
@@ -1252,7 +1253,7 @@ export default function TeacherLessonPlansPage() {
                             {plan.lesson_type}
                           </span>
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#5B7496]">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5B7496]">
                           <span>{formatDateTime(plan.created_at)}</span>
                           {hours && <span>· {hours} 课时</span>}
                           {level && <span>· {level}</span>}
@@ -1279,18 +1280,18 @@ export default function TeacherLessonPlansPage() {
         <section className="no-print min-w-0 rounded-2xl bg-[#F2F7FD] p-5 shadow-[0_2px_12px_rgba(43,82,127,0.05)] lg:col-span-2">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-base font-semibold text-[#2B527F]">教案预览</h2>
+              <h2 className="type-section text-[#2B527F]">教案预览</h2>
               {selected && (
-                <div className="flex rounded-lg bg-white/85 p-0.5 shadow-[0_1px_4px_rgba(43,82,127,0.06)]">
+                <div className="flex rounded-xl bg-[#EDF3FA] p-1">
                   {(["doc", "md"] as const).map((v) => (
                     <button
                       key={v}
                       type="button"
                       onClick={() => setView(v)}
-                      className={`rounded-md px-3 py-1 text-xs font-medium transition ${
+                      className={`rounded-lg px-3 py-1 text-xs transition-colors ${
                         view === v
-                          ? "bg-[#3E72BE] text-white"
-                          : "text-[#2C3E50] hover:bg-[#EAF1FB]"
+                          ? "bg-white font-semibold text-[#2B527F] shadow-[var(--shadow-card)]"
+                          : "text-[#5B7496] hover:text-[#2B527F]"
                       }`}
                     >
                       {v === "doc" ? "教案文档版" : "Markdown 版"}
@@ -1340,7 +1341,36 @@ export default function TeacherLessonPlansPage() {
               </div>
             )
           ) : (
-            <p className="text-sm text-[#5B7496]">选择左侧教案或生成新教案后预览。</p>
+            <div className="blueprint-dots rounded-xl px-6 py-6 md:px-8">
+              <div className="flex items-start gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#335FA3] shadow-[var(--shadow-card)]" aria-hidden="true">
+                  <FileText size={19} />
+                </span>
+                <div>
+                  <h3 className="type-section text-[#2B527F]">生成后，这里是一份可以直接打印的教案</h3>
+                  <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#5B7496]">
+                    完成上方四步并点击「确认生成」，右侧会按下面的结构输出完整教案；也可以从左侧历史教案里选一份查看。此区域只是产品结构说明，不是示例数据。
+                  </p>
+                </div>
+              </div>
+              <ol className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {["基本信息与课时", "学情分析", "教学目标", "教学重难点", "教学过程", "板书与分层作业"].map((label, i) => (
+                  <li key={label} className="flex items-center gap-2.5 rounded-xl bg-white/80 px-4 py-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EAF1FB] text-xs font-semibold tabular-nums text-[#335FA3]" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span className="text-sm text-[#2B527F]">{label}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-4 flex flex-wrap gap-2 text-xs text-[#8AA0BC]">
+                <span>输出格式：教案文档版（A4 打印）</span>
+                <span aria-hidden="true">·</span>
+                <span>Markdown 版</span>
+                <span aria-hidden="true">·</span>
+                <span>可导出 Markdown / 打印为 PDF</span>
+              </div>
+            </div>
           )}
         </section>
       </div>

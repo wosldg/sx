@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 
 import * as questionApi from "@/lib/api/question";
 import MathText from "@/components/common/MathText";
+import { DistributionBar } from "@/components/common/workspace";
 import { AlertBar, OptionCard, StepRail } from "@/components/common/ui-kit";
 import CountUp from "@/components/motion/CountUp";
 import DerivationLoader from "@/components/motion/DerivationLoader";
@@ -339,12 +340,74 @@ export default function PaperComposePanel({
   const inputCls =
     "w-full field bg-white px-3 py-2.5 text-base outline-none focus:border-[#3E72BE]";
 
+  /* 组卷概要：全部来自当前表单的真实选择，不编造预估数据 */
+  const diffPlan = useMemo(() => {
+    const fromGrid: Record<string, number> = {};
+    let hasGrid = false;
+    GRID_TYPES.forEach((t) => {
+      DIFFICULTY_META.forEach((d) => {
+        const n = Number(typeGrid[t]?.[d.key] ?? 0);
+        if (Number.isFinite(n) && n > 0) {
+          hasGrid = true;
+          fromGrid[d.key] = (fromGrid[d.key] ?? 0) + n;
+        }
+      });
+    });
+    if (hasGrid) {
+      return {
+        fromGrid: true,
+        counts: DIFFICULTY_META.map((d) => fromGrid[d.key] ?? 0),
+      };
+    }
+    // 后端会把 difficulty_ratio 当权重归一化为占比（见 normalize_ratio），
+    // 因此按权重折算到当前题量，并用最大余数法取整，保证四档合计等于题量
+    const weights = DIFFICULTY_META.map((d) => Math.max(0, Number(ratio[d.key] ?? 0)));
+    const totalWeight = weights.reduce((a, b) => a + b, 0);
+    if (totalWeight <= 0 || questionCount <= 0) {
+      return { fromGrid: false, counts: DIFFICULTY_META.map(() => 0) };
+    }
+    const raw = weights.map((w) => (w / totalWeight) * questionCount);
+    const counts = raw.map((v) => Math.floor(v));
+    let remain = questionCount - counts.reduce((a, b) => a + b, 0);
+    const order = raw
+      .map((v, i) => ({ i, frac: v - Math.floor(v) }))
+      .sort((a, b) => b.frac - a.frac);
+    for (const { i } of order) {
+      if (remain <= 0) break;
+      counts[i] += 1;
+      remain -= 1;
+    }
+    return { fromGrid: false, counts };
+  }, [typeGrid, ratio, questionCount]);
+  const diffCounts = DIFFICULTY_META.map((d, i) => ({
+    label: d.label,
+    value: diffPlan.counts[i] ?? 0,
+    color: ["#A9C8E8", "#6E9BD4", "#3E72BE", "#2B527F"][i],
+  }));
+  const assignedTotal = diffCounts.reduce((sum, d) => sum + d.value, 0);
+  const estimatedScore = diffCounts.reduce(
+    (sum, d, i) => sum + d.value * (scores[DIFFICULTY_META[i].key] ?? 5),
+    0,
+  );
+  const sourceLabel = SOURCE_MODES.find((m) => m.value === sourceMode)?.label ?? "";
+  const scopeLabel =
+    composeMode === "unit"
+      ? chapter
+        ? `${book || "教材"} · ${chapter}`
+        : "未选择章节"
+      : composeMode === "points"
+        ? selectedCodes.length > 0
+          ? `已选 ${selectedCodes.length} 个知识点`
+          : "未选择知识点"
+        : "竞赛考点";
+
   return (
     <div className="space-y-6">
       {error && <AlertBar tone="error">{error}</AlertBar>}
       {message && <AlertBar tone="info">{message}</AlertBar>}
 
-      <form onSubmit={handleGenerate} aria-busy={generating} className="space-y-7 panel p-6 md:p-8">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_296px]">
+      <form onSubmit={handleGenerate} aria-busy={generating} className="space-y-7 panel p-6 md:p-8 min-w-0">
         {/* 3 步进度条：一次只聚焦一个决策 */}
         <StepRail
           steps={[
@@ -357,7 +420,7 @@ export default function PaperComposePanel({
         />
 
         {/* 第一步：选场景 */}
-        {activeStep === 1 && <section className="space-y-4">
+        {activeStep === 1 && <section className="animate-rise space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <StepBadge index={1} />
             <h2 className="text-lg font-semibold text-[#2B527F]">选择使用场景</h2>
@@ -377,34 +440,36 @@ export default function PaperComposePanel({
         </section>}
 
         {/* 第二步：选知识范围 */}
-        {activeStep === 2 && <section className="space-y-4">
+        {activeStep === 2 && <section className="animate-rise space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <StepBadge index={2} />
               <h2 className="text-lg font-semibold text-[#2B527F]">选择知识范围</h2>
             </div>
             <div className="flex gap-2">
-              {(
-                [
-                  { value: "unit", label: "按教材章节" },
-                  { value: "points", label: "自由选知识点" },
-                  { value: "contest", label: "竞赛" },
-                ] as { value: ComposeMode; label: string }[]
-              ).map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  aria-pressed={composeMode === opt.value}
-                  onClick={() => handleComposeMode(opt.value)}
-                  className={`rounded-lg px-4 py-2 text-sm transition-colors ${
-                    composeMode === opt.value
-                      ? "bg-[#3E72BE] text-white"
-                      : "border border-[#D7E5F7] text-[#335FA3] hover:bg-[#F7FAFE]"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+              <div className="inline-flex flex-wrap gap-1 rounded-xl bg-[#EDF3FA] p-1" role="group" aria-label="知识范围选择方式">
+                {(
+                  [
+                    { value: "unit", label: "按教材章节" },
+                    { value: "points", label: "自由选知识点" },
+                    { value: "contest", label: "竞赛" },
+                  ] as { value: ComposeMode; label: string }[]
+                ).map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={composeMode === opt.value}
+                    onClick={() => handleComposeMode(opt.value)}
+                    className={`rounded-lg px-3.5 py-1.5 text-sm transition-colors ${
+                      composeMode === opt.value
+                        ? "bg-white font-semibold text-[#2B527F] shadow-[var(--shadow-card)]"
+                        : "text-[#5B7496] hover:text-[#2B527F]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -685,7 +750,7 @@ export default function PaperComposePanel({
         </section>}
 
         {/* 第三步：确认标题和题量 */}
-        {activeStep === 3 && <section className="space-y-4">
+        {activeStep === 3 && <section className="animate-rise space-y-4">
           <div className="flex items-center gap-2">
             <StepBadge index={3} />
             <h2 className="text-lg font-semibold text-[#2B527F]">填写试卷标题和题量</h2>
@@ -711,7 +776,7 @@ export default function PaperComposePanel({
 
         {/* 高级设置（默认收起，功能完整保留） */}
         {activeStep === 3 && (
-        <section className="rounded-xl border border-[#EDF3FA] bg-[#F7FAFE] p-5">
+        <section className="animate-rise rounded-xl bg-[#F7FAFE] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
@@ -924,6 +989,73 @@ export default function PaperComposePanel({
           </div>
         )}
       </form>
+
+      {/* 组卷概要：常驻侧栏，随表单选择实时更新 */}
+      <aside className="space-y-3 xl:sticky xl:top-24 xl:self-start">
+        <section className="panel p-5" aria-label="组卷概要">
+          <div className="flex items-center justify-between">
+            <h2 className="type-section text-[#2B527F]">组卷概要</h2>
+            <span className="text-xs text-[#8AA0BC]">实时</span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div>
+              <p className="text-xs text-[#5B7496]">题量</p>
+              <p className="mt-1 flex items-baseline gap-1 text-[#2B527F]">
+                <span className="text-2xl font-semibold leading-none tabular-nums">
+                  <CountUp value={questionCount} />
+                </span>
+                <span className="text-xs text-[#5B7496]">题</span>
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-[#5B7496]">预计总分</p>
+              <p className="mt-1 flex items-baseline gap-1 text-[#2B527F]">
+                <span className="text-2xl font-semibold leading-none tabular-nums">
+                  <CountUp value={estimatedScore} decimals={estimatedScore % 1 === 0 ? 0 : 1} />
+                </span>
+                <span className="text-xs text-[#5B7496]">分</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="text-xs font-medium text-[#5B7496]">难度分布</p>
+              {diffPlan.fromGrid ? (
+                assignedTotal !== questionCount && (
+                  <p className="text-xs tabular-nums text-[#8AA0BC]">
+                    已排 {assignedTotal} / {questionCount} 题
+                  </p>
+                )
+              ) : (
+                <p className="text-xs text-[#8AA0BC]">按场景比例折算</p>
+              )}
+            </div>
+            <DistributionBar segments={diffCounts} unit="题" />
+          </div>
+
+          <dl className="mt-5 space-y-2.5">
+            {[
+              { label: "使用场景", value: scene },
+              { label: "组卷方式", value: sourceLabel },
+              { label: "知识范围", value: scopeLabel },
+              { label: "当前步骤", value: `第 ${activeStep} / 3 步` },
+            ].map((row) => (
+              <div key={row.label} className="flex items-start justify-between gap-3">
+                <dt className="shrink-0 text-xs text-[#8AA0BC]">{row.label}</dt>
+                <dd className="min-w-0 truncate text-right text-sm text-[#2B527F]" title={row.value}>
+                  {row.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <p className="px-1 text-xs leading-relaxed text-[#8AA0BC]">
+          AI 生成的题目默认待审核，未通过时自动由题库补位；生成后可在「试卷管理」审核并发布到班级。
+        </p>
+      </aside>
+      </div>
 
       {result && (
         <section className="space-y-4 panel p-6">

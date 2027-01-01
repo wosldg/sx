@@ -78,3 +78,12 @@ workspace-*/
 
 # Large reference PDFs (keep templates.json metadata & README)
 lesson_plan_templates/*.pdf
+
+# ---------- Next.js 多环境构建缓存 ----------
+.next-dev/
+.next_dev_bak/
+.next_export/
+
+# ---------- 本地运行时产物（视频渲染工程等，非源码） ----------
+backend/storage/video-projects/
+backend/storage/videos/

@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, FileText, Loader2, NotebookPen, PenLine, XCircle } from "lucide-react";
 
 import * as questionApi from "@/lib/api/question";
 import type { StudentPaperItem, StudentPaperOut } from "@/lib/api/question";
 import * as gradingApi from "@/lib/api/grading";
 import type { MyResult } from "@/lib/api/grading";
 import MathText from "@/components/common/MathText";
-import EmptyState from "@/components/common/EmptyState";
 import PageHeader from "@/components/common/PageHeader";
 import Skeleton from "@/components/common/Skeleton";
+import { GuidedEmpty } from "@/components/common/workspace";
 import { ERROR_TYPE_LABEL } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
 import Reveal from "@/components/motion/Reveal";
@@ -197,9 +197,16 @@ export default function StudentPapersPage() {
           <span className="sr-only">加载中</span>
         </div>
       ) : papers.length === 0 ? (
-        <EmptyState
-          title="暂无已发布的试卷"
-          description="请等待老师发布，或确认你已加入对应班级。"
+        <GuidedEmpty
+          title="老师发布后，试卷会出现在这里"
+          description="发布到你们班的试卷会按截止时间列在这里，截止前可以重新提交。"
+          steps={[
+            { icon: <FileText size={18} />, title: "收到试卷", description: "老师把试卷发布到班级后，这里会显示题量与截止时间。" },
+            { icon: <PenLine size={18} />, title: "在线作答", description: "选择、填空直接选填；解答题可输入文字或上传手写图片。" },
+            { icon: <Clock size={18} />, title: "等待批改", description: "提交后由 AI 批改生成逐题反馈，老师复核后发布结果。" },
+            { icon: <NotebookPen size={18} />, title: "查看反馈", description: "结果页看得分与逐题解析，错题自动进入错题本。" },
+          ]}
+          tip="如果确认已加入班级仍看不到试卷，请让老师在「试卷管理」中确认已发布。"
         />
       ) : (
         <div className="grid gap-6 lg:grid-cols-[300px_1fr]">

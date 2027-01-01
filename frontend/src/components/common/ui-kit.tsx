@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { AlertTriangle, CheckCircle2, CircleAlert, Info, XCircle } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, CircleAlert, Info, XCircle } from 'lucide-react';
 
 /* ============ 分段切换 ============ */
 interface SegmentedItem<T extends string> {
@@ -25,7 +25,7 @@ export function SegmentedTabs<T extends string>({
   return (
     <div
       className={clsx(
-        'inline-flex flex-wrap gap-1 rounded-xl border border-[#E1EAF6] bg-[#F7FAFE] p-1',
+        'inline-flex flex-wrap gap-1 rounded-xl bg-[#EDF3FA] p-1',
         className,
       )}
       role="tablist"
@@ -38,10 +38,10 @@ export function SegmentedTabs<T extends string>({
           aria-selected={value === item.key}
           onClick={() => onChange(item.key)}
           className={clsx(
-            'rounded-lg px-5 py-2 text-sm transition-colors duration-150',
+            'rounded-lg px-4 py-1.5 text-sm transition-colors duration-150',
             value === item.key
-              ? 'bg-[#EAF1FB] font-semibold text-[#335FA3]'
-              : 'text-[#5B7496] hover:bg-white hover:text-[#2B527F]',
+              ? 'bg-white font-semibold text-[#2B527F] shadow-[0_1px_2px_rgba(43,82,127,0.08)]'
+              : 'text-[#5B7496] hover:text-[#2B527F]',
           )}
         >
           {item.label}
@@ -84,15 +84,15 @@ export function StepRail<T extends number>({
           >
             <span
               className={clsx(
-                'inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold',
+                'inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors',
                 isCurrent
                   ? 'bg-[#3E72BE] text-white'
                   : isDone
                     ? 'bg-[#EAF1FB] text-[#335FA3]'
-                    : 'border border-[#D7E5F7] text-[#8AA0BC]',
+                    : 'bg-[#F2F7FD] text-[#8AA0BC]',
               )}
             >
-              {isDone ? '✓' : step}
+              {isDone ? <Check size={13} strokeWidth={2.5} aria-hidden="true" /> : step}
             </span>
             {label}
           </button>
@@ -150,11 +150,11 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <section className={clsx('panel p-6 md:p-8', className)}>
+    <section className={clsx('panel p-5 md:p-6', className)}>
       {(title || action) && (
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-[#EDF3FA] pb-4">
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
-            {title && <h2 className="text-base font-semibold text-[#2B527F]">{title}</h2>}
+            {title && <h2 className="type-section text-[#2B527F]">{title}</h2>}
             {description && <p className="mt-1 text-sm text-[#5B7496]">{description}</p>}
           </div>
           {action}

@@ -24,7 +24,9 @@ from app.services import grading_service, question_service
 
 router = APIRouter(prefix="/student", tags=["student"])
 
-UPLOAD_ROOT = Path(__file__).resolve().parents[3] / "storage" / "uploads"
+from app.core.paths import uploads_dir
+
+UPLOAD_ROOT = uploads_dir()
 ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 MAX_IMAGE_SIZE = 10 * 1024 * 1024  # 10MB
 

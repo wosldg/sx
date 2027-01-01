@@ -42,6 +42,8 @@ export interface NotebookItem {
   tutoring_summary?: string | null;
   /** 是否已通过「去做错题」答对并标记为已掌握 */
   mastered?: boolean;
+  /** 学生当时的作答内容（用于「导入错题本即诊断」） */
+  student_answer?: string | null;
   mastered_at?: string | null;
   created_at: string;
 }

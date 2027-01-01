@@ -1,6 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  BarChart3,
+  BookOpen,
+  FileText,
+  Layers,
+  Target,
+  TriangleAlert,
+  UploadCloud,
+  Users,
+} from "lucide-react";
+
+import type { EChartsOption } from "echarts";
 
 import * as wbApi from "@/lib/api/analyticsWorkbench";
 import type {
@@ -10,6 +22,8 @@ import type {
   WorkbenchReport,
   WorkbenchSetting,
 } from "@/lib/api/analyticsWorkbench";
+import EChart from "@/components/charts/EChart";
+import { GuidedEmpty, KpiCard } from "@/components/common/workspace";
 
 import {
   allPeriods,
@@ -17,15 +31,18 @@ import {
   computeKnowledge,
   computeProfiles,
   fmt,
-  getSetting,
   nowLabel,
   parseImportRows,
+  scopeDataForClass,
+  settingForClass,
+  type KnowledgeRow,
 } from "./analyticsWorkbenchUtils";
 
-type TabId = "import" | "mastery" | "profile" | "tier" | "report" | "settings";
+type TabId = "overview" | "import" | "mastery" | "profile" | "tier" | "report" | "settings";
 type SettingDraft = Omit<WorkbenchSetting, "id">;
 
 const TABS: Array<{ id: TabId; label: string; desc: string }> = [
+  { id: "overview", label: "学情总览", desc: "关键指标、知识点掌握度与分层占比一屏看清" },
   { id: "import", label: "数据导入", desc: "成绩 / 作业录入与批量导入" },
   { id: "mastery", label: "掌握度排行", desc: "按知识点统计班级掌握度与薄弱排行" },
   { id: "profile", label: "学业画像", desc: "个人综合表现与薄弱点" },
@@ -33,6 +50,13 @@ const TABS: Array<{ id: TabId; label: string; desc: string }> = [
   { id: "report", label: "对比与报告", desc: "下次考核改善对比与学情报告" },
   { id: "settings", label: "个人设置", desc: "署名、班级、期次与阈值" },
 ];
+
+const LEVEL_COLOR: Record<KnowledgeRow["level"], string> = {
+  薄弱: "#C4463E",
+  关注: "#D9A05B",
+  良好: "#6E9BD4",
+  优秀: "#2B527F",
+};
 
 interface SharedProps {
   data: WorkbenchBootstrap;
@@ -53,11 +77,11 @@ function Card({ title, subtitle, right, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[#E1EAF6] bg-white p-6 shadow-sm">
+    <section className="panel p-5 md:p-6">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-[#2B527F]">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-xs text-[#5B7496]">{subtitle}</p>}
+          <h2 className="type-section text-[#2B527F]">{title}</h2>
+          {subtitle && <p className="mt-1 text-xs text-[#5B7496]">{subtitle}</p>}
         </div>
         {right}
       </div>
@@ -90,6 +114,312 @@ function levelColor(level: string): string {
   if (level === "关注") return "bg-[#F5E7D3] text-[#A66A12]";
   if (level === "优秀") return "bg-[#EAE4F5] text-[#7B5EA7]";
   return "bg-[#EAF1FB] text-[#2B527F]";
+}
+
+function OverviewTab({
+  data,
+  setting,
+  curPeriod,
+  prevPeriod,
+  onJump,
+}: SharedProps & { onJump: (tab: TabId) => void }) {
+  const rows = useMemo(
+    () => computeKnowledge(data, curPeriod, prevPeriod, setting),
+    [data, curPeriod, prevPeriod, setting],
+  );
+  const profiles = useMemo(
+    () => computeProfiles(data, curPeriod, prevPeriod, setting, rows),
+    [data, curPeriod, prevPeriod, setting, rows],
+  );
+  const comparison = useMemo(
+    () => computeComparison(data, curPeriod, prevPeriod, setting),
+    [data, curPeriod, prevPeriod, setting],
+  );
+
+  const avgMastery = rows.length
+    ? rows.reduce((sum, r) => sum + r.mastery, 0) / rows.length
+    : null;
+  const tierMeta: Array<{ level: KnowledgeRow["level"]; label: string }> = [
+    { level: "优秀", label: "优秀" },
+    { level: "良好", label: "良好" },
+    { level: "关注", label: "关注" },
+    { level: "薄弱", label: "薄弱" },
+  ];
+  const tierCounts = tierMeta.map((t) => ({
+    label: t.label,
+    value: rows.filter((r) => r.level === t.level).length,
+    color: LEVEL_COLOR[t.level],
+  }));
+  const weakRows = rows.filter((r) => r.level === "薄弱");
+
+  if (rows.length === 0) {
+    const hasRecords = data.records.length > 0;
+    return (
+      <GuidedEmpty
+        icon={<BarChart3 size={20} />}
+        title={hasRecords ? "已有记录，还没有可统计的成绩" : "把成绩导进来，学情就看出来了"}
+        description={
+          hasRecords
+            ? "当前期次还没有「成绩」类型的记录。补录成绩后，系统会自动汇总知识点掌握度、分层占比和补讲建议。"
+            : "这里不放示例数字：导入真实成绩或作业记录后，下面四步会产出可下钻的班级学情。"
+        }
+        steps={[
+          {
+            icon: <UploadCloud size={18} />,
+            title: "录入或导入",
+            description: "按学生逐条录入，或一次粘贴多行 CSV / TSV 成绩。",
+          },
+          {
+            icon: <Target size={18} />,
+            title: "汇总掌握度",
+            description: "按知识点计算得分率，并对比上一期次的变化。",
+          },
+          {
+            icon: <Layers size={18} />,
+            title: "分层与补讲",
+            description: "自动分出拓展、巩固、补基础三层，给出补讲优先级。",
+          },
+          {
+            icon: <FileText size={18} />,
+            title: "对比出报告",
+            description: "生成可复用的班级学情报告，跟踪改善与退步。",
+          },
+        ]}
+        primary={{ label: "去导入数据", onClick: () => onJump("import") }}
+        tip="数据仅保存在当前班级的线上数据表中"
+      />
+    );
+  }
+
+  /* 1. 知识点掌握度：越低越靠上，直接标出薄弱点 */
+  const barRows = rows.slice(0, 12);
+  const barOption: EChartsOption = {
+    grid: { left: 8, right: 40, top: 8, bottom: 8, containLabel: true },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (v) => `${v}%` },
+    xAxis: {
+      type: "value",
+      max: 100,
+      splitLine: { lineStyle: { color: "#EDF3FA" } },
+      axisLabel: { formatter: "{value}%" },
+    },
+    yAxis: {
+      type: "category",
+      data: barRows.map((r) => r.knowledge_name),
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: "#5B7496", width: 108, overflow: "truncate" },
+    },
+    series: [
+      {
+        type: "bar",
+        barWidth: 12,
+        data: barRows.map((r) => ({
+          value: Number(r.mastery.toFixed(1)),
+          itemStyle: { color: LEVEL_COLOR[r.level], borderRadius: [0, 6, 6, 0] },
+        })),
+        label: {
+          show: true,
+          position: "right",
+          formatter: "{c}%",
+          fontSize: 11,
+          color: "#5B7496",
+        },
+      },
+    ],
+  };
+
+  /* 2. 分层占比：真实数量切分 */
+  const pieOption: EChartsOption = {
+    tooltip: { trigger: "item", formatter: "{b}：{c} 个（{d}%）" },
+    series: [
+      {
+        type: "pie",
+        radius: ["62%", "84%"],
+        center: ["50%", "50%"],
+        avoidLabelOverlap: true,
+        label: { show: false },
+        labelLine: { show: false },
+        itemStyle: { borderColor: "#FFFFFF", borderWidth: 2 },
+        data: tierCounts
+          .filter((t) => t.value > 0)
+          .map((t) => ({ name: t.label, value: t.value, itemStyle: { color: t.color } })),
+      },
+    ],
+  };
+
+  /* 3. 两期变化：只在存在可比数据时出现 */
+  const deltaRows = rows
+    .filter((r) => r.delta !== null)
+    .sort((a, b) => Math.abs(b.delta ?? 0) - Math.abs(a.delta ?? 0))
+    .slice(0, 8);
+  const deltaOption: EChartsOption = {
+    grid: { left: 8, right: 48, top: 8, bottom: 8, containLabel: true },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (v) => `${Number(v) > 0 ? "+" : ""}${v}%` },
+    xAxis: {
+      type: "value",
+      splitLine: { lineStyle: { color: "#EDF3FA" } },
+      axisLabel: { formatter: (v: number) => `${v > 0 ? "+" : ""}${v}%` },
+    },
+    yAxis: {
+      type: "category",
+      data: deltaRows.map((r) => r.knowledge_name),
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: "#5B7496", width: 108, overflow: "truncate" },
+    },
+    series: [
+      {
+        type: "bar",
+        barWidth: 12,
+        data: deltaRows.map((r) => ({
+          value: Number((r.delta ?? 0).toFixed(1)),
+          itemStyle: {
+            color: (r.delta ?? 0) >= 0 ? "#3E72BE" : "#C4463E",
+            borderRadius: [6, 6, 6, 6],
+          },
+        })),
+        label: {
+          show: true,
+          position: "right",
+          formatter: (p: { value?: unknown }) => {
+            const v = Number(p.value ?? 0);
+            return `${v > 0 ? "+" : ""}${v}%`;
+          },
+          fontSize: 11,
+          color: "#5B7496",
+        },
+      },
+    ],
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          label="班级平均得分率"
+          value={comparison.classAvg !== null ? Number(comparison.classAvg.toFixed(1)) : "—"}
+          unit={comparison.classAvg !== null ? "%" : undefined}
+          decimals={1}
+          icon={<Users size={15} />}
+          hint={`本期有成绩记录的学生 ${profiles.length} 人`}
+          delta={
+            comparison.improvement !== null
+              ? { value: comparison.improvement, suffix: "%", label: "较上期" }
+              : null
+          }
+        />
+        <KpiCard
+          label="知识点掌握度均值"
+          value={avgMastery !== null ? Number(avgMastery.toFixed(1)) : "—"}
+          unit={avgMastery !== null ? "%" : undefined}
+          decimals={1}
+          icon={<BookOpen size={15} />}
+          hint={`共统计 ${rows.length} 个知识点`}
+        />
+        <KpiCard
+          label="薄弱知识点"
+          value={weakRows.length}
+          unit="个"
+          icon={<TriangleAlert size={15} />}
+          tone={weakRows.length > 0 ? "warning" : "default"}
+          hint={`掌握度低于 ${setting.weak_line}% 计为薄弱`}
+        />
+        <KpiCard
+          label="薄弱线"
+          value={setting.weak_line}
+          unit="%"
+          icon={<Target size={15} />}
+          hint={`关注线 ${setting.watch_line}% · 优秀线 ${setting.extend_line}%`}
+        />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <Card
+          title="知识点掌握度"
+          subtitle={`按「${curPeriod || "当前期次"}」成绩得分率计算，越低越靠上，最多显示 12 个`}
+        >
+          <EChart option={barOption} height={Math.min(360, Math.max(220, barRows.length * 30 + 32))} />
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#5B7496]">
+            {tierMeta.map((t) => (
+              <span key={t.level} className="inline-flex items-center gap-1.5">
+                <i className="h-2 w-2 rounded-sm" style={{ backgroundColor: LEVEL_COLOR[t.level] }} aria-hidden="true" />
+                {t.label}
+              </span>
+            ))}
+          </div>
+        </Card>
+
+        <div className="space-y-4">
+          <Card title="掌握度分层" subtitle="按个人设置中的薄弱 / 关注 / 优秀阈值划分">
+            <div className="grid items-center gap-4 sm:grid-cols-[168px_1fr]">
+              <div className="relative mx-auto h-[168px] w-[168px]">
+                <EChart option={pieOption} height={168} />
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-2xl font-semibold leading-none tabular-nums text-[#2B527F]">
+                    {rows.length}
+                  </span>
+                  <span className="mt-1 text-xs text-[#5B7496]">知识点</span>
+                </div>
+              </div>
+              <ul className="space-y-2">
+                {tierCounts.map((t) => (
+                  <li key={t.label} className="flex items-center gap-2 text-sm">
+                    <i className="h-2 w-2 rounded-sm" style={{ backgroundColor: t.color }} aria-hidden="true" />
+                    <span className="text-[#5B7496]">{t.label}</span>
+                    <span className="ml-auto font-semibold tabular-nums text-[#2B527F]">{t.value}</span>
+                    <span className="w-10 text-right text-xs tabular-nums text-[#8AA0BC]">
+                      {rows.length ? Math.round((t.value / rows.length) * 100) : 0}%
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Card>
+
+          {weakRows.length > 0 && (
+            <Card
+              title="优先补讲"
+              subtitle="掌握度最低的薄弱知识点"
+              right={
+                <button
+                  type="button"
+                  onClick={() => onJump("tier")}
+                  className="rounded-lg px-2.5 py-1 text-xs font-medium text-[#335FA3] transition-colors hover:bg-[#EAF1FB]"
+                >
+                  查看补讲建议
+                </button>
+              }
+            >
+              <ol className="space-y-3">
+                {weakRows.slice(0, 3).map((r) => (
+                  <li key={r.knowledge_name} className="flex gap-3">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FBECEA] text-xs font-semibold tabular-nums text-[#C4463E]">
+                      {Math.round(r.mastery)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-[#2B527F]">{r.knowledge_name}</p>
+                      <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-[#5B7496]">
+                        {r.stat?.remedy_advice?.trim() || `掌握度 ${fmt(r.mastery)}%，建议安排一次针对性补讲与变式过关。`}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      {deltaRows.length > 0 && (
+        <Card
+          title="两期变化"
+          subtitle={`「${prevPeriod || "上期"}」→「${curPeriod || "当前期次"}」变化最明显的知识点`}
+        >
+          <EChart option={deltaOption} height={Math.min(340, Math.max(200, deltaRows.length * 32 + 32))} />
+        </Card>
+      )}
+    </div>
+  );
 }
 
 function Select({ value, onChange, options, className = "", disabled = false }: {
@@ -209,7 +539,15 @@ function DataImportTab({ data, setting, curPeriod, mutate, notify, busy }: Share
       notify("请粘贴至少两行 CSV/TSV 数据（含表头）", true);
       return;
     }
-    await mutate(() => wbApi.createWorkbenchItems("records", parsed), `已批量导入 ${parsed.length} 条并写回线上表`);
+    const fallbackClass = setting.class_name;
+    const rowsToImport = parsed.map((r) => ({
+      ...r,
+      class_name: String(r.class_name ?? "").trim() || fallbackClass,
+    }));
+    await mutate(
+      () => wbApi.createWorkbenchItems("records", rowsToImport),
+      `已批量导入 ${rowsToImport.length} 条并写回线上表`,
+    );
     setCsvText("");
   }
 
@@ -489,6 +827,7 @@ function TierRemedyTab({ data, setting, curPeriod, prevPeriod, mutate, busy }: S
     const status = stat?.remedy_status ?? (row.mastery < setting.weak_line ? "待补讲" : "已完成");
     const payload = {
       period: curPeriod,
+      class_name: setting.class_name,
       knowledge_name: row.knowledge_name,
       theme: row.theme,
       mastery: row.mastery,
@@ -827,11 +1166,11 @@ function SettingsTab({ data, setting, mutate, busy }: SharedProps) {
   );
 }
 
-export default function AnalyticsWorkbench() {
+export default function AnalyticsWorkbench({ className = "" }: { className?: string }) {
   const [data, setData] = useState<WorkbenchBootstrap>({
     records: [], knowledge: [], reports: [], settings: [],
   });
-  const [tab, setTab] = useState<TabId>("import");
+  const [tab, setTab] = useState<TabId>("overview");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [syncState, setSyncState] = useState<"ok" | "error" | "loading">("loading");
@@ -839,8 +1178,10 @@ export default function AnalyticsWorkbench() {
   const [curPeriod, setCurPeriod] = useState("");
   const [prevPeriod, setPrevPeriod] = useState("");
 
-  const setting = useMemo(() => getSetting(data), [data]);
-  const periods = useMemo(() => allPeriods(data, setting), [data, setting]);
+  // 只保留当前所选班级的数据；未传班级时保持原样（全部数据按教师维度展示）
+  const scoped = useMemo(() => scopeDataForClass(data, className), [data, className]);
+  const setting = useMemo(() => settingForClass(data, className), [data, className]);
+  const periods = useMemo(() => allPeriods(scoped, setting), [scoped, setting]);
 
   const notify = useCallback((text: string, error = false) => {
     setNotice({ text, error });
@@ -864,8 +1205,8 @@ export default function AnalyticsWorkbench() {
       load()
         .then((fresh) => {
           if (!alive) return;
-          const st = getSetting(fresh);
-          const ps = allPeriods(fresh, st);
+          const st = settingForClass(fresh, className);
+          const ps = allPeriods(scopeDataForClass(fresh, className), st);
           setCurPeriod(st.current_period || ps[ps.length - 1] || "");
           setPrevPeriod(st.compare_period || ps[ps.length - 2] || "");
         })
@@ -873,7 +1214,7 @@ export default function AnalyticsWorkbench() {
         .finally(() => { if (alive) setLoading(false); });
     }, 0);
     return () => { alive = false; clearTimeout(timer); };
-  }, [load, notify]);
+  }, [load, notify, className]);
 
   const mutate = useCallback(async (fn: () => Promise<unknown>, okMsg: string) => {
     setBusy(true);
@@ -889,20 +1230,23 @@ export default function AnalyticsWorkbench() {
   }, [load, notify]);
 
   const shared: SharedProps = {
-    data, setting, curPeriod, prevPeriod, setCurPeriod, setPrevPeriod,
+    data: scoped, setting, curPeriod, prevPeriod, setCurPeriod, setPrevPeriod,
     busy, mutate, notify,
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E1EAF6] bg-white px-5 py-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 panel px-5 py-4">
         <div>
-          <h1 className="text-xl font-bold text-[#2B527F]">学情数据分析</h1>
-          <p className="mt-0.5 text-xs text-[#5B7496]">
+          <h1 className="type-section text-[#2B527F]">学情数据分析</h1>
+          <p className="mt-1 text-xs text-[#5B7496]">
             导入成绩 / 作业 → 知识点掌握度 → 薄弱排行与个人画像 → 分层补讲 → 下次考核对比与报告
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs">
+          {className && (
+            <span className="rounded-full bg-[#EAF1FB] px-3 py-1 text-[#2B527F]">当前班级：{className}</span>
+          )}
           <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${syncState === "ok" ? "bg-[#EAF1FB] text-[#2B527F]" : syncState === "error" ? "bg-[#FBECEA] text-[#C4463E]" : "bg-[#F5E7D3] text-[#A66A12]"}`}>
             <i className="h-1.5 w-1.5 rounded-full bg-current" />
             {syncState === "ok" ? "已连接线上数据表" : syncState === "error" ? "同步异常" : "同步中…"}
@@ -921,19 +1265,37 @@ export default function AnalyticsWorkbench() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" onClick={() => setTab(t.id)}
-            title={t.desc}
-            className={`rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
-              tab === t.id
-                ? "border-[#3E72BE] bg-[#3E72BE] text-white"
-                : "border-[#E1EAF6] bg-white text-[#2C3E50] hover:bg-[#F7FAFE]"
-            }`}>
-            {t.label}
-          </button>
-        ))}
-        {(curPeriod || prevPeriod) && tab !== "import" && tab !== "settings" && (
+      {!loading && className && scoped.records.length === 0 && (
+        <div className="rounded-xl bg-[#F7FAFE] px-4 py-3 text-sm text-[#5B7496]">
+          「{className}」暂未导入学情数据：可在「数据导入」中录入或批量导入该班成绩 / 作业，数据会自动归入当前班级。
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div
+          role="tablist"
+          aria-label="学情分析视图"
+          className="inline-flex flex-wrap gap-1 rounded-xl bg-[#EDF3FA] p-1"
+        >
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => setTab(t.id)}
+              title={t.desc}
+              className={`rounded-lg px-3.5 py-1.5 text-sm transition-colors ${
+                tab === t.id
+                  ? "bg-white font-semibold text-[#2B527F] shadow-[var(--shadow-card)]"
+                  : "text-[#5B7496] hover:text-[#2B527F]"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        {(curPeriod || prevPeriod) && tab !== "import" && tab !== "settings" && tab !== "overview" && (
           <div className="ml-auto flex items-center gap-2 text-xs text-[#5B7496]">
             <span>对比期次</span>
             <Select value={prevPeriod} onChange={setPrevPeriod} options={periods.map((p) => ({ value: p, label: p }))} />
@@ -944,11 +1306,18 @@ export default function AnalyticsWorkbench() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-[#E1EAF6] bg-white p-12 text-center text-sm text-[#5B7496]">
-          正在从线上数据表加载学情数据…
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true" aria-label="正在加载学情数据">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="panel space-y-2 p-4">
+              <div className="h-3 w-20 animate-pulse rounded bg-[#EDF3FA]" />
+              <div className="h-7 w-16 animate-pulse rounded bg-[#EDF3FA]" />
+              <div className="h-3 w-28 animate-pulse rounded bg-[#F2F7FD]" />
+            </div>
+          ))}
         </div>
       ) : (
         <>
+          {tab === "overview" && <OverviewTab {...shared} onJump={setTab} />}
           {tab === "import" && <DataImportTab key={`${curPeriod}|${setting.class_name}`} {...shared} />}
           {tab === "mastery" && <MasteryTab {...shared} />}
           {tab === "profile" && <ProfileTab {...shared} />}

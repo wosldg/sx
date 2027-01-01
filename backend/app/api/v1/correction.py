@@ -75,11 +75,20 @@ async def list_notebook(
         limit=limit,
     )
     meta = await correction_service.resolve_notebook_question_meta(session, rows)
+    answers = await correction_service.resolve_notebook_student_answers(session, current_user.id, rows)
     items: list[NotebookItemOut] = []
     for row in rows:
         question_type, options = meta.get(row.id, (None, []))
         item = NotebookItemOut.model_validate(row)
-        items.append(item.model_copy(update={"question_type": question_type, "options": options}))
+        items.append(
+            item.model_copy(
+                update={
+                    "question_type": question_type,
+                    "options": options,
+                    "student_answer": answers.get(row.id),
+                }
+            )
+        )
     return NotebookListResponse(total=total, items=items)
 
 

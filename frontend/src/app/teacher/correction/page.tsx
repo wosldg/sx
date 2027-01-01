@@ -14,13 +14,21 @@ import type {
   GradingSubmission,
   GradingSubmissionDetail,
 } from "@/lib/api/grading";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import {
+  CheckCircle2,
+  ClipboardList,
+  FileCheck2,
+  Loader2,
+  Send,
+  UploadCloud,
+} from "lucide-react";
 
 import EmptyState from "@/components/common/EmptyState";
 import MathText from "@/components/common/MathText";
 import PageHeader from "@/components/common/PageHeader";
 import StatCard from "@/components/common/StatCard";
 import { AlertBar, SegmentedTabs, StatePill } from "@/components/common/ui-kit";
+import { DistributionBar, GuidedEmpty, WorkflowRibbon } from "@/components/common/workspace";
 import DerivationLoader from "@/components/motion/DerivationLoader";
 import OcrScan from "@/components/motion/OcrScan";
 import Reveal from "@/components/motion/Reveal";
@@ -160,6 +168,38 @@ function HomeworkGradingTab() {
 
   const selectedAssignment = assignments.find((a) => a.paper_id === paperId);
   const allSamplingDone = submissions.length > 0 && submissions.every((s) => s.sampling_done);
+  const allPublished = submissions.length > 0 && submissions.every((s) => s.status === "published");
+  const workflowSteps = [
+    {
+      label: "选择班级",
+      status: classId ? ("done" as const) : ("active" as const),
+    },
+    {
+      label: "选择作业",
+      status: paperId ? ("done" as const) : classId ? ("active" as const) : ("todo" as const),
+      description: "从已发放作业里选一份开始批改",
+    },
+    {
+      label: "审核批改",
+      status:
+        paperId && submissions.length > 0 && allSamplingDone
+          ? ("done" as const)
+          : paperId
+            ? ("active" as const)
+            : ("todo" as const),
+      description: "确认 AI 评分或人工改分，待复核清零后才能发布",
+    },
+    {
+      label: "发布结果",
+      status:
+        paperId && submissions.length > 0 && allSamplingDone
+          ? allPublished
+            ? ("done" as const)
+            : ("active" as const)
+          : ("todo" as const),
+      description: "发布后学生可查看逐题反馈，错题自动进入错题本",
+    },
+  ];
 
   async function handlePublish() {
     if (!paperId) return;
@@ -214,6 +254,8 @@ function HomeworkGradingTab() {
       {error && <AlertBar tone="error">{error}</AlertBar>}
       {notice && <AlertBar tone="info">{notice}</AlertBar>}
 
+      <WorkflowRibbon steps={workflowSteps} ariaLabel="作业批改闭环进度" />
+
       {/* 选择班级 + 作业 */}
       <section className="panel p-4">
         <div className="flex flex-wrap items-end gap-4">
@@ -249,7 +291,7 @@ function HomeworkGradingTab() {
                   <th className="py-2 pr-3">提交率</th>
                   <th className="py-2 pr-3">抽样审核进度</th>
                   <th className="py-2 pr-3">抽样比例</th>
-                  <th className="py-2 pr-3">均分</th>
+                  <th className="py-2 pr-3 text-right">均分</th>
                   <th className="py-2 pr-3">截止</th>
                 </tr>
               </thead>
@@ -271,11 +313,30 @@ function HomeworkGradingTab() {
                     }`}
                   >
                     <td className="py-2 pr-3 font-medium text-[#2B527F]">{a.title}</td>
-                    <td className="py-2 pr-3 text-[#335FA3]">
+                    <td className="py-2 pr-3 text-left text-[#335FA3] tabular-nums">
                       {a.n_submissions}/{a.n_members}（{Math.round(a.submission_rate * 100)}%）
                     </td>
-                    <td className="py-2 pr-3 text-[#335FA3]">
-                      {a.n_sampling_done}/{a.n_submissions} · 已发布 {a.n_published}
+                    <td className="py-2 pr-3">
+                      <div className="min-w-[132px]">
+                        <div className="mb-1 flex flex-wrap items-center gap-x-1.5 text-xs tabular-nums text-[#335FA3]">
+                          <span>{a.n_sampling_done}/{a.n_submissions} 已审</span>
+                          {a.n_published > 0 && (
+                            <span className="inline-flex items-center gap-1 text-[#5B7496]">
+                              <CheckCircle2 size={12} aria-hidden="true" />
+                              已发布 {a.n_published}
+                            </span>
+                          )}
+                        </div>
+                        <DistributionBar
+                          segments={[
+                            { label: "已审", value: a.n_sampling_done, color: "#3E72BE" },
+                            { label: "待审", value: Math.max(0, a.n_submissions - a.n_sampling_done), color: "#DCE7F5" },
+                          ]}
+                          showLegend={false}
+                          height={5}
+                          emptyText="暂无提交"
+                        />
+                      </div>
                     </td>
                     <td className="py-2 pr-3" onClick={(e) => e.stopPropagation()}>
                       <select
@@ -300,7 +361,7 @@ function HomeworkGradingTab() {
                         ))}
                       </select>
                     </td>
-                    <td className="py-2 pr-3 text-[#335FA3]">
+                    <td className="py-2 pr-3 text-right tabular-nums text-[#2B527F]">
                       {a.avg_score != null ? a.avg_score.toFixed(1) : "—"}
                     </td>
                     <td className="py-2 pr-3 text-[#5B7496]">{formatTime(a.deadline) || "不限"}</td>
@@ -311,6 +372,65 @@ function HomeworkGradingTab() {
           </div>
         )}
       </section>
+
+      {classes.length === 0 && (
+        <GuidedEmpty
+          icon={<ClipboardList size={20} />}
+          title="先建一个班级，再开始批改"
+          description="批改诊断按「班级 → 已发放作业 → 学生提交」组织。没有班级时，这里不会出现任何数据；按下面四步准备，整个闭环就跑起来了。"
+          steps={[
+            {
+              icon: <ClipboardList size={18} />,
+              title: "创建班级",
+              description: "在「学情分析」里新建班级，并加入学生账号。",
+            },
+            {
+              icon: <UploadCloud size={18} />,
+              title: "发布试卷",
+              description: "到「出题组卷」生成试卷，并在试卷管理里发布到班级。",
+            },
+            {
+              icon: <FileCheck2 size={18} />,
+              title: "抽样审核",
+              description: "学生提交后，AI 先批改，低置信度与抽样题进入人工复核。",
+            },
+            {
+              icon: <Send size={18} />,
+              title: "发布结果",
+              description: "待复核清零后发布，学生看到逐题反馈，错题自动进入错题本。",
+            },
+          ]}
+          primary={{ label: "去学情分析创建班级", href: "/teacher/analytics" }}
+          secondary={{ label: "先去出题组卷", href: "/teacher/exam" }}
+        />
+      )}
+
+      {classes.length > 0 && assignments.length === 0 && (
+        <GuidedEmpty
+          icon={<FileCheck2 size={20} />}
+          title="这个班级还没有已发放的作业"
+          description="学生提交来自已发布到班级的试卷。去「出题组卷」生成并发布一份试卷后，提交和待批改列表会出现在这里。"
+          steps={[
+            {
+              icon: <UploadCloud size={18} />,
+              title: "生成试卷",
+              description: "在「出题组卷」选场景与知识范围，一键生成。",
+            },
+            {
+              icon: <Send size={18} />,
+              title: "发布到班级",
+              description: "在「试卷管理」审核后，选择当前班级发布。",
+            },
+            {
+              icon: <FileCheck2 size={18} />,
+              title: "学生提交",
+              description: "学生在线作答或上传作业图片后，会自动进入提交列表。",
+            },
+          ]}
+          primary={{ label: "去出题组卷", href: "/teacher/exam" }}
+          tip="也可先用上方「单图诊断」临时批改一张作业"
+        />
+      )}
 
       {paperId && (
         <div className="grid gap-4 xl:grid-cols-[340px_1fr]">
@@ -383,7 +503,12 @@ function HomeworkGradingTab() {
                           审核 {s.n_reviewed}/{s.n_sampled}
                           {s.n_pending_manual > 0 ? ` · 待人工 ${s.n_pending_manual}` : ""}
                         </span>
-                        {s.sampling_done && <span className="text-[#335FA3]">✓ 已审完</span>}
+                        {s.sampling_done && (
+                          <span className="inline-flex items-center gap-1 text-[#335FA3]">
+                            <CheckCircle2 size={12} aria-hidden="true" />
+                            已审完
+                          </span>
+                        )}
                       </div>
                     </button>
                   </li>

@@ -63,11 +63,14 @@ export default function TeacherAnalyticsPage() {
     }
   }, []);
 
-  const loadReports = useCallback(async () => {
+  const loadReports = useCallback(async (classId: string) => {
     try {
-      const res = await analyticsApi.listClassReports({ limit: 20 });
+      const res = await analyticsApi.listClassReports({
+        class_id: classId || undefined,
+        limit: 20,
+      });
       setReports(res.items);
-      setSelected((prev) => prev ?? res.items[0] ?? null);
+      setSelected(res.items[0] ?? null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "加载学情报告失败");
     }
@@ -94,8 +97,11 @@ export default function TeacherAnalyticsPage() {
 
   useEffect(() => {
     void loadClasses();
-    void loadReports();
-  }, [loadClasses, loadReports]);
+  }, [loadClasses]);
+
+  useEffect(() => {
+    void loadReports(activeClassId);
+  }, [activeClassId, loadReports]);
 
   useEffect(() => {
     if (!activeClassId) {
@@ -197,7 +203,7 @@ export default function TeacherAnalyticsPage() {
       });
       setSelected(report);
       setMessage(paper ? `已生成作业「${paper.title}」学情报告` : "学情报告已生成");
-      await loadReports();
+      await loadReports(activeClassId);
       setSelected(report);
     } catch (e) {
       setError(e instanceof Error ? e.message : "生成报告失败");
@@ -209,6 +215,10 @@ export default function TeacherAnalyticsPage() {
   const payload = selected?.payload;
   const isPaperReport = Boolean(payload?.paper_id);
   const distribution = payload?.error_type_distribution ?? {};
+  const activeClass = useMemo(
+    () => classes.find((c) => c.id === activeClassId) ?? null,
+    [classes, activeClassId],
+  );
   const memberName = useMemo(() => {
     const map: Record<string, string> = {};
     for (const m of members) {
@@ -226,25 +236,56 @@ export default function TeacherAnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E1EAF6] bg-white px-5 py-3 shadow-sm">
+        <span className="text-sm font-medium text-[#2B527F]">当前班级</span>
+        {classes.length === 0 ? (
+          <span className="text-xs text-[#5B7496]">
+            暂无班级，到「班级管理与诊断统计」创建班级后，可在这里切换查看不同班级的学情。
+          </span>
+        ) : (
+          <>
+            <select
+              aria-label="选择班级"
+              value={activeClassId}
+              onChange={(e) => setActiveClassId(e.target.value)}
+              className="min-w-[160px] rounded-xl border border-[#E1EAF6] bg-white px-3 py-1.5 text-sm text-[#2C3E50] outline-none focus:border-[#3E72BE]"
+            >
+              {classes.map((cls) => (
+                <option key={cls.id} value={cls.id}>
+                  {cls.name}
+                </option>
+              ))}
+            </select>
+            <span className="text-xs text-[#5B7496]">
+              共 {classes.length} 个班级 · 切换后学情报告、工作台数据均只统计所选班级
+            </span>
+          </>
+        )}
+      </div>
+
+      <div className="inline-flex flex-wrap gap-1 rounded-xl bg-[#EDF3FA] p-1" role="tablist" aria-label="学情分析视图">
         <button
           type="button"
+          role="tab"
+          aria-selected={view === "workbench"}
           onClick={() => setView("workbench")}
-          className={`rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
+          className={`rounded-lg px-4 py-1.5 text-sm transition-colors ${
             view === "workbench"
-              ? "border-[#3E72BE] bg-[#3E72BE] text-white"
-              : "border-[#E1EAF6] bg-white text-[#2C3E50] hover:bg-[#F7FAFE]"
+              ? "bg-white font-semibold text-[#2B527F] shadow-[0_1px_2px_rgba(43,82,127,0.08)]"
+              : "text-[#5B7496] hover:text-[#2B527F]"
           }`}
         >
           学情数据分析工作台
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={view === "classroom"}
           onClick={() => setView("classroom")}
-          className={`rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
+          className={`rounded-lg px-4 py-1.5 text-sm transition-colors ${
             view === "classroom"
-              ? "border-[#3E72BE] bg-[#3E72BE] text-white"
-              : "border-[#E1EAF6] bg-white text-[#2C3E50] hover:bg-[#F7FAFE]"
+              ? "bg-white font-semibold text-[#2B527F] shadow-[0_1px_2px_rgba(43,82,127,0.08)]"
+              : "text-[#5B7496] hover:text-[#2B527F]"
           }`}
         >
           班级管理与诊断统计
@@ -252,7 +293,7 @@ export default function TeacherAnalyticsPage() {
       </div>
 
       {view === "workbench" ? (
-        <AnalyticsWorkbench />
+        <AnalyticsWorkbench key={activeClassId || "all"} className={activeClass?.name ?? ""} />
       ) : (
       <div className="space-y-6">
       <div>

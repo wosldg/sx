@@ -14,11 +14,11 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-BACKEND_DIR = Path(__file__).resolve().parents[2]
+from app.core.paths import project_root, workspace_root
 
 
 def _csv_path() -> Path | None:
-    for base in (BACKEND_DIR.parents[2], BACKEND_DIR.parents[1]):
+    for base in (workspace_root(), project_root()):
         candidate = base / "knowledge" / "layer3_考点考情表.csv"
         if candidate.exists():
             return candidate

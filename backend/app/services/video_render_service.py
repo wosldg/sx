@@ -65,7 +65,9 @@ def resolve_ffmpeg() -> tuple[Optional[Path], Optional[Path]]:
 # 兼容旧引用（启动时解析一次，渲染时会再次解析）
 FFMPEG_BIN = resolve_ffmpeg()[0] or Path("")
 
-STORAGE_DIR = Path(__file__).resolve().parent.parent.parent / "storage"
+from app.core.paths import storage_dir
+
+STORAGE_DIR = storage_dir()
 PROJECT_DIR = STORAGE_DIR / "video-projects"
 VIDEO_DIR = STORAGE_DIR / "videos"
 

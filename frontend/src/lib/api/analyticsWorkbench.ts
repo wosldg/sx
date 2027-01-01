@@ -23,6 +23,7 @@ export interface RawRecord {
 export interface KnowledgeStat {
   id: string;
   period: string;
+  class_name: string;
   point_code: string;
   knowledge_name: string;
   theme: string;

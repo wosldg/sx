@@ -146,7 +146,7 @@ function NotebookImportModalContent({
               {title}
             </span>
             <span
-              className="rounded-full px-2 py-0.5 text-[11px]"
+              className="rounded-full px-2 py-0.5 text-xs"
               style={{ background: t.chip, color: t.text }}
             >
               共 {items.length} 题
@@ -180,8 +180,9 @@ function NotebookImportModalContent({
             />
           </div>
           <div
-            className="flex overflow-hidden rounded-xl border"
-            style={{ borderColor: t.border }}
+            className="flex gap-1 rounded-xl bg-[#EDF3FA] p-1"
+            role="group"
+            aria-label="掌握状态筛选"
           >
             {tabs.map((tab) => {
               const active = status === tab.key;
@@ -191,11 +192,11 @@ function NotebookImportModalContent({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setStatus(tab.key)}
-                  className="cursor-pointer border-none px-3 py-2 text-xs font-medium transition-colors"
-                  style={{
-                    background: active ? t.primary : "#fff",
-                    color: active ? "#fff" : t.muted,
-                  }}
+                  className={`cursor-pointer rounded-lg border-none px-3 py-1.5 text-xs transition-colors ${
+                    active
+                      ? "bg-white font-semibold text-[#2B527F] shadow-[0_1px_2px_rgba(43,82,127,0.08)]"
+                      : "bg-transparent text-[#5B7496] hover:text-[#2B527F]"
+                  }`}
                 >
                   {tab.label}
                 </button>
@@ -240,7 +241,7 @@ function NotebookImportModalContent({
                   className="rounded-xl border p-3.5"
                   style={{ borderColor: t.border, background: t.soft }}
                 >
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[11px]">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs">
                     <span
                       className="rounded-full px-2 py-0.5 font-medium"
                       style={{ background: t.chip, color: t.text }}
@@ -272,7 +273,7 @@ function NotebookImportModalContent({
                     )}
                   </div>
                   <div
-                    className="line-clamp-3 whitespace-pre-wrap text-[13px] leading-6"
+                    className="line-clamp-3 whitespace-pre-wrap text-sm leading-6"
                     style={{ color: t.title }}
                   >
                     <MathText text={item.question || "（该错题未记录题目内容）"} />

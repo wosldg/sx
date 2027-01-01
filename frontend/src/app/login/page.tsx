@@ -42,10 +42,10 @@ export default function LoginPage() {
       <AuthVisual />
 
       {/* 表单区 */}
-      <section className="relative flex flex-1 items-center justify-center bg-gradient-to-br from-[#F7FAFE] via-[#F7FAFE] to-[#EAF1FB] p-8">
+      <section className="relative flex flex-1 items-center justify-center bg-[#F7FAFE] p-8">
         <div className="relative z-10 w-full max-w-lg">
           <div className="relative overflow-hidden rounded-2xl border border-[#E1EAF6] bg-white p-10 shadow-[var(--shadow-card)]">
-            <div className="absolute left-0 right-0 top-0 h-1.5 bg-gradient-to-r from-[#3E72BE] via-[#3E72BE] to-[#86AEDB]" />
+            <div className="absolute left-0 right-0 top-0 h-1 bg-[#3E72BE]" />
 
             <div className="relative z-10 mb-10">
               <h2 className="text-3xl font-bold text-[#2B527F]">欢迎回来</h2>

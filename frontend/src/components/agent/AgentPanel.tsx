@@ -25,7 +25,7 @@ export default function AgentPanel() {
         >
           <Bot size={22} />
           {runningCount > 0 && (
-            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#EFCB78] text-[10px] font-bold text-[var(--color-text)] flex items-center justify-center animate-pulse-glow">
+            <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#EFCB78] text-xs font-bold text-[var(--color-text)] tabular-nums">
               {runningCount}
             </span>
           )}

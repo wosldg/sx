@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
   Menu,
+  Sigma,
   X,
   LogOut,
   Users,
@@ -65,8 +66,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               sidebarCollapsed ? "justify-center" : "gap-3",
             )}
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#3E72BE] to-[#335FA3] text-sm font-bold text-white shadow-[0_4px_12px_rgba(62, 114, 190,0.3)]">
-              ∑
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#3E72BE] text-white">
+              <Sigma size={18} />
             </div>
             {!sidebarCollapsed && <span className="text-base font-bold text-[var(--color-text)]">数学教学助手</span>}
           </div>
@@ -118,19 +119,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Main Content */}
         <div className={clsx("flex-1 transition-all duration-300", sidebarCollapsed ? "ml-16" : "ml-60")}>
-          {/* Top header with gradient */}
-          <header className="sticky top-0 z-20 border-b border-[var(--color-border-light)] bg-white/90 backdrop-blur-md">
+          <header className="sticky top-0 z-20 border-b border-[var(--color-border-light)] bg-white">
             <div className="flex h-16 items-center justify-between px-6">
-              <div className="flex items-center gap-4">
-                <div className="h-5 w-1 rounded-full bg-gradient-to-b from-[#3E72BE] to-[#335FA3]" />
-                <div>
-                  <h1 className="text-lg font-bold text-[var(--color-text)]">管理后台</h1>
-                </div>
-              </div>
+              <h1 className="type-title text-[var(--color-text)]">管理后台</h1>
               <p className="text-sm text-[var(--color-text-secondary)]">管理端工作台</p>
             </div>
-            {/* Gradient accent bar */}
-            <div className="h-[2px] w-full bg-gradient-to-r from-[#3E72BE] via-[#A9C8E8] to-[#3E72BE]" />
           </header>
 
           <main className="p-6">{children}</main>

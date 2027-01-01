@@ -155,8 +155,8 @@ export default function CodeBlock({ code, lang = "", showRun = false }: CodeBloc
     const logs: string[] = [];
     const fakeConsole = {
       log: (...args: unknown[]) => logs.push(args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" ")),
-      error: (...args: unknown[]) => logs.push("❌ " + args.map(String).join(" ")),
-      warn: (...args: unknown[]) => logs.push("⚠️ " + args.map(String).join(" ")),
+      error: (...args: unknown[]) => logs.push("[错误] " + args.map(String).join(" ")),
+      warn: (...args: unknown[]) => logs.push("[警告] " + args.map(String).join(" ")),
     };
     try {
       // eslint-disable-next-line no-new-func
@@ -165,7 +165,7 @@ export default function CodeBlock({ code, lang = "", showRun = false }: CodeBloc
       if (result !== undefined) logs.push("→ " + (typeof result === "object" ? JSON.stringify(result) : String(result)));
       setRunOutput(logs.length > 0 ? logs.join("\n") : "（执行完成，无输出）");
     } catch (e) {
-      setRunOutput((logs.length ? logs.join("\n") + "\n" : "") + "❌ " + String(e));
+      setRunOutput((logs.length ? logs.join("\n") + "\n" : "") + "[错误] " + String(e));
     } finally {
       setRunning(false);
     }
@@ -175,21 +175,21 @@ export default function CodeBlock({ code, lang = "", showRun = false }: CodeBloc
     <div className="my-2 overflow-hidden rounded-[10px] border border-[#26324A] bg-[#172033]">
       {/* 头部：语言标签 + 复制/运行 */}
       <div className="flex items-center justify-between border-b border-[#26324A] bg-[#111A2B] px-2.5 py-1">
-        <span className="text-[10px] uppercase tracking-widest text-[#93A4BD]">{lang || "code"}</span>
+        <span className="text-xs uppercase tracking-widest text-[#93A4BD]">{lang || "code"}</span>
         <div className="flex gap-1">
           {showRun && (
-            <button type="button" onClick={run} disabled={running} title="本地运行（JavaScript）" className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[#8FBEF5] transition-colors hover:bg-[#1E2B44] disabled:opacity-50">
+            <button type="button" onClick={run} disabled={running} title="本地运行（JavaScript）" className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-[#8FBEF5] transition-colors hover:bg-[#1E2B44] disabled:opacity-50">
               <Play size={11} /> {running ? "运行中…" : "运行"}
             </button>
           )}
-          <button type="button" onClick={copy} title="复制代码" className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[#93A4BD] transition-colors hover:bg-[#1E2B44] hover:text-[#E2EAF5]">
+          <button type="button" onClick={copy} title="复制代码" className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-[#93A4BD] transition-colors hover:bg-[#1E2B44] hover:text-[#E2EAF5]">
             {copied ? <Check size={11} /> : <Copy size={11} />} {copied ? "已复制" : "复制"}
           </button>
         </div>
       </div>
       {/* 代码区：行号 + 高亮 */}
       <div className="flex overflow-x-auto py-2">
-        <div className="shrink-0 select-none border-r border-[#26324A] pl-3 pr-2.5 text-right font-mono text-[11px] leading-[1.7] text-[#7C8FA9]">
+        <div className="shrink-0 select-none border-r border-[#26324A] pl-3 pr-2.5 text-right font-mono text-xs leading-[1.7] text-[#7C8FA9]">
           {lines.map((_, i) => <div key={i}>{i + 1}</div>)}
         </div>
         <pre
@@ -201,8 +201,8 @@ export default function CodeBlock({ code, lang = "", showRun = false }: CodeBloc
       {/* 运行输出 */}
       {runOutput !== null && (
         <div className="border-t border-[#26324A] bg-[#111A2B] px-3 py-2">
-          <div className="mb-1 flex items-center gap-1 text-[10px] text-[#93A4BD]"><Terminal size={11} /> 运行输出</div>
-          <pre className="m-0 font-mono text-[11px] leading-[1.6] whitespace-pre-wrap text-[#E2EAF5]">{runOutput}</pre>
+          <div className="mb-1 flex items-center gap-1 text-xs text-[#93A4BD]"><Terminal size={11} /> 运行输出</div>
+          <pre className="m-0 font-mono text-xs leading-[1.6] whitespace-pre-wrap text-[#E2EAF5]">{runOutput}</pre>
         </div>
       )}
     </div>

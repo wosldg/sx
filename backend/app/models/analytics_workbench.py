@@ -44,6 +44,7 @@ class AnalyticsKnowledgeStat(_OwnerMixin, UUIDPrimaryKeyMixin, TimestampMixin, B
     __tablename__ = "analytics_knowledge_stats"
 
     period: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
+    class_name: Mapped[str] = mapped_column(String(100), nullable=False, default="", index=True)
     point_code: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
     knowledge_name: Mapped[str] = mapped_column(String(200), nullable=False, default="")
     theme: Mapped[str] = mapped_column(String(100), nullable=False, default="")

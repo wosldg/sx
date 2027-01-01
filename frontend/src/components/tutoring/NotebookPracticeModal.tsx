@@ -271,16 +271,16 @@ function NotebookPracticeModalContent({
         <div className="flex items-center justify-between border-b border-[#E1EAF6] px-5 py-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-bold text-[#2B527F]">去做错题</span>
-            <span className="rounded-full bg-[#EAF1FB] px-2 py-0.5 text-[11px] text-[#335FA3]">
+            <span className="rounded-full bg-[#EAF1FB] px-2 py-0.5 text-xs text-[#335FA3]">
               {item.topic || "未标注考点"}
             </span>
             {item.error_type && (
-              <span className="rounded-full bg-[#FBECEA] px-2 py-0.5 text-[11px] text-[#C4463E]">
+              <span className="rounded-full bg-[#FBECEA] px-2 py-0.5 text-xs text-[#C4463E]">
                 {item.error_type}
               </span>
             )}
             {item.mastered && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F5EE] px-2 py-0.5 text-[11px] font-medium text-[#2E7D5B]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F5EE] px-2 py-0.5 text-xs font-medium text-[#2E7D5B]">
                 <CheckCircle2 size={11} /> 已掌握
               </span>
             )}
@@ -299,11 +299,11 @@ function NotebookPracticeModalContent({
           <div className="mb-4 rounded-xl bg-[#F7FAFE] px-4 py-3">
             <div className="mb-1 flex flex-wrap items-center gap-2">
               <p className="text-xs font-medium text-[#5B7496]">题目</p>
-              <span className="rounded-full bg-[#EAF1FB] px-2 py-0.5 text-[11px] text-[#335FA3]">
+              <span className="rounded-full bg-[#EAF1FB] px-2 py-0.5 text-xs text-[#335FA3]">
                 {QUESTION_KIND_LABEL[kind]}
               </span>
               {kind === "multi" && (
-                <span className="text-[11px] text-[#5B7496]">可选择多个选项</span>
+                <span className="text-xs text-[#5B7496]">可选择多个选项</span>
               )}
             </div>
             {kind === "fill" ? (
@@ -410,7 +410,7 @@ function NotebookPracticeModalContent({
                             }`}
                           >
                             <span
-                              className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center border text-[11px] font-semibold ${
+                              className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center border text-xs font-semibold ${
                                 kind === "multi" ? "rounded-md" : "rounded-full"
                               } ${
                                 active

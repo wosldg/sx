@@ -13,6 +13,7 @@ import {
   MessageSquareText,
   NotebookPen,
   Settings,
+  Sigma,
   Target,
   Users,
   X,
@@ -100,19 +101,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               sidebarCollapsed ? "justify-center" : "gap-3",
             )}
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5B8AC9] to-[#335FA3] text-base font-bold text-white shadow-[0_8px_18px_rgba(62, 114, 190,0.28)] ring-2 ring-white">
-              <span>∑</span>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3E72BE] text-white">
+              <Sigma size={20} strokeWidth={2.2} aria-hidden="true" />
             </div>
             {!sidebarCollapsed && (
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-[#2B527F]">数学教学助手</p>
-                <p className="truncate text-[11px] text-[#5B7496]">智能教学平台</p>
+                <p className="truncate text-xs text-[#5B7496]">智能教学平台</p>
               </div>
             )}
           </div>
 
           {!sidebarCollapsed && (
-            <p className="px-5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8AA0BC]">
+            <p className="px-5 pb-1 pt-4 text-xs font-medium tracking-wide text-[#8AA0BC]">
               功能导航
             </p>
           )}
@@ -151,7 +152,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <button
               aria-label={sidebarCollapsed ? "展开侧边栏" : "收起侧边栏"}
               className={clsx(
-                "flex w-full items-center justify-center gap-2 rounded-xl border border-[#EDF3FA] bg-white/70 py-2 text-xs text-[#5B7496] transition-colors hover:bg-[#F7FAFE] hover:text-[#2B527F]",
+                "flex w-full items-center justify-center gap-2 rounded-xl py-2 text-xs text-[#5B7496] transition-colors hover:bg-[#F2F7FD] hover:text-[#2B527F]",
               )}
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               type="button"
@@ -168,13 +169,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
         {/* Main Content */}
         <div className={clsx("flex-1 transition-all duration-200", sidebarCollapsed ? "ml-16" : "ml-56")}>
-          <header className="sticky top-0 z-20 border-b border-[#E1EAF6] bg-white/85 backdrop-blur-md">
+          <header className="sticky top-0 z-20 border-b border-[#E1EAF6] bg-white">
             <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-6 lg:px-8">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8AA0BC]">
-                  数学教学助手 / 工作台
-                </p>
-                <h2 className="mt-0.5 text-base font-semibold leading-tight text-[#2B527F]">
+                <p className="text-xs text-[#8AA0BC]">工作台</p>
+                <h2 className="type-section mt-0.5 leading-tight text-[#2B527F]">
                   {currentTitle}
                 </h2>
               </div>
@@ -188,12 +187,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     onClick={() => setShowUserMenu(!showUserMenu)}
                     type="button"
                   >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#5B8AC9] to-[#335FA3] text-sm font-semibold text-white shadow-sm ring-2 ring-white">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#3E72BE] text-sm font-semibold text-white">
                       {avatarLabel}
                     </div>
                     <div className="hidden text-left md:block">
                       <p className="text-sm font-semibold leading-tight text-[#2B527F]">{username}</p>
-                      <p className="mt-0.5 inline-flex items-center rounded-full bg-[#EAF1FB] px-2 py-0.5 text-[11px] font-medium text-[#335FA3]">
+                      <p className="mt-0.5 inline-flex items-center rounded-full bg-[#EAF1FB] px-2 py-0.5 text-xs font-medium text-[#335FA3]">
                         {roleLabel[user?.role ?? "student"] ?? "学生"}
                       </p>
                     </div>

@@ -5,8 +5,8 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import {
   Bot, BookOpen, CheckCircle2, Copy, Download, History,
-  ImagePlus, Lightbulb, Loader2, Menu, Network, Pencil, Plus, RefreshCw, Search,
-  Send, Target, ThumbsDown, ThumbsUp, Trash2, Video, X, XCircle, Zap,
+  ImagePlus, KeyRound, Lightbulb, Loader2, Menu, Network, Pencil, Plus, RefreshCw, Search,
+  Send, Target, ThumbsDown, ThumbsUp, Trash2, Video, Volume2, Wrench, X, XCircle, Zap,
 } from "lucide-react";
 
 import * as agentTutorApi from "@/lib/api/agentTutor";
@@ -274,13 +274,13 @@ function renderTextLines(lines: string[], topic?: string) {
     if (/^#{1,4}\s/.test(line)) {
       const isH4 = /^####\s/.test(line);
       // 标题内的公式同样走 KaTeX 渲染
-      out.push(<div key={i} className={`font-bold text-[#335FA3] ${isH4 ? "text-sm" : "text-[15px]"} mb-1.5 mt-3`}>{renderInline(line.replace(/^#+\s/, ""), topic)}</div>); return;
+      out.push(<div key={i} className={`font-semibold text-[#335FA3] ${isH4 ? "text-sm" : "text-base"} mb-1.5 mt-3`}>{renderInline(line.replace(/^#+\s/, ""), topic)}</div>); return;
     }
-    if (/^[-*]\s/.test(line)) { out.push(<div key={i} className="mb-1 pl-3 text-[13px] leading-[2] text-[#5B7496]">· {renderInline(line.replace(/^[-*]\s/, ""), topic)}</div>); return; }
-    if (/^\d+\.\s/.test(line)) { out.push(<div key={i} className="mb-1 pl-3 text-[13px] leading-[2] text-[#5B7496]">{renderInline(line, topic)}</div>); return; }
+    if (/^[-*]\s/.test(line)) { out.push(<div key={i} className="mb-1 pl-3 text-sm leading-[2] text-[#5B7496]">· {renderInline(line.replace(/^[-*]\s/, ""), topic)}</div>); return; }
+    if (/^\d+\.\s/.test(line)) { out.push(<div key={i} className="mb-1 pl-3 text-sm leading-[2] text-[#5B7496]">{renderInline(line, topic)}</div>); return; }
     if (line.trim() === "") { out.push(<div key={i} className="h-3" />); return; }
     splitLongLine(line).forEach((chunk, j) => {
-      out.push(<div key={`${i}-${j}`} className="mb-1.5 text-[13px] leading-[2] text-[#2B527F]">{renderInline(chunk, topic)}</div>);
+      out.push(<div key={`${i}-${j}`} className="mb-1.5 text-sm leading-[2] text-[#2B527F]">{renderInline(chunk, topic)}</div>);
     });
   });
   return out;
@@ -326,8 +326,8 @@ function WbSolutionCard({ solution }: { solution: { steps: Array<{ title: string
   };
   const allOk = solution.steps.length > 0 && solution.steps.every((_, i) => checks[i]?.status === "ok");
   return (
-    <div className="mb-1.5 rounded-xl border border-[#3E72BE40] p-3" style={{ background: "linear-gradient(90deg,#3E72BE12 0%,#fff 100%)" }}>
-      <div className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-[#2B527F]">
+    <div className="mb-1.5 rounded-xl border border-[#DCE7F5] bg-[#F7FAFE] p-3">
+      <div className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#2B527F]">
         <Pencil size={14} className="text-[#335FA3]" /> 分步解题 · 共 {solution.steps.length} 步 · 完成每步作答后点击「AI 校验」
       </div>
       <Reveal selector=":scope > div > div" stagger={0.035}>
@@ -348,25 +348,35 @@ function WbSolutionCard({ solution }: { solution: { steps: Array<{ title: string
                   </div>
                   <div className="whitespace-pre-wrap">{renderMath(task, `wbp${i}`)}</div>
                 </div>
-                <button type="button" onClick={() => void check(i)} disabled={!((answers[i] || "").trim()) || c?.status === "checking"} className="flex h-[22px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#3E72BE] bg-white px-2 text-[11px] text-[#335FA3] transition-colors hover:bg-[#EAF1FB] disabled:opacity-60">
+                <button type="button" onClick={() => void check(i)} disabled={!((answers[i] || "").trim()) || c?.status === "checking"} className="flex h-[22px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#3E72BE] bg-white px-2 text-xs text-[#335FA3] transition-colors hover:bg-[#EAF1FB] disabled:opacity-60">
                   {c?.status === "checking" ? <Loader2 size={11} className="animate-spin" /> : <CheckCircle2 size={11} />} AI 校验
                 </button>
               </div>
               <textarea value={answers[i] || ""} onChange={(e) => setAnswers((p) => ({ ...p, [i]: e.target.value }))} aria-label={`第 ${i + 1} 步作答`} placeholder="写下你这一步的作答…" rows={2} className="mt-1.5 w-full resize-none field px-2.5 py-1.5 text-xs" />
               {c?.status === "fail" && (c.feedback || c.suggestion) && (
-                <div className="mt-1.5 rounded-lg bg-[#FBECEA] px-2 py-1.5 text-[11px] leading-[1.6] text-[#C4463E]">
-                  {c.feedback && <div>💡 <b>问题：</b>{renderMath(c.feedback, `wbf${i}`)}</div>}
-                  {c.suggestion && <div className="mt-0.5">🔧 <b>建议：</b>{renderMath(c.suggestion, `wbs${i}`)}</div>}
+                <div className="mt-1.5 rounded-lg bg-[#FBECEA] px-2 py-1.5 text-xs leading-[1.6] text-[#C4463E]">
+                  {c.feedback && (
+                    <div className="flex items-start gap-1">
+                      <Lightbulb size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+                      <span><b>问题：</b>{renderMath(c.feedback, `wbf${i}`)}</span>
+                    </div>
+                  )}
+                  {c.suggestion && (
+                    <div className="mt-0.5 flex items-start gap-1">
+                      <Wrench size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+                      <span><b>建议：</b>{renderMath(c.suggestion, `wbs${i}`)}</span>
+                    </div>
+                  )}
                 </div>
               )}
-              {c?.status === "ok" && <div className="mt-1 flex items-center gap-1 text-[11px] text-[#2E7D5B]"><CheckCircle2 size={11} /> 这一步正确，可继续下一步</div>}
+              {c?.status === "ok" && <div className="mt-1 flex items-center gap-1 text-xs text-[#2E7D5B]"><CheckCircle2 size={11} /> 这一步正确，可继续下一步</div>}
             </div>
           );
         })}
       </div>
       </Reveal>
       {allOk && solution.answer && (
-        <div className="mt-2 rounded-lg bg-[#3E72BE10] px-2.5 py-1.5 text-xs text-[#2B527F]">🎯 <b>最终答案：</b>{renderMath(solution.answer, "wba")}</div>
+        <div className="mt-2 flex items-center gap-1 rounded-lg bg-[#3E72BE10] px-2.5 py-1.5 text-xs text-[#2B527F]"><Target size={13} aria-hidden="true" /> <b>最终答案：</b>{renderMath(solution.answer, "wba")}</div>
       )}
     </div>
   );
@@ -389,8 +399,8 @@ function VideoRenderCard({ info }: { info: { task_id: string; status: string; vi
     return () => { cancelled = true; if (obj) URL.revokeObjectURL(obj); };
   }, [info.status, info.video_url]);
   return (
-    <div className="mb-1.5 rounded-xl border border-[#3E72BE40] p-3" style={{ background: "linear-gradient(90deg,#3E72BE12 0%,#fff 100%)" }}>
-      <div className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-[#2B527F]">
+    <div className="mb-1.5 rounded-xl border border-[#DCE7F5] bg-[#F7FAFE] p-3">
+      <div className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#2B527F]">
         <Video size={14} className="text-[#335FA3]" />
         {info.status === "done" ? <>微讲解视频 · {info.topic || "已生成"}</> : info.status === "failed" ? <>视频生成失败</> : <>微讲解视频生成中…</>}
         {info.status !== "done" && info.status !== "failed" && <Loader2 size={13} className="animate-spin text-[#335FA3]" />}
@@ -423,17 +433,17 @@ function DiagnosisCard({ data }: { data: DiagnosisData }) {
   const errors = data.errors || [];
   const undiagnosed = data.diagnosed === false;
   return (
-    <div className="mb-1.5 rounded-xl border border-[#3E72BE40] p-3" style={{ background: "linear-gradient(90deg,#3E72BE12 0%,#fff 100%)" }}>
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[#2B527F]">
+    <div className="mb-1.5 rounded-xl border border-[#DCE7F5] bg-[#F7FAFE] p-3">
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-[#2B527F]">
         <Target size={14} className="text-[#335FA3]" /> 错题诊断
         {undiagnosed ? (
-          <span className="rounded-full bg-[#F7FAFE] px-2 py-0.5 text-[11px] font-normal text-[#6B7E96]">未提供可诊断步骤</span>
+          <span className="rounded-full bg-[#F7FAFE] px-2 py-0.5 text-xs font-normal text-[#6B7E96]">未提供可诊断步骤</span>
         ) : (
-          <span className={`rounded-full px-2 py-0.5 text-[11px] font-normal ${errors.length ? "bg-[#FBECEA] text-[#C4463E]" : "bg-[#E4F5EC] text-[#2E7D5B]"}`}>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-normal ${errors.length ? "bg-[#FBECEA] text-[#C4463E]" : "bg-[#E4F5EC] text-[#2E7D5B]"}`}>
             {errors.length ? `发现 ${errors.length} 处问题` : "未发现明显错误"}
           </span>
         )}
-        {data.notebook_id && <span className="ml-auto text-[11px] font-normal text-[#5B7496]">已收录错题本</span>}
+        {data.notebook_id && <span className="ml-auto text-xs font-normal text-[#5B7496]">已收录错题本</span>}
       </div>
       {data.question && (
         <div className="mb-2 rounded-lg border border-[#E1EAF6] bg-white px-2.5 py-1.5 text-xs leading-[1.8] text-[#2B527F]">
@@ -447,7 +457,7 @@ function DiagnosisCard({ data }: { data: DiagnosisData }) {
         <div className="flex flex-col gap-1.5">
           {errors.map((err, i) => (
             <div key={i} className="rounded-[10px] border border-[#F2D0CB] bg-[#FBECEA] p-2.5">
-              <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+              <div className="mb-1 flex flex-wrap items-center gap-1.5 text-xs">
                 <span className="rounded-full bg-[#FBECEA] px-2 py-0.5 font-semibold text-[#C4463E]">
                   {err.error_type ? (ERROR_TYPE_LABEL[err.error_type] ?? err.error_type) : "错因"}
                 </span>
@@ -462,7 +472,7 @@ function DiagnosisCard({ data }: { data: DiagnosisData }) {
         </div>
       )}
       {(data.weak_points || []).length > 0 && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-[#5B7496]">
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[#5B7496]">
           <span>薄弱点：</span>
           {(data.weak_points || []).map((w, i) => (
             <span key={i} className="rounded-full bg-[#3E72BE14] px-2 py-0.5 text-[#2B527F]">{w}</span>
@@ -470,7 +480,7 @@ function DiagnosisCard({ data }: { data: DiagnosisData }) {
         </div>
       )}
       {undiagnosed && (
-        <div className="rounded-md bg-[#F7FAFE] px-2.5 py-1.5 text-[11px] leading-[1.7] text-[#5B7496]">
+        <div className="rounded-md bg-[#F7FAFE] px-2.5 py-1.5 text-xs leading-[1.7] text-[#5B7496]">
           请上传清晰的解题过程图片，或按步骤输入你的解题过程后再诊断。
         </div>
       )}
@@ -590,6 +600,7 @@ export default function SmartTutoringPage() {
   const [diagPointCode, setDiagPointCode] = useState("");
   const [diagRunning, setDiagRunning] = useState(false);
   const diagFileRef = useRef<HTMLInputElement>(null);
+  const diagStepsRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const imgInputRef = useRef<HTMLInputElement>(null);
@@ -929,7 +940,8 @@ export default function SmartTutoringPage() {
     await askAgent(raw, skillType);
   };
 
-  /** 从错题本导入：错题诊断模式下填入诊断表单，否则直接把该题作为用户消息发给智能辅导讲解 */
+  /** 从错题本导入：错题诊断模式下直接发起诊断（沿用原始提交记录或已记录的作答），
+   *  否则直接把该题作为用户消息发给智能辅导讲解 */
   const importFromNotebook = (item: StudyNotebookItem) => {
     const question = item.question.trim();
     if (!question) { toast("该错题未记录题目内容，暂不能导入"); return; }
@@ -937,7 +949,22 @@ export default function SmartTutoringPage() {
     if (activeSkill === "diagnose") {
       setDiagQuestion(question);
       setDiagPointCode(item.point_code || "");
-      toast("已填入题目与考点，请补充解题步骤后开始诊断");
+      const submissionId = item.submission_id || undefined;
+      const recorded = (item.student_answer || "").trim();
+      setDiagSteps(submissionId ? "" : recorded);
+      if (submissionId || recorded) {
+        toast("已从错题本导入，正在诊断这道错题");
+        void handleDiagnose({
+          submissionId,
+          stepsText: submissionId ? undefined : recorded,
+          question,
+          pointCode: item.point_code || "",
+        });
+        return;
+      }
+      // 错题本里没有记录当时的作答过程：留在表单里，补齐步骤或上传图片后即可诊断
+      toast("已填入题目与考点；这道错题没有记录解题过程，补充步骤或上传图片后即可诊断");
+      requestAnimationFrame(() => diagStepsRef.current?.focus());
       return;
     }
     setActiveSkill(null);
@@ -947,25 +974,34 @@ export default function SmartTutoringPage() {
     toast(answerMode === "video" ? "已从错题本导入，正在生成微讲解视频" : answerMode === "guide" ? "已从错题本导入，开始引导式学习" : "已从错题本导入，正在为你讲解");
   };
 
-  /** 错题诊断：上传解题过程图片或输入步骤 → /correction/diagnose → 结构化诊断卡片 + 自动收录错题本 */
-  const handleDiagnose = async () => {
+  /** 错题诊断：上传解题过程图片或输入步骤 → /correction/diagnose → 结构化诊断卡片 + 自动收录错题本
+   *  override：从错题本导入时直接发起诊断（沿用原始提交记录或已记录的作答），不必等用户补步骤 */
+  const handleDiagnose = async (override?: {
+    submissionId?: string;
+    stepsText?: string;
+    question?: string;
+    pointCode?: string;
+  }) => {
     if (diagRunning || loading) return;
-    const stepsText = diagSteps.trim();
-    if (!diagFile && !stepsText) { toast("请上传解题过程图片或输入解题步骤"); return; }
-    const qText = diagQuestion.trim();
-    const pCode = diagPointCode.trim();
+    const stepsText = (override?.stepsText ?? diagSteps).trim();
+    const file = override ? null : diagFile;
+    const hasSubmission = Boolean(override?.submissionId);
+    if (!hasSubmission && !file && !stepsText) { toast("请上传解题过程图片或输入解题步骤"); return; }
+    const qText = (override?.question ?? diagQuestion).trim();
+    const pCode = (override?.pointCode ?? diagPointCode).trim();
     const summaryLines: string[] = [];
     if (qText) summaryLines.push(`题目：${qText}`);
     if (pCode) summaryLines.push(`考点：${pCode}`);
-    if (diagFile) summaryLines.push(`解题过程图片：${diagFile.name}`);
+    if (hasSubmission) summaryLines.push("解题过程：沿用这道错题已上传的作答记录");
+    if (file) summaryLines.push(`解题过程图片：${file.name}`);
     if (stepsText) summaryLines.push(`解题步骤：\n${stepsText}`);
-    push({ id: `ud-${Date.now()}`, role: "user", content: `📋 错题诊断\n${summaryLines.join("\n")}`, created_at: Date.now() });
+    push({ id: `ud-${Date.now()}`, role: "user", content: `错题诊断\n${summaryLines.join("\n")}`, created_at: Date.now() });
     setDiagRunning(true);
     setLoading(true);
     try {
-      let submissionId: string | undefined;
-      if (diagFile) {
-        const rec = await correctionApi.recognizeMathImage(diagFile, { textHint: stepsText || undefined });
+      let submissionId: string | undefined = override?.submissionId;
+      if (file) {
+        const rec = await correctionApi.recognizeMathImage(file, { textHint: stepsText || undefined });
         submissionId = rec.submission_id;
       }
       const diag = await correctionApi.diagnose({
@@ -1059,7 +1095,7 @@ export default function SmartTutoringPage() {
     const cur = feedbackMap[id];
     const next = cur === type ? null : type;
     setFeedbackMap((p) => { const n = { ...p }; if (next) n[id] = next; else delete n[id]; return n; });
-    if (next === "like") toast("感谢你的认可 👍");
+    if (next === "like") toast("感谢你的认可");
     else if (next === "dislike") toast("已收到反馈，我们会持续优化");
     else toast("已取消反馈");
   };
@@ -1142,11 +1178,11 @@ export default function SmartTutoringPage() {
         // 下一步引导问题只取后端 next_step.prompt，避免把评估反馈等文本混入问题框
         const nextPrompt = String(nextStep?.prompt ?? "");
         if (!finished && nextPrompt && nextPrompt !== steps[current]?.question) {
-          setGuideModal((g) => ({ ...g, steps: [...g.steps, { step_id: Number(nextStep?.step_id ?? g.steps.length + 1), question: nextPrompt }], current: g.current + 1, wrong: 0, loading: false, feedback: `✅ ${feedbackText || "回答正确！"}`, feedbackOk: true }));
-          push({ id: `ga-${Date.now()}`, role: "assistant", content: `✅ ${feedbackText || "回答正确！"}\n\n${nextPrompt}`, created_at: Date.now() });
+          setGuideModal((g) => ({ ...g, steps: [...g.steps, { step_id: Number(nextStep?.step_id ?? g.steps.length + 1), question: nextPrompt }], current: g.current + 1, wrong: 0, loading: false, feedback: `${feedbackText || "回答正确！"}`, feedbackOk: true }));
+          push({ id: `ga-${Date.now()}`, role: "assistant", content: `${feedbackText || "回答正确！"}\n\n${nextPrompt}`, created_at: Date.now() });
         } else {
           setGuideModal((g) => ({ ...g, open: false }));
-          push({ id: `ga-${Date.now()}`, role: "assistant", content: `✅ ${feedbackText || "回答正确！引导完成，思路已经很清晰了。"}`, created_at: Date.now() });
+          push({ id: `ga-${Date.now()}`, role: "assistant", content: `${feedbackText || "回答正确！引导完成，思路已经很清晰了。"}`, created_at: Date.now() });
           addCompletedKp(question.slice(0, 30), studentId);
           refreshMastery();
           toast("苏格拉底引导完成");
@@ -1181,7 +1217,7 @@ export default function SmartTutoringPage() {
   // ============ 图片答疑（复用 sx OCR 接口 /ocr/math-recognize） ============
 
   const handleImgUpload = async (file: File) => {
-    push({ id: `uimg-${Date.now()}`, role: "user", content: `📤 上传图片：${file.name}（${(file.size / 1024).toFixed(1)} KB）`, created_at: Date.now() });
+    push({ id: `uimg-${Date.now()}`, role: "user", content: `上传图片：${file.name}（${(file.size / 1024).toFixed(1)} KB）`, created_at: Date.now() });
     setLoading(true);
     try {
       const rec = await correctionApi.recognizeMathImage(file);
@@ -1281,8 +1317,8 @@ export default function SmartTutoringPage() {
       <aside aria-label="历史会话" aria-hidden={!sidebarOpen} inert={!sidebarOpen} className={`absolute inset-y-0 left-0 z-30 shrink-0 overflow-hidden bg-white transition-[width] duration-200 lg:relative ${sidebarOpen ? "w-[240px] border-r border-[#E1EAF6] shadow-[8px_0_24px_-16px_rgba(43,82,127,0.35)] lg:shadow-none" : "w-0"}`}>
         <div className="flex h-full w-[240px] flex-col">
           <div className="border-b border-[#E1EAF6] p-3">
-            <div className="mb-2.5 flex items-center gap-1.5 px-0.5 text-[13px] font-bold text-[#2B527F]"><History size={14} className="text-[#335FA3]" /> 历史会话</div>
-            <button type="button" onClick={newSession} className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-none bg-[#3E72BE] py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#335FA3]"><Plus size={14} /> 新建会话</button>
+            <div className="mb-2.5 flex items-center gap-1.5 px-0.5 text-sm font-bold text-[#2B527F]"><History size={14} className="text-[#335FA3]" /> 历史会话</div>
+            <button type="button" onClick={newSession} className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-none bg-[#3E72BE] py-2 text-sm font-semibold text-white transition-colors hover:bg-[#335FA3]"><Plus size={14} /> 新建会话</button>
             <div className="relative mt-2">
               <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B7E96]" />
               <input aria-label="搜索会话标题" value={sessionSearch} onChange={(e) => setSessionSearch(e.target.value)} placeholder="搜索会话标题…" className="w-full box-border rounded-[10px] border border-[#E1EAF6] bg-[#F7FAFE] py-1.5 pl-7 pr-2.5 text-xs text-[#2B527F] outline-none focus:border-[#3E72BE]" />
@@ -1305,7 +1341,7 @@ export default function SmartTutoringPage() {
                   style={{ borderLeftWidth: 3, borderLeftColor: active ? "#3E72BE" : "transparent" }}
                 >
                   <div className="truncate pr-5 text-xs text-[#2B527F]" style={{ fontWeight: active ? 600 : 400 }}>{s.title}</div>
-                  <div className="mt-0.5 text-[10px] text-[#6B7E96]">{relTime(s.created)} · {s.messages.length} 条</div>
+                  <div className="mt-0.5 text-xs text-[#6B7E96]">{relTime(s.created)} · {s.messages.length} 条</div>
                   <button
                     type="button"
                     aria-label={`删除会话：${s.title}`}
@@ -1330,18 +1366,18 @@ export default function SmartTutoringPage() {
         <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#E1EAF6] bg-white/95 px-4 py-3 backdrop-blur">
           <div className="flex items-center gap-2.5">
             <button type="button" onClick={() => setSidebarOpen((v) => !v)} aria-label={sidebarOpen ? "收起会话列表" : "展开会话列表"} aria-expanded={sidebarOpen} title={sidebarOpen ? "收起会话列表" : "展开会话列表"} className="rounded-lg p-1.5 text-[#2B527F] transition-colors hover:bg-[#EAF1FB]"><Menu size={18} /></button>
-            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#3E72BE] to-[#86AEDB]"><Bot size={20} className="text-white" /></div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#3E72BE]"><Bot size={20} className="text-white" /></div>
             <h1 className="text-lg font-bold leading-tight text-[#2B527F]">{isTeacher ? "AI 教研助手" : "智能辅导"}</h1>
-            {isTeacher && <span className="rounded-full bg-[#3E72BE14] px-2 py-0.5 text-[11px] font-semibold text-[#335FA3]">教师端</span>}
+            {isTeacher && <span className="rounded-full bg-[#3E72BE14] px-2 py-0.5 text-xs font-semibold text-[#335FA3]">教师端</span>}
           </div>
-          <div className="flex overflow-hidden rounded-xl border border-[#D7E5F7] bg-[#F7FAFE]" role="group" aria-label="辅导模式">
+          <div className="flex items-center gap-1 rounded-xl bg-[#EDF3FA] p-1" role="group" aria-label="辅导模式">
             {roleModes.map((m) => (
               <button
                 key={m.key}
                 type="button"
                 aria-pressed={answerMode === m.key}
                 onClick={() => onModeChange(m.key)}
-                className={`cursor-pointer border-none px-3 py-1.5 text-[13px] transition-colors ${answerMode === m.key ? "bg-[#3E72BE] font-medium text-white" : "bg-transparent text-[#5B7496] hover:bg-white hover:text-[#2B527F]"}`}
+                className={`cursor-pointer rounded-lg border-none px-3 py-1.5 text-sm transition-colors ${answerMode === m.key ? "bg-white font-semibold text-[#2B527F] shadow-[0_1px_2px_rgba(43,82,127,0.08)]" : "bg-transparent text-[#5B7496] hover:text-[#2B527F]"}`}
               >
                 {m.label}
               </button>
@@ -1364,10 +1400,10 @@ export default function SmartTutoringPage() {
                       className={`flex cursor-pointer items-center gap-1.5 rounded-lg text-left transition-opacity hover:opacity-100 ${i <= stageIdx ? "opacity-100" : "opacity-60"}`}
                     >
                       <span
-                        className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${i < stageIdx ? "bg-[#3E72BE] text-white" : ""}`}
+                        className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-xs font-semibold ${i < stageIdx ? "bg-[#3E72BE] text-white" : ""}`}
                         style={{ background: i < stageIdx ? undefined : "#fff", border: `2px solid ${i === stageIdx ? "#3E72BE" : "#E1EAF6"}`, color: i <= stageIdx ? "#fff" : "#6B7E96" }}
                       >
-                        {i < stageIdx ? "✓" : i + 1}
+                        {i < stageIdx ? <CheckCircle2 size={12} strokeWidth={2.5} aria-hidden="true" /> : i + 1}
                       </span>
                       <span className={`text-xs ${i === stageIdx ? "font-semibold text-[#335FA3]" : "text-[#5B7496]"}`}>{s}</span>
                     </button>
@@ -1379,7 +1415,7 @@ export default function SmartTutoringPage() {
             )}
             {messages.length === 0 && !loading ? (
               <div className="flex min-h-[42vh] flex-col items-center justify-center gap-6">
-                <div className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-gradient-to-br from-[#3E72BE] to-[#86AEDB] shadow-[0_8px_24px_rgba(62,114,190,0.22)]"><Bot size={30} className="text-white" /></div>
+                <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#3E72BE]"><Bot size={30} className="text-white" /></div>
                 <div className="text-center">
                   <h2 className="text-2xl font-bold text-[#2B527F]">{roleWelcomeTitle}</h2>
                   <p className="mt-1 max-w-[420px] text-sm text-[#5B7496]">{roleWelcomeDesc}</p>
@@ -1407,7 +1443,7 @@ export default function SmartTutoringPage() {
                     <div className={`group relative flex flex-col ${m.kg ? "max-w-full" : "max-w-[78%]"}`}>
                       {/* 路由徽标：已路由到 XX Agent */}
                       {m.agent && (
-                        <span className="mb-1 self-start rounded-lg bg-[#3E72BE1a] px-2 py-0.5 text-[11px] text-[#335FA3]">⚙️ 已路由到 {AGENT_LABELS[m.agent] || m.agent}</span>
+                        <span className="mb-1 inline-flex items-center gap-1 self-start rounded-lg bg-[#3E72BE1a] px-2 py-0.5 text-xs text-[#335FA3]"><Zap size={11} aria-hidden="true" /> 已路由到 {AGENT_LABELS[m.agent] || m.agent}</span>
                       )}
                       {m.wbSolution && <WbSolutionCard solution={m.wbSolution} />}
                       {m.diagnosis && <DiagnosisCard data={m.diagnosis} />}
@@ -1418,34 +1454,34 @@ export default function SmartTutoringPage() {
                       {m.videoScript && (() => {
                         const vs = m.videoScript;
                         return (
-                          <div className="mb-1.5 rounded-xl border border-[#3E72BE40] p-3" style={{ background: "linear-gradient(90deg,#3E72BE12 0%,#fff 100%)" }}>
-                            <div className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-[#2B527F]">
+                          <div className="mb-1.5 rounded-xl border border-[#DCE7F5] bg-[#F7FAFE] p-3">
+                            <div className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#2B527F]">
                               <Video size={14} className="text-[#335FA3]" />
                               <span>{vs.title || `${m.topic || ""} 微讲解视频脚本`}</span>
-                              <span className="text-[11px] font-normal text-[#6B7E96]">· 约 {vs.duration_seconds}s</span>
+                              <span className="text-xs font-normal text-[#6B7E96]">· 约 {vs.duration_seconds}s</span>
                             </div>
                             <div className="flex flex-col gap-2">
                               {vs.scenes.map((s) => (
                                 <div key={s.index} className="rounded-[10px] border border-[#E1EAF6] bg-white p-2.5">
                                   <div className="mb-1 flex justify-between">
                                     <span className="text-xs font-semibold text-[#335FA3]">场景 {s.index}</span>
-                                    <span className="text-[11px] text-[#6B7E96]">{s.duration}s</span>
+                                    <span className="text-xs text-[#6B7E96]">{s.duration}s</span>
                                   </div>
-                                  <div className="mb-1 text-[11px] leading-[1.6] text-[#5B7496]">🎬 <b>画面：</b>{renderMath(s.visual, `vs${s.index}`)}</div>
-                                  <div className="rounded-md bg-[#3E72BE10] px-2 py-1 text-xs leading-[1.7] text-[#2B527F]">🎙️ {renderMath(s.narration, `vn${s.index}`)}</div>
-                                  {s.key_points?.length > 0 && <div className="mt-1 text-[11px] text-[#5B7496]">🔑 {s.key_points.map((k, ki) => <span key={ki}>{renderMath(k, `vk${s.index}-${ki}`)}{ki < (s.key_points?.length || 0) - 1 ? " / " : ""}</span>)}</div>}
+                                  <div className="mb-1 flex items-start gap-1 text-xs leading-[1.6] text-[#5B7496]"><Video size={12} className="mt-0.5 shrink-0" aria-hidden="true" /><span><b>画面：</b>{renderMath(s.visual, `vs${s.index}`)}</span></div>
+                                  <div className="flex items-start gap-1 rounded-md bg-[#3E72BE10] px-2 py-1 text-xs leading-[1.7] text-[#2B527F]"><Volume2 size={12} className="mt-1 shrink-0" aria-hidden="true" /><span>{renderMath(s.narration, `vn${s.index}`)}</span></div>
+                                  {s.key_points?.length > 0 && <div className="mt-1 flex items-start gap-1 text-xs text-[#5B7496]"><KeyRound size={12} className="mt-0.5 shrink-0" aria-hidden="true" /><span>{s.key_points.map((k, ki) => <span key={ki}>{renderMath(k, `vk${s.index}-${ki}`)}{ki < (s.key_points?.length || 0) - 1 ? " / " : ""}</span>)}</span></div>}
                                 </div>
                               ))}
                             </div>
                           </div>
                         );
                       })()}
-                      <div className={`rounded-2xl px-4 py-3 text-[13px] leading-[2] ${m.kg ? "max-w-[78%]" : ""} ${m.role === "user" ? "whitespace-pre-wrap break-words rounded-tr-sm bg-[#3E72BE] text-white" : m.error ? "rounded-tl-sm border border-[var(--color-error-border)] bg-[var(--color-error-light)] text-[var(--color-error)]" : "rounded-tl-sm border border-[#E1EAF6] bg-white text-[#2B527F] shadow-[0_2px_8px_rgba(0,0,0,0.04)]"}`}>
+                      <div className={`rounded-2xl px-4 py-3 text-sm leading-[2] ${m.kg ? "max-w-[78%]" : ""} ${m.role === "user" ? "whitespace-pre-wrap break-words rounded-tr-sm bg-[#3E72BE] text-white" : m.error ? "rounded-tl-sm border border-[var(--color-error-border)] bg-[var(--color-error-light)] text-[var(--color-error)]" : "rounded-tl-sm border border-[#E1EAF6] bg-white text-[#2B527F] shadow-[0_2px_8px_rgba(0,0,0,0.04)]"}`}>
                         {renderContent(m.content, m.role, m.stage, m.topic)}
                         {m.streaming && <span className="tutor-cursor ml-0.5 inline-block h-3.5 w-[7px] rounded-[2px] bg-[#3E72BE] align-text-bottom" />}
                       </div>
-                      <span className={`mt-1 text-[10px] text-[#6B7E96] ${m.role === "user" ? "text-right" : "text-left"}`}>{new Date(m.created_at).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}</span>
-                      {m.role === "assistant" && m.stage && <span className="mt-1 self-start rounded-lg bg-[#3E72BE1a] px-2 py-0.5 text-[11px] text-[#335FA3]">{m.stage}</span>}
+                      <span className={`mt-1 text-xs text-[#6B7E96] ${m.role === "user" ? "text-right" : "text-left"}`}>{new Date(m.created_at).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}</span>
+                      {m.role === "assistant" && m.stage && <span className="mt-1 self-start rounded-lg bg-[#3E72BE1a] px-2 py-0.5 text-xs text-[#335FA3]">{m.stage}</span>}
                       {m.role === "assistant" && m.actions && (
                         <>
                           <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -1509,10 +1545,10 @@ export default function SmartTutoringPage() {
             {activeSkill === "diagnose" ? (
               <div className="rounded-2xl border border-[#3E72BE40] bg-white p-3 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2B527F]"><Target size={14} className="text-[#335FA3]" /> 错题诊断</span>
-                  <span className="text-[11px] text-[#6B7E96]">上传或输入你的解题过程，AI 逐步指出错在哪一步，结果自动收录错题本</span>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B527F]"><Target size={14} className="text-[#335FA3]" /> 错题诊断</span>
+                  <span className="text-xs text-[#6B7E96]">上传或输入你的解题过程，AI 逐步指出错在哪一步，结果自动收录错题本</span>
                   <div className="ml-auto flex items-center gap-1.5">
-                    <button type="button" onClick={() => setImportOpen(true)} className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#3E72BE66] bg-white px-2.5 py-1 text-[11px] text-[#335FA3] transition-colors hover:bg-[#EAF1FB]"><BookOpen size={12} /> 从错题本导入</button>
+                    <button type="button" onClick={() => setImportOpen(true)} className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#3E72BE66] bg-white px-2.5 py-1 text-xs text-[#335FA3] transition-colors hover:bg-[#EAF1FB]"><BookOpen size={12} /> 从错题本导入</button>
                     <button type="button" onClick={() => setActiveSkill(null)} aria-label="关闭错题诊断" title="关闭错题诊断" className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-none bg-[#F7FAFE] text-[#6B7E96] transition-colors hover:bg-[#EAF1FB] hover:text-[#2B527F]"><X size={13} /></button>
                   </div>
                 </div>
@@ -1531,24 +1567,24 @@ export default function SmartTutoringPage() {
                       <input ref={diagFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0] ?? null; setDiagFile(f); }} />
                     </div>
                     <label className="flex flex-col gap-1">
-                      <span className="text-[11px] font-medium text-[#335FA3]">题目（选填）</span>
+                      <span className="text-xs font-medium text-[#335FA3]">题目（选填）</span>
                       <input value={diagQuestion} onChange={(e) => setDiagQuestion(e.target.value)} placeholder="如：求函数 f(x)=x^2-2x 的单调区间" className="w-full box-border field px-3 py-2 text-xs" />
                     </label>
                     <label className="flex flex-col gap-1">
-                      <span className="text-[11px] font-medium text-[#335FA3]">考点编码（选填）</span>
+                      <span className="text-xs font-medium text-[#335FA3]">考点编码（选填）</span>
                       <input value={diagPointCode} onChange={(e) => setDiagPointCode(e.target.value)} placeholder="如 H-T0-001-00" className="w-full box-border field px-3 py-2 text-xs" />
                     </label>
                   </div>
                   <label className="flex flex-col gap-1">
-                    <span className="text-[11px] font-medium text-[#335FA3]">解题步骤（与图片至少填一项）</span>
-                    <textarea value={diagSteps} onChange={(e) => setDiagSteps(e.target.value)} rows={4} placeholder={"按行分步，例如：\n第一步：求导 f'(x)=2x-2\n第二步：令导数为 0 得 x=1\n第三步：所以单调递增区间为 (1, +∞)"} className="w-full resize-none field px-3 py-2 text-xs leading-[1.8]" />
+                    <span className="text-xs font-medium text-[#335FA3]">解题步骤（与图片至少填一项）</span>
+                    <textarea ref={diagStepsRef} value={diagSteps} onChange={(e) => setDiagSteps(e.target.value)} rows={4} placeholder={"按行分步，例如：\n第一步：求导 f'(x)=2x-2\n第二步：令导数为 0 得 x=1\n第三步：所以单调递增区间为 (1, +∞)"} className="w-full resize-none field px-3 py-2 text-xs leading-[1.8]" />
                   </label>
                 </div>
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
                   <button type="button" onClick={() => void handleDiagnose()} disabled={diagRunning || loading} className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border-none bg-[#3E72BE] px-4 text-sm font-medium text-white transition-colors hover:bg-[#335FA3] disabled:opacity-60">
                     {diagRunning ? <Loader2 size={14} className="animate-spin" /> : <Target size={14} />} {diagRunning ? "诊断中…" : "开始诊断"}
                   </button>
-                  <span className="text-[11px] text-[#6B7E96]">图片与文本步骤至少填一项；诊断完成后可在下方继续追问</span>
+                  <span className="text-xs text-[#6B7E96]">图片与文本步骤至少填一项；诊断完成后可在下方继续追问</span>
                 </div>
               </div>
             ) : (
@@ -1559,9 +1595,9 @@ export default function SmartTutoringPage() {
                     <span className="inline-flex items-center gap-1.5 rounded-2xl border border-[#3E72BE66] bg-[#3E72BE14] py-0.5 pl-3 pr-1.5 text-xs font-semibold text-[#2B527F]">
                       {SKILL_META[activeSkill].icon}
                       {SKILL_META[activeSkill].label}
-                      <button type="button" onClick={() => setActiveSkill(null)} aria-label="关闭当前技能" title="关闭技能" className="flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-[#3E72BE22] text-[11px] text-[#335FA3] transition-colors hover:bg-[#3E72BE33]">✕</button>
+                      <button type="button" onClick={() => setActiveSkill(null)} aria-label="关闭当前技能" title="关闭技能" className="flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-[#3E72BE22] text-xs text-[#335FA3] transition-colors hover:bg-[#3E72BE33]"><X size={11} aria-hidden="true" /></button>
                     </span>
-                    <span className="text-[11px] text-[#6B7E96]">技能模式已开启 · 结果将直接在对话中呈现</span>
+                    <span className="text-xs text-[#6B7E96]">技能模式已开启 · 结果将直接在对话中呈现</span>
                   </div>
                 )}
                 <div className="relative">
@@ -1570,12 +1606,12 @@ export default function SmartTutoringPage() {
                       <button type="button" onClick={() => setUploadPanelOpen((v) => !v)} aria-label="上传图片" aria-expanded={uploadPanelOpen} title="上传图片（拍照/截图答疑）" className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-lg transition-colors ${uploadPanelOpen ? "border border-[#3E72BE] bg-[#EAF1FB] text-[#335FA3]" : "border-none bg-[#F7FAFE] text-[#5B7496] hover:bg-[#EAF1FB] hover:text-[#335FA3]"}`}>
                         <Plus size={18} />
                       </button>
-                      <textarea ref={textareaRef} aria-label={isTeacher ? "输入教研需求" : "输入学习问题"} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKeyDown} onPaste={handlePaste} placeholder={activeSkill ? SKILL_META[activeSkill].placeholder : isTeacher ? "输入知识点、题目或教学需求…（支持 Ctrl+V 粘贴题目图片）" : "输入你的问题…（支持 Ctrl+V 粘贴图片）"} rows={1} className="max-h-[164px] flex-1 resize-none overflow-y-auto border-none bg-transparent px-1 py-2.5 text-[15px] leading-[1.6] text-[#2C3E50] outline-none" />
+                      <textarea ref={textareaRef} aria-label={isTeacher ? "输入教研需求" : "输入学习问题"} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKeyDown} onPaste={handlePaste} placeholder={activeSkill ? SKILL_META[activeSkill].placeholder : isTeacher ? "输入知识点、题目或教学需求…（支持 Ctrl+V 粘贴题目图片）" : "输入你的问题…（支持 Ctrl+V 粘贴图片）"} rows={1} className="max-h-[164px] flex-1 resize-none overflow-y-auto border-none bg-transparent px-1 py-2.5 leading-[1.6] text-[#2C3E50] outline-none" />
                       <button type="button" onClick={() => void send()} disabled={loading || !input.trim()} className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-none bg-[#3E72BE] px-4 text-sm font-medium text-white transition-colors hover:bg-[#335FA3] disabled:opacity-60">
                         <Send size={14} /> 发送
                       </button>
                     </div>
-                    <div className="mt-1 flex justify-end gap-1.5 pr-1.5 text-[10px] tracking-wide text-[#6B7E96]">
+                    <div className="mt-1 flex justify-end gap-1.5 pr-1.5 text-xs tracking-wide text-[#6B7E96]">
                       <span>Enter 发送</span><span className="text-[#C7D5E8]">·</span><span>Ctrl+N 新建会话</span><span className="text-[#C7D5E8]">·</span><span>Ctrl+1/2/3 切换模式</span>
                     </div>
                   </div>
@@ -1584,10 +1620,10 @@ export default function SmartTutoringPage() {
                     <>
                       <div aria-hidden="true" onClick={() => setUploadPanelOpen(false)} className="fixed inset-0 z-[5]" />
                       <div className="absolute bottom-12 left-0 z-10 flex w-[240px] flex-col gap-1 rounded-xl border border-[#E1EAF6] bg-white p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
-                        <button type="button" onClick={() => imgInputRef.current?.click()} className="flex cursor-pointer items-center gap-2.5 rounded-lg border-none bg-[#F7FAFE] px-2.5 py-2 text-left text-[13px] text-[#2B527F] transition-colors hover:bg-[#EAF1FB]">
+                        <button type="button" onClick={() => imgInputRef.current?.click()} className="flex cursor-pointer items-center gap-2.5 rounded-lg border-none bg-[#F7FAFE] px-2.5 py-2 text-left text-sm text-[#2B527F] transition-colors hover:bg-[#EAF1FB]">
                           <ImagePlus size={16} className="text-[#335FA3]" /> {isTeacher ? "上传题目图片（OCR 识别题干）" : "上传题目图片（OCR 识别后答疑）"}
                         </button>
-                        <div className="px-1.5 py-1 text-[10px] text-[#6B7E96]">{isTeacher ? "支持 Ctrl+V 粘贴题目截图到输入框" : "也可直接 Ctrl+V 粘贴图片到输入框"}</div>
+                        <div className="px-1.5 py-1 text-xs text-[#6B7E96]">{isTeacher ? "支持 Ctrl+V 粘贴题目截图到输入框" : "也可直接 Ctrl+V 粘贴图片到输入框"}</div>
                       </div>
                     </>
                   )}
@@ -1609,8 +1645,8 @@ export default function SmartTutoringPage() {
           onClose={() => setImportOpen(false)}
           onSelect={importFromNotebook}
           accent="green"
-          title={activeSkill === "diagnose" ? "从错题本导入诊断题目" : "从错题本导入到智能辅导"}
-          selectLabel={activeSkill === "diagnose" ? "填入诊断题目" : "导入并讲解"}
+          title={activeSkill === "diagnose" ? "从错题本导入并诊断" : "从错题本导入到智能辅导"}
+          selectLabel={activeSkill === "diagnose" ? "导入并诊断" : "导入并讲解"}
         />
       )}
 

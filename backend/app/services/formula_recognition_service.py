@@ -19,10 +19,12 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-ML_DIR = Path(__file__).resolve().parents[3] / "ml"
+from app.core.paths import project_root, uploads_dir
+
+ML_DIR = project_root() / "ml"
 DETECTOR_PATH = ML_DIR / "weights" / "hmer_detection" / "best.pt"
 RECOGNIZER_DIR = ML_DIR / "weights" / "trocr_formula"
-UPLOAD_ROOT = Path(__file__).resolve().parents[2] / "storage" / "uploads"
+UPLOAD_ROOT = uploads_dir()
 CONFIDENCE_THRESHOLD = 0.7
 
 

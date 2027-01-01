@@ -73,6 +73,8 @@ class NotebookItemOut(BaseModel):
     # 是否已掌握（答对「去做错题」后置为 true）
     mastered: bool = False
     mastered_at: Optional[str] = None
+    # 学生当时的作答内容（作业批改取逐题作答，诊断收录取识别文本），用于「导入错题本即诊断」
+    student_answer: Optional[str] = None
     created_at: datetime
 
 

@@ -30,10 +30,11 @@ function RatioRow({
   const diff = actual - target;
   const warn = Math.abs(diff) > tolerance + 1e-9;
   return (
-    <div className="flex items-center justify-between gap-2 text-xs">
-      <span className="text-[#335FA3]">{label}</span>
-      <span className={warn ? "font-medium text-[#A66A12]" : "text-[#5B7496]"}>
-        {count} 题 · 实际 {pct(actual)} / 目标 {pct(target)}
+    <div className="flex items-baseline justify-between gap-2 text-xs">
+      <span className="truncate text-[#5B7496]">{label}</span>
+      <span className={`shrink-0 whitespace-nowrap tabular-nums ${warn ? "font-medium text-[#A66A12]" : "text-[#335FA3]"}`}>
+        {count} 题 · {pct(actual)}
+        <span className="text-[#8AA0BC]"> / 目标 {pct(target)}</span>
       </span>
     </div>
   );
@@ -68,10 +69,8 @@ export default function StructureCheckCard({
 
   return (
     <section
-      className={`rounded-xl border p-4 ${
-        check.passed
-          ? "border-[#D7E5F7] bg-[#F7FAFE]"
-          : "border-[#F3D0C8] bg-[#FBECEA]"
+      className={`@container rounded-xl p-4 ${
+        check.passed ? "bg-[#F2F7FD]" : "bg-[#FBECEA]"
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -104,8 +103,8 @@ export default function StructureCheckCard({
         )}
       </div>
 
-      <div className="mt-3 grid gap-3 md:grid-cols-3">
-        <div className="rounded-lg border border-[#E1EAF6] bg-white p-3">
+      <div className="mt-3 grid gap-3 @md:grid-cols-3">
+        <div className="rounded-lg bg-white p-3">
           <div className="text-xs font-medium text-[#335FA3]">知识点覆盖率</div>
           {point && (point.target_count ?? 0) > 0 ? (
             <>
@@ -137,7 +136,7 @@ export default function StructureCheckCard({
           )}
         </div>
 
-        <div className="rounded-lg border border-[#E1EAF6] bg-white p-3">
+        <div className="rounded-lg bg-white p-3">
           <div className="mb-1 text-xs font-medium text-[#335FA3]">难度分布</div>
           {diffKeys.length > 0 ? (
             <div className="space-y-1">
@@ -157,7 +156,7 @@ export default function StructureCheckCard({
           )}
         </div>
 
-        <div className="rounded-lg border border-[#E1EAF6] bg-white p-3">
+        <div className="rounded-lg bg-white p-3">
           <div className="mb-1 text-xs font-medium text-[#335FA3]">题型分布</div>
           {typeKeys.length > 0 ? (
             <div className="space-y-1">

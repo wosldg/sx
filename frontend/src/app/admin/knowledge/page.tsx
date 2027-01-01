@@ -196,7 +196,7 @@ export default function KnowledgeListPage() {
   }
 
   function handleEdit(id: string) {
-    window.location.href = `/admin/knowledge/${id}`;
+    window.location.href = `/admin/knowledge/detail?id=${encodeURIComponent(id ?? '')}`;
   }
 
   async function handleDelete(id: string) {
@@ -225,9 +225,9 @@ export default function KnowledgeListPage() {
       {/* Page header with gradient accent */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="h-7 w-1.5 rounded-full bg-gradient-to-b from-[#3E72BE] to-[#335FA3]" />
+          <div className="h-7 w-1 rounded-full bg-[#3E72BE]" />
           <div>
-            <h1 className="text-2xl font-bold text-[var(--color-text)]">知识库管理</h1>
+            <h1 className="type-title text-[var(--color-text)]">知识库管理</h1>
             <p className="mt-0.5 text-sm text-[var(--color-text-secondary)]">
               管理岗位知识图谱数据，支持导入/导出和编辑
             </p>
@@ -254,7 +254,7 @@ export default function KnowledgeListPage() {
           </button>
           <button
             onClick={() => setCreateOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#3E72BE] to-[#335FA3] px-4 py-2 text-sm font-medium text-white shadow-[0_2px_8px_rgba(62, 114, 190,0.24)] transition-opacity hover:opacity-90"
+            className="flex items-center gap-2 rounded-lg bg-[#3E72BE] px-4 py-2 text-sm font-medium text-white shadow-[0_2px_8px_rgba(62, 114, 190,0.24)] transition-opacity hover:opacity-90"
           >
             <Plus size={16} />
             新建知识库
@@ -428,7 +428,7 @@ export default function KnowledgeListPage() {
             </div>
             <div className="flex justify-end gap-2 mt-6">
               <button onClick={() => setCreateOpen(false)} className="px-4 py-2 border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-card-secondary)] text-sm font-medium transition-colors">取消</button>
-              <button onClick={handleCreate} disabled={creating || !newName || !newJobId || !newJobName} className="px-4 py-2 bg-gradient-to-r from-[#3E72BE] to-[#335FA3] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(62, 114, 190,0.24)]">
+              <button onClick={handleCreate} disabled={creating || !newName || !newJobId || !newJobName} className="px-4 py-2 bg-[#3E72BE] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(62, 114, 190,0.24)]">
                 {creating && <Loader2 size={16} className="animate-spin" />}
                 创建
               </button>
@@ -479,7 +479,7 @@ export default function KnowledgeListPage() {
 
             <div className="flex justify-end gap-2 mt-6">
               <button onClick={() => { setGlobalImportOpen(false); setImportFile(null); setImportResult(null); }} className="px-4 py-2 border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-card-secondary)] text-sm font-medium transition-colors">取消</button>
-              <button onClick={handleGlobalImport} disabled={importing} className="px-4 py-2 bg-gradient-to-r from-[#3E72BE] to-[#335FA3] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(62, 114, 190,0.24)]">
+              <button onClick={handleGlobalImport} disabled={importing} className="px-4 py-2 bg-[#3E72BE] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(62, 114, 190,0.24)]">
                 {importing && <Loader2 size={16} className="animate-spin" />}
                 {importResult ? '重新导入' : '开始导入'}
               </button>
@@ -528,7 +528,7 @@ export default function KnowledgeListPage() {
 
             <div className="flex justify-end gap-2 mt-6">
               <button onClick={() => { setImportOpen(false); setImportFile(null); setImportResult(null); }} className="px-4 py-2 border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-card-secondary)] text-sm font-medium transition-colors">取消</button>
-              <button onClick={handleImport} disabled={importing || !importFile || ((importResult?.errors?.length || 0) > 0)} className="px-4 py-2 bg-gradient-to-r from-[#3E72BE] to-[#335FA3] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(62, 114, 190,0.24)]">
+              <button onClick={handleImport} disabled={importing || !importFile || ((importResult?.errors?.length || 0) > 0)} className="px-4 py-2 bg-[#3E72BE] text-white rounded-lg hover:opacity-90 text-sm font-medium disabled:opacity-50 flex items-center gap-2 shadow-[0_2px_8px_rgba(62, 114, 190,0.24)]">
                 {importing && <Loader2 size={16} className="animate-spin" />}
                 {importResult ? '重新导入' : '开始导入'}
               </button>

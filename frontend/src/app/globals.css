@@ -74,7 +74,7 @@
   --shadow-card-hover: 0 3px 10px -4px rgba(43, 82, 127, 0.12);
   --shadow-card-lg: 0 8px 24px -12px rgba(43, 82, 127, 0.16);
   --shadow-drawer: -4px 0 24px rgba(43, 82, 127, 0.10);
-  --shadow-button: 0 2px 8px rgba(62, 114, 190, 0.18);
+  --shadow-button: 0 1px 2px rgba(43, 82, 127, 0.10);
 
   /* Transitions */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -86,10 +86,16 @@
 /* ============ Base Styles ============ */
 html {
   scroll-behavior: smooth;
+  /* 始终为滚动条预留槽位，页面切换/内容变长时不再左右抖动 */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #C6D6EC transparent;
 }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
   color: var(--color-text);
   background-color: var(--color-bg);
   -webkit-font-smoothing: antialiased;
@@ -178,7 +184,6 @@ body {
 
   &:hover {
     background: var(--color-primary-dark);
-    box-shadow: 0 3px 10px -4px rgba(62, 114, 190, 0.24);
   }
 
   &:active {
@@ -581,9 +586,60 @@ body {
 }
 
 .forge-app-shell {
-  background:
-    radial-gradient(760px 300px at 96% -12%, rgba(169, 200, 232, 0.16), transparent 58%),
-    var(--color-bg);
+  background: var(--color-bg);
+}
+
+/* ============ Workspace typography & surfaces ============ */
+/* 精简字号：全站只用 4 档 —— 页面标题 / 分区标题 / 正文 / 辅助说明 */
+@utility type-title {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+@utility type-section {
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+@utility type-body {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+@utility type-caption {
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* 空态/引导区的蓝图点阵底：极浅的点，不抢内容 */
+.blueprint-dots {
+  background-color: var(--color-primary-lighter);
+  background-image: radial-gradient(circle, rgba(62, 114, 190, 0.16) 1px, transparent 1.5px);
+  background-size: 18px 18px;
+  background-position: -1px -1px;
+}
+
+/* 数据条：用 transform 做一次入场，宽度变化交给 transition */
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@utility animate-bar-grow {
+  transform-origin: left center;
+  animation: bar-grow 520ms var(--ease-standard) both;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@utility animate-rise {
+  animation: rise-in 220ms var(--ease-standard) both;
 }
 
 .yanyan-bob {

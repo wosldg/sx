@@ -1,6 +1,6 @@
 "use client";
 
-import { Crosshair, X } from "lucide-react";
+import { BookOpen, Clock, Crosshair, Target, X } from "lucide-react";
 
 /** 学习时长格式化：X分XX秒 / XX秒（学情悬浮卡实时展示） */
 const fmtDuration = (ms: number): string => {
@@ -56,30 +56,30 @@ export default function LearningStatusCard({ open, onToggle, durationMs, covered
         <button type="button" onClick={() => onToggle(false)} aria-label="收起学情卡" aria-expanded title="收起学情卡" className="rounded-md p-0.5 text-[#6B7E96] transition-colors hover:bg-white hover:text-[#2B527F]"><X size={13} /></button>
       </div>
       <div className="flex flex-col gap-2.5 p-3">
-        <div className="flex items-baseline justify-between text-[11px] text-[#6B7E96]">
-          <span>🕐 本次学习时长</span>
+        <div className="flex items-baseline justify-between text-xs text-[#6B7E96]">
+          <span className="inline-flex items-center gap-1"><Clock size={12} aria-hidden="true" /> 本次学习时长</span>
           <span className="font-semibold tabular-nums text-[#2B527F]">{fmtDuration(durationMs)}</span>
         </div>
         <div>
-          <div className="mb-1 flex justify-between text-[11px] text-[#6B7E96]">
-            <span>📖 已覆盖知识点</span>
+          <div className="mb-1 flex justify-between text-xs text-[#6B7E96]">
+            <span className="inline-flex items-center gap-1"><BookOpen size={12} aria-hidden="true" /> 已覆盖知识点</span>
             <span className="font-semibold text-[#2B527F]">{coveredKps.length} 个</span>
           </div>
           <div className="flex flex-wrap gap-1">
-            {coveredKps.length === 0 && <span className="text-[10px] text-[#6B7E96]">开始对话后自动累计</span>}
-            {coveredKps.slice(0, 4).map((k) => <span key={k} className="rounded-md bg-[#3E72BE14] px-1.5 py-px text-[10px] text-[#335FA3]">{k.length > 8 ? k.slice(0, 8) + "…" : k}</span>)}
-            {coveredKps.length > 4 && <span className="text-[10px] text-[#6B7E96]">+{coveredKps.length - 4}</span>}
+            {coveredKps.length === 0 && <span className="text-xs text-[#6B7E96]">开始对话后自动累计</span>}
+            {coveredKps.slice(0, 4).map((k) => <span key={k} className="rounded-md bg-[#3E72BE14] px-1.5 py-px text-xs text-[#335FA3]">{k.length > 8 ? k.slice(0, 8) + "…" : k}</span>)}
+            {coveredKps.length > 4 && <span className="text-xs text-[#6B7E96]">+{coveredKps.length - 4}</span>}
           </div>
         </div>
         <div>
-          <div className="mb-1 flex justify-between text-[11px] text-[#6B7E96]">
-            <span>🎯 当前预估掌握度</span>
-            <span className="font-bold text-[#335FA3]">{estMastery}%</span>
+          <div className="mb-1 flex justify-between text-xs text-[#6B7E96]">
+            <span className="inline-flex items-center gap-1"><Target size={12} aria-hidden="true" /> 当前预估掌握度</span>
+            <span className="font-semibold tabular-nums text-[#335FA3]">{estMastery}%</span>
           </div>
-          <div role="progressbar" aria-label="预估掌握度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={estMastery} className="h-1.5 overflow-hidden rounded-[3px] bg-[#EAF1FB]">
-            <div className="h-full rounded-[3px] transition-[width] duration-200" style={{ width: `${estMastery}%`, background: "linear-gradient(90deg,#3E72BE,#86AEDB)" }} />
+          <div role="progressbar" aria-label="预估掌握度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={estMastery} className="h-1.5 overflow-hidden rounded-full bg-[#EAF1FB]">
+            <div className="h-full rounded-full bg-[#3E72BE] transition-[width] duration-200" style={{ width: `${estMastery}%` }} />
           </div>
-          <div className="mt-1 text-[10px] text-[#6B7E96]">当前阶段：{stage}</div>
+          <div className="mt-1 text-xs text-[#6B7E96]">当前阶段：{stage}</div>
         </div>
       </div>
     </div>

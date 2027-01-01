@@ -45,7 +45,7 @@ ENTITY_FIELDS: dict[EntityKey, tuple[str, ...]] = {
         "source", "recorded_at",
     ),
     "knowledge": (
-        "period", "point_code", "knowledge_name", "theme", "mastery",
+        "period", "class_name", "point_code", "knowledge_name", "theme", "mastery",
         "prev_mastery", "delta", "weak_level", "remedy_advice", "remedy_status",
         "source", "updated_label",
     ),

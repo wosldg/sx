@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   Save,
@@ -81,10 +81,10 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-export default function KnowledgeDetailPage() {
-  const params = useParams();
+function KnowledgeDetailInner() {
   const router = useRouter();
-  const knowledgeId = params?.id as string;
+  const searchParams = useSearchParams();
+  const knowledgeId = searchParams.get('id') ?? '';
 
   const [detail, setDetail] = useState<KnowledgeDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -632,5 +632,13 @@ export default function KnowledgeDetailPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function KnowledgeDetailPage() {
+  return (
+    <Suspense fallback={<p role="status" className="text-sm text-[#5B7496]">正在加载知识库详情…</p>}>
+      <KnowledgeDetailInner />
+    </Suspense>
   );
 }

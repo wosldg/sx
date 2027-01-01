@@ -22,7 +22,7 @@ const STATS = [
 /** 登录/注册页共用的品牌视觉层：点阵 + 函数曲线为唯一记忆点，不堆砌装饰。 */
 export default function AuthVisual() {
   return (
-    <section className="relative hidden w-[55%] overflow-hidden bg-gradient-to-br from-[#EAF1FB] via-[#F7FAFE] to-[#F7FAFE] lg:flex">
+    <section className="relative hidden w-[55%] overflow-hidden bg-[#F7FAFE] lg:flex">
       {/* 背景层：React Bits DotGrid（无 WebGL2 时静默降级，仅剩渐变） */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <DotGrid
@@ -49,7 +49,7 @@ export default function AuthVisual() {
       <div className="relative z-10 flex w-full flex-col items-center justify-center px-12 text-center">
         {/* Logo */}
         <div className="absolute left-8 top-6 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#3E72BE] to-[#5B8AC9] shadow-lg ring-2 ring-white/60">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#3E72BE]">
             <Sparkles size={26} className="text-white" />
           </div>
           <div className="text-left">
@@ -60,7 +60,6 @@ export default function AuthVisual() {
 
         {/* Mascot */}
         <div className="relative mb-4 flex h-[340px] w-[340px] items-center justify-center">
-          <div className="absolute h-[300px] w-[300px] rounded-full bg-gradient-to-br from-[#EAF1FB]/50 to-transparent animate-pulse" />
           <div className="relative h-[280px] w-[280px] animate-float">
             <Image
               src="/mascot.png"

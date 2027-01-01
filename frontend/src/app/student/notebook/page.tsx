@@ -1,7 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Download, FileText, Loader2, Pencil, Target } from "lucide-react";
+import {
+  CheckCircle2,
+  ClipboardCheck,
+  Download,
+  FileText,
+  Loader2,
+  NotebookPen,
+  Pencil,
+  Target,
+  UploadCloud,
+} from "lucide-react";
 
 import * as correctionApi from "@/lib/api/correction";
 import type { NotebookItem } from "@/lib/api/correction";
@@ -11,6 +21,8 @@ import MathText from "@/components/common/MathText";
 import PageHeader from "@/components/common/PageHeader";
 import Skeleton from "@/components/common/Skeleton";
 import { AlertBar } from "@/components/common/ui-kit";
+import { GuidedEmpty } from "@/components/common/workspace";
+import { formatTime } from "@/lib/format";
 import Reveal from "@/components/motion/Reveal";
 import NotebookPracticeModal from "@/components/tutoring/NotebookPracticeModal";
 
@@ -139,7 +151,7 @@ export default function StudentNotebookPage() {
               onClick={() => void handleExport("pdf")}
               disabled={exporting !== null || visibleItems.length === 0}
               title={visibleItems.length === 0 ? "当前没有可导出的错题" : "按当前筛选导出 PDF"}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#3E72BE] bg-white px-4 py-2 text-sm font-medium text-[#3E72BE] transition-colors hover:bg-[#EAF1FB] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-[#335FA3] transition-colors hover:bg-[#EAF1FB] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {exporting === "pdf" ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -153,7 +165,7 @@ export default function StudentNotebookPage() {
               onClick={() => void handleExport("docx")}
               disabled={exporting !== null || visibleItems.length === 0}
               title={visibleItems.length === 0 ? "当前没有可导出的错题" : "按当前筛选导出 Word"}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#3E72BE] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#335FA3] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-[#335FA3] transition-colors hover:bg-[#EAF1FB] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {exporting === "docx" ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -195,7 +207,7 @@ export default function StudentNotebookPage() {
         >
           筛选
         </button>
-        <div className="ml-auto flex overflow-hidden rounded-xl border border-[#E1EAF6] bg-[#F7FAFE] p-0.5" role="group" aria-label="掌握状态筛选">
+        <div className="ml-auto inline-flex overflow-hidden rounded-xl bg-[#EDF3FA] p-1" role="group" aria-label="掌握状态筛选">
           {filterTabs.map((tab) => {
             const active = statusFilter === tab.key;
             return (
@@ -204,8 +216,8 @@ export default function StudentNotebookPage() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setStatusFilter(tab.key)}
-                className={`cursor-pointer rounded-[10px] border-none px-3 py-1.5 text-xs font-medium transition-colors ${
-                  active ? "bg-[#3E72BE] text-white" : "bg-transparent text-[#5B7496] hover:bg-white hover:text-[#2B527F]"
+                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs transition-colors ${
+                  active ? "bg-white font-semibold text-[#2B527F] shadow-[var(--shadow-card)]" : "bg-transparent text-[#5B7496] hover:text-[#2B527F]"
                 }`}
               >
                 {tab.label}
@@ -222,14 +234,39 @@ export default function StudentNotebookPage() {
           <span className="sr-only">加载中</span>
         </div>
       ) : visibleItems.length === 0 ? (
-        <EmptyState
-          title={items.length === 0 ? "错题本为空" : "当前筛选下没有错题"}
-          description={
-            items.length === 0
-              ? "去「智能辅导」上传错题做诊断，或在对话中收录错题试试。"
-              : "切换上方状态筛选或调整考点、错误类型条件。"
-          }
-        />
+        items.length === 0 ? (
+          <GuidedEmpty
+            icon={<NotebookPen size={20} />}
+            title="错题会自动收进这里"
+            description="不用手工抄题：在智能辅导里上传错题照片或在线作答，诊断结果与错题会自动收录，答对后自动标记为「已掌握」。"
+            steps={[
+              {
+                icon: <UploadCloud size={18} />,
+                title: "上传或作答",
+                description: "在智能辅导上传错题照片，或直接输入题目在线作答。",
+              },
+              {
+                icon: <ClipboardCheck size={18} />,
+                title: "逐题诊断",
+                description: "AI 给出错因归类与分步解析，确认后自动收录。",
+              },
+              {
+                icon: <Target size={18} />,
+                title: "重做巩固",
+                description: "在这里点「去做错题」，再次作答直到答对。",
+              },
+              {
+                icon: <CheckCircle2 size={18} />,
+                title: "标记掌握",
+                description: "答对后自动打勾，可按状态筛选或导出 PDF / Word。",
+              },
+            ]}
+            primary={{ label: "去智能辅导上传错题", href: "/knowledge" }}
+            secondary={{ label: "刷新列表", onClick: () => void load() }}
+          />
+        ) : (
+          <EmptyState title="当前筛选下没有错题" description="切换上方状态筛选或调整考点、错误类型条件。" />
+        )
       ) : (
         <Reveal key={statusFilter} selector=":scope > ul > li" stagger={0.03} duration={0.16}>
           <ul className="space-y-3">
@@ -265,7 +302,7 @@ export default function StudentNotebookPage() {
                       待巩固
                     </span>
                   )}
-                  <span>{new Date(item.created_at).toLocaleString()}</span>
+                  <span className="tabular-nums">{formatTime(item.created_at) || "—"}</span>
                   <button
                     type="button"
                     disabled={!hasQuestion}
